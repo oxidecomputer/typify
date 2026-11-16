@@ -1,20 +1,4 @@
 #![deny(warnings)]
-#[doc = "`AdjacentUnitDescription`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
-#[serde(tag = "action", content = "seconds")]
-pub enum AdjacentUnitDescription {
-    #[doc = "a unit variant"]
-    #[serde(rename = "off")]
-    Off,
-    #[doc = "a variant with content"]
-    #[serde(rename = "wait")]
-    Wait(u32),
-}
-impl ::std::convert::From<u32> for AdjacentUnitDescription {
-    fn from(value: u32) -> Self {
-        Self::Wait(value)
-    }
-}
 #[doc = "`AlternativeEnum`"]
 #[derive(
     :: serde :: Deserialize,
@@ -22,6 +6,7 @@ impl ::std::convert::From<u32> for AdjacentUnitDescription {
     Clone,
     Copy,
     Debug,
+    Default,
     Eq,
     Hash,
     Ord,
@@ -31,6 +16,7 @@ impl ::std::convert::From<u32> for AdjacentUnitDescription {
 )]
 pub enum AlternativeEnum {
     Choice1,
+    #[default]
     Choice2,
     Choice3,
 }
@@ -68,11 +54,6 @@ impl ::std::convert::TryFrom<::std::string::String> for AlternativeEnum {
         value.parse()
     }
 }
-impl ::std::default::Default for AlternativeEnum {
-    fn default() -> Self {
-        AlternativeEnum::Choice2
-    }
-}
 #[doc = "`AnyOfNoStrings`"]
 #[derive(
     :: serde :: Deserialize,
@@ -106,7 +87,9 @@ pub enum AnyOfNoStrings {}
 #[serde(deny_unknown_fields)]
 pub enum AnyOfNothing {}
 #[doc = "`BlockSize`"]
-#[derive(:: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Serialize, Clone, Copy, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd,
+)]
 #[serde(transparent)]
 pub struct BlockSize(i64);
 impl ::std::ops::Deref for BlockSize {
@@ -118,15 +101,6 @@ impl ::std::ops::Deref for BlockSize {
 impl ::std::convert::From<BlockSize> for i64 {
     fn from(value: BlockSize) -> Self {
         value.0
-    }
-}
-impl ::std::str::FromStr for BlockSize {
-    type Err = self::error::ConversionError;
-    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value
-            .parse::<i64>()
-            .map_err(|e| ::std::string::ToString::to_string(&e).into())
-            .and_then(Self::try_from)
     }
 }
 impl ::std::convert::TryFrom<i64> for BlockSize {
@@ -156,9 +130,9 @@ impl ::schemars::JsonSchema for BlockSize {
         let mut schema = <i64 as ::schemars::JsonSchema>::json_schema(g).into_object();
         schema.enum_values = ::std::option::Option::Some(
             [
-                ::serde_json::Value::Number(::serde_json::Number::from(512i64)),
-                ::serde_json::Value::Number(::serde_json::Number::from(2048i64)),
-                ::serde_json::Value::Number(::serde_json::Number::from(4096i64)),
+                ::serde_json::from_str("512").unwrap(),
+                ::serde_json::from_str("2048").unwrap(),
+                ::serde_json::from_str("4096").unwrap(),
             ]
             .into_iter()
             .collect(),
@@ -222,187 +196,20 @@ impl ::std::convert::TryFrom<::std::string::String> for CommentedVariants {
         value.parse()
     }
 }
-#[doc = "`ConstInteger`"]
-#[derive(:: serde :: Serialize, Clone, Debug)]
-#[serde(transparent)]
-pub struct ConstInteger(i64);
-impl ::std::ops::Deref for ConstInteger {
-    type Target = i64;
-    fn deref(&self) -> &i64 {
-        &self.0
-    }
-}
-impl ::std::convert::From<ConstInteger> for i64 {
-    fn from(value: ConstInteger) -> Self {
-        value.0
-    }
-}
-impl ::std::str::FromStr for ConstInteger {
-    type Err = self::error::ConversionError;
-    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value
-            .parse::<i64>()
-            .map_err(|e| ::std::string::ToString::to_string(&e).into())
-            .and_then(Self::try_from)
-    }
-}
-impl ::std::convert::TryFrom<i64> for ConstInteger {
-    type Error = self::error::ConversionError;
-    fn try_from(value: i64) -> ::std::result::Result<Self, self::error::ConversionError> {
-        if ![42_i64].contains(&value) {
-            Err("invalid value".into())
-        } else {
-            Ok(Self(value))
-        }
-    }
-}
-impl<'de> ::serde::Deserialize<'de> for ConstInteger {
-    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
-    where
-        D: ::serde::Deserializer<'de>,
-    {
-        Self::try_from(<i64>::deserialize(deserializer)?)
-            .map_err(|e| <D::Error as ::serde::de::Error>::custom(e.to_string()))
-    }
-}
-impl ::schemars::JsonSchema for ConstInteger {
-    fn schema_name() -> ::std::string::String {
-        "ConstInteger".to_string()
-    }
-    fn json_schema(g: &mut ::schemars::r#gen::SchemaGenerator) -> ::schemars::schema::Schema {
-        let mut schema = <i64 as ::schemars::JsonSchema>::json_schema(g).into_object();
-        schema.enum_values = ::std::option::Option::Some(
-            [::serde_json::Value::Number(::serde_json::Number::from(
-                42i64,
-            ))]
-            .into_iter()
-            .collect(),
-        );
-        schema.into()
-    }
-}
-#[doc = "`ConstProperty`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
-pub struct ConstProperty {
-    #[doc = "always a widget"]
-    #[serde(default = "defaults::const_property_kind")]
-    pub kind: ConstPropertyKind,
-}
-impl ::std::default::Default for ConstProperty {
-    fn default() -> Self {
-        Self {
-            kind: defaults::const_property_kind(),
-        }
-    }
-}
-impl ConstProperty {
-    pub fn builder() -> builder::ConstProperty {
-        Default::default()
-    }
-}
-#[doc = "always a widget"]
-#[derive(
-    :: serde :: Deserialize,
-    :: serde :: Serialize,
-    Clone,
-    Copy,
-    Debug,
-    Eq,
-    Hash,
-    Ord,
-    PartialEq,
-    PartialOrd,
-    schemars :: JsonSchema,
-)]
-pub enum ConstPropertyKind {
-    #[serde(rename = "widget")]
-    Widget,
-}
-impl ::std::fmt::Display for ConstPropertyKind {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        match *self {
-            Self::Widget => f.write_str("widget"),
-        }
-    }
-}
-impl ::std::str::FromStr for ConstPropertyKind {
-    type Err = self::error::ConversionError;
-    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        match value {
-            "widget" => Ok(Self::Widget),
-            _ => Err("invalid value".into()),
-        }
-    }
-}
-impl ::std::convert::TryFrom<&str> for ConstPropertyKind {
-    type Error = self::error::ConversionError;
-    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::TryFrom<::std::string::String> for ConstPropertyKind {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::default::Default for ConstPropertyKind {
-    fn default() -> Self {
-        ConstPropertyKind::Widget
-    }
-}
-#[doc = "`ConstString`"]
-#[derive(
-    :: serde :: Deserialize,
-    :: serde :: Serialize,
-    Clone,
-    Copy,
-    Debug,
-    Eq,
-    Hash,
-    Ord,
-    PartialEq,
-    PartialOrd,
-    schemars :: JsonSchema,
-)]
-pub enum ConstString {
-    #[serde(rename = "fixed")]
-    Fixed,
-}
-impl ::std::fmt::Display for ConstString {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        match *self {
-            Self::Fixed => f.write_str("fixed"),
-        }
-    }
-}
-impl ::std::str::FromStr for ConstString {
-    type Err = self::error::ConversionError;
-    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        match value {
-            "fixed" => Ok(Self::Fixed),
-            _ => Err("invalid value".into()),
-        }
-    }
-}
-impl ::std::convert::TryFrom<&str> for ConstString {
-    type Error = self::error::ConversionError;
-    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::TryFrom<::std::string::String> for ConstString {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
 #[doc = "`DiskAttachment`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 pub struct DiskAttachment {
     pub alternate: AlternativeEnum,
     pub state: DiskAttachmentState,
@@ -419,6 +226,7 @@ impl DiskAttachment {
     Clone,
     Copy,
     Debug,
+    Default,
     Eq,
     Hash,
     Ord,
@@ -427,6 +235,7 @@ impl DiskAttachment {
     schemars :: JsonSchema,
 )]
 pub enum DiskAttachmentState {
+    #[default]
     Detached,
     Destroyed,
     Faulted,
@@ -465,21 +274,19 @@ impl ::std::convert::TryFrom<::std::string::String> for DiskAttachmentState {
         value.parse()
     }
 }
-impl ::std::default::Default for DiskAttachmentState {
-    fn default() -> Self {
-        DiskAttachmentState::Detached
-    }
-}
 #[doc = "`EmptyObject`"]
 #[derive(
-    :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, schemars :: JsonSchema,
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    PartialEq,
+    schemars :: JsonSchema,
 )]
 pub struct EmptyObject {
-    #[serde(
-        default,
-        deserialize_with = "::json_serde::deserialize_some",
-        skip_serializing_if = "::std::option::Option::is_none"
-    )]
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub prop: ::std::option::Option<EmptyObjectProp>,
 }
 impl EmptyObject {
@@ -488,7 +295,7 @@ impl EmptyObject {
     }
 }
 #[doc = "`EmptyObjectProp`"]
-#[derive(:: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Serialize, Clone, Debug, Default, Eq, PartialEq)]
 #[serde(transparent)]
 pub struct EmptyObjectProp(::serde_json::Map<::std::string::String, ::serde_json::Value>);
 impl ::std::ops::Deref for EmptyObjectProp {
@@ -537,17 +344,26 @@ impl ::schemars::JsonSchema for EmptyObjectProp {
     fn json_schema(g: &mut ::schemars::r#gen::SchemaGenerator) -> ::schemars::schema::Schema {
         let mut schema = < :: serde_json :: Map < :: std :: string :: String , :: serde_json :: Value > as :: schemars :: JsonSchema > :: json_schema (g) . into_object () ;
         schema.enum_values = ::std::option::Option::Some(
-            [::serde_json::Value::Object(
-                ::serde_json::Map::from_iter([]),
-            )]
-            .into_iter()
-            .collect(),
+            [::serde_json::from_str("{}").unwrap()]
+                .into_iter()
+                .collect(),
         );
         schema.into()
     }
 }
 #[doc = "`EnumAndConstant`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(tag = "petType")]
 pub enum EnumAndConstant {
     #[serde(rename = "dog")]
@@ -559,22 +375,19 @@ pub enum EnumAndConstant {
     #[serde(rename = "fish")]
     Fish { float: ::std::string::String },
 }
-#[doc = "`InternalUnitDescription`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
-#[serde(tag = "kind")]
-pub enum InternalUnitDescription {
-    #[doc = "a unit variant"]
-    #[serde(rename = "off")]
-    Off,
-    #[doc = "a struct variant"]
-    #[serde(rename = "wait")]
-    Wait {
-        reason: ::std::string::String,
-        seconds: u32,
-    },
-}
 #[doc = "`IpNet`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(untagged)]
 pub enum IpNet {
     V4(Ipv4Net),
@@ -625,7 +438,18 @@ impl ::std::convert::From<Ipv6Net> for IpNet {
     }
 }
 #[doc = "`Ipv4Net`"]
-#[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(transparent)]
 pub struct Ipv4Net(::std::string::String);
 impl ::std::ops::Deref for Ipv4Net {
@@ -637,6 +461,11 @@ impl ::std::ops::Deref for Ipv4Net {
 impl ::std::convert::From<Ipv4Net> for ::std::string::String {
     fn from(value: Ipv4Net) -> Self {
         value.0
+    }
+}
+impl ::std::fmt::Display for Ipv4Net {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
     }
 }
 impl ::std::str::FromStr for Ipv4Net {
@@ -675,19 +504,19 @@ impl<'de> ::serde::Deserialize<'de> for Ipv4Net {
             })
     }
 }
-impl ::schemars::JsonSchema for Ipv4Net {
-    fn schema_name() -> ::std::string::String {
-        "Ipv4Net".to_string()
-    }
-    fn json_schema(g: &mut ::schemars::r#gen::SchemaGenerator) -> ::schemars::schema::Schema {
-        let mut schema =
-            <::std::string::String as ::schemars::JsonSchema>::json_schema(g).into_object();
-        schema.string().pattern = ::std::option::Option::Some(".*".to_string());
-        schema.into()
-    }
-}
 #[doc = "`Ipv6Net`"]
-#[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(transparent)]
 pub struct Ipv6Net(::std::string::String);
 impl ::std::ops::Deref for Ipv6Net {
@@ -699,6 +528,11 @@ impl ::std::ops::Deref for Ipv6Net {
 impl ::std::convert::From<Ipv6Net> for ::std::string::String {
     fn from(value: Ipv6Net) -> Self {
         value.0
+    }
+}
+impl ::std::fmt::Display for Ipv6Net {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
     }
 }
 impl ::std::str::FromStr for Ipv6Net {
@@ -737,19 +571,16 @@ impl<'de> ::serde::Deserialize<'de> for Ipv6Net {
             })
     }
 }
-impl ::schemars::JsonSchema for Ipv6Net {
-    fn schema_name() -> ::std::string::String {
-        "Ipv6Net".to_string()
-    }
-    fn json_schema(g: &mut ::schemars::r#gen::SchemaGenerator) -> ::schemars::schema::Schema {
-        let mut schema =
-            <::std::string::String as ::schemars::JsonSchema>::json_schema(g).into_object();
-        schema.string().pattern = ::std::option::Option::Some(".*".to_string());
-        schema.into()
-    }
-}
 #[doc = "`JankNames`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    PartialEq,
+    schemars :: JsonSchema,
+)]
 #[serde(untagged)]
 pub enum JankNames {
     Variant0(::std::string::String),
@@ -819,7 +650,7 @@ pub enum NeverEver {}
 #[serde(deny_unknown_fields)]
 pub enum NeverEverForever {}
 #[doc = "`NotBlockSize`"]
-#[derive(:: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Serialize, Clone, Copy, Debug, Default, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct NotBlockSize(f64);
 impl ::std::ops::Deref for NotBlockSize {
@@ -831,15 +662,6 @@ impl ::std::ops::Deref for NotBlockSize {
 impl ::std::convert::From<NotBlockSize> for f64 {
     fn from(value: NotBlockSize) -> Self {
         value.0
-    }
-}
-impl ::std::str::FromStr for NotBlockSize {
-    type Err = self::error::ConversionError;
-    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value
-            .parse::<f64>()
-            .map_err(|e| ::std::string::ToString::to_string(&e).into())
-            .and_then(Self::try_from)
     }
 }
 impl ::std::convert::TryFrom<f64> for NotBlockSize {
@@ -870,9 +692,9 @@ impl ::schemars::JsonSchema for NotBlockSize {
         let not = ::schemars::schema::SchemaObject {
             enum_values: ::std::option::Option::Some(
                 [
-                    ::serde_json::Value::Number(::serde_json::Number::from(512i64)),
-                    ::serde_json::Value::Number(::serde_json::Number::from(2048i64)),
-                    ::serde_json::Value::Number(::serde_json::Number::from(4096i64)),
+                    ::serde_json::from_str("512").unwrap(),
+                    ::serde_json::from_str("2048").unwrap(),
+                    ::serde_json::from_str("4096").unwrap(),
                 ]
                 .into_iter()
                 .collect(),
@@ -884,7 +706,20 @@ impl ::schemars::JsonSchema for NotBlockSize {
     }
 }
 #[doc = "`NullStringEnumWithUnknownFormat`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(transparent)]
 pub struct NullStringEnumWithUnknownFormat(
     pub ::std::option::Option<NullStringEnumWithUnknownFormatInner>,
@@ -966,42 +801,48 @@ impl ::std::convert::TryFrom<::std::string::String> for NullStringEnumWithUnknow
     }
 }
 #[doc = "`OneOfMissingTitle`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(untagged)]
 pub enum OneOfMissingTitle {
     Variant0 {
-        #[serde(
-            default,
-            deserialize_with = "::json_serde::deserialize_some",
-            skip_serializing_if = "::std::option::Option::is_none"
-        )]
+        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         foo: ::std::option::Option<::std::string::String>,
     },
     Variant1 {
-        #[serde(
-            default,
-            deserialize_with = "::json_serde::deserialize_some",
-            skip_serializing_if = "::std::option::Option::is_none"
-        )]
+        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         bar: ::std::option::Option<i64>,
     },
     Variant2 {
-        #[serde(
-            default,
-            deserialize_with = "::json_serde::deserialize_some",
-            skip_serializing_if = "::std::option::Option::is_none"
-        )]
+        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         bar: ::std::option::Option<i64>,
-        #[serde(
-            default,
-            deserialize_with = "::json_serde::deserialize_some",
-            skip_serializing_if = "::std::option::Option::is_none"
-        )]
+        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         baz: ::std::option::Option<i64>,
     },
 }
 #[doc = "`OneOfRawType`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(untagged)]
 pub enum OneOfRawType {
     String(::std::string::String),
@@ -1021,7 +862,18 @@ impl ::std::convert::From<i64> for OneOfRawType {
     }
 }
 #[doc = "`OneOfTypes`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 pub enum OneOfTypes {
     #[serde(rename = "bar")]
     Bar(i64),
@@ -1034,7 +886,19 @@ impl ::std::convert::From<i64> for OneOfTypes {
     }
 }
 #[doc = "`OptionAnyofConst`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(transparent)]
 pub struct OptionAnyofConst(pub ::std::option::Option<::std::string::String>);
 impl ::std::ops::Deref for OptionAnyofConst {
@@ -1054,7 +918,19 @@ impl ::std::convert::From<::std::option::Option<::std::string::String>> for Opti
     }
 }
 #[doc = "`OptionAnyofEnum`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(transparent)]
 pub struct OptionAnyofEnum(pub ::std::option::Option<::std::string::String>);
 impl ::std::ops::Deref for OptionAnyofEnum {
@@ -1074,7 +950,19 @@ impl ::std::convert::From<::std::option::Option<::std::string::String>> for Opti
     }
 }
 #[doc = "`OptionAnyofNull`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(transparent)]
 pub struct OptionAnyofNull(pub ::std::option::Option<::std::string::String>);
 impl ::std::ops::Deref for OptionAnyofNull {
@@ -1094,7 +982,19 @@ impl ::std::convert::From<::std::option::Option<::std::string::String>> for Opti
     }
 }
 #[doc = "`OptionOneofConst`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(transparent)]
 pub struct OptionOneofConst(pub ::std::option::Option<::std::string::String>);
 impl ::std::ops::Deref for OptionOneofConst {
@@ -1114,7 +1014,19 @@ impl ::std::convert::From<::std::option::Option<::std::string::String>> for Opti
     }
 }
 #[doc = "`OptionOneofEnum`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(transparent)]
 pub struct OptionOneofEnum(pub ::std::option::Option<::std::string::String>);
 impl ::std::ops::Deref for OptionOneofEnum {
@@ -1134,7 +1046,19 @@ impl ::std::convert::From<::std::option::Option<::std::string::String>> for Opti
     }
 }
 #[doc = "`OptionOneofNull`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(transparent)]
 pub struct OptionOneofNull(pub ::std::option::Option<::std::string::String>);
 impl ::std::ops::Deref for OptionOneofNull {
@@ -1159,6 +1083,7 @@ impl ::std::convert::From<::std::option::Option<::std::string::String>> for Opti
     :: serde :: Serialize,
     Clone,
     Debug,
+    Default,
     Eq,
     Hash,
     Ord,
@@ -1196,7 +1121,15 @@ impl ::std::str::FromStr for ReferenceDef {
     }
 }
 #[doc = "issue 280"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    PartialEq,
+    schemars :: JsonSchema,
+)]
 #[serde(untagged)]
 pub enum References {
     Array(::std::vec::Vec<::std::string::String>),
@@ -1217,7 +1150,18 @@ impl ::std::convert::From<::std::collections::HashMap<::std::string::String, Ref
     }
 }
 #[doc = "`ReferencesObjectValue`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(untagged)]
 pub enum ReferencesObjectValue {
     StringVersion(StringVersion),
@@ -1242,7 +1186,18 @@ impl ::std::convert::From<ReferenceDef> for ReferencesObjectValue {
     }
 }
 #[doc = "`ShouldBeExclusive`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(untagged)]
 pub enum ShouldBeExclusive {
     Variant0 { id: ::std::string::String },
@@ -1254,6 +1209,7 @@ pub enum ShouldBeExclusive {
     :: serde :: Serialize,
     Clone,
     Debug,
+    Default,
     Eq,
     Hash,
     Ord,
@@ -1349,44 +1305,6 @@ impl ::std::convert::TryFrom<::std::string::String> for VariantsDifferByPunct {
 #[doc = " Types for composing complex structures."]
 pub mod builder {
     #[derive(Clone, Debug)]
-    pub struct ConstProperty {
-        kind: ::std::result::Result<super::ConstPropertyKind, ::std::string::String>,
-    }
-    impl ::std::default::Default for ConstProperty {
-        fn default() -> Self {
-            Self {
-                kind: Ok(super::defaults::const_property_kind()),
-            }
-        }
-    }
-    impl ConstProperty {
-        pub fn kind<T>(mut self, value: T) -> Self
-        where
-            T: ::std::convert::TryInto<super::ConstPropertyKind>,
-            T::Error: ::std::fmt::Display,
-        {
-            self.kind = value
-                .try_into()
-                .map_err(|e| format!("error converting supplied value for kind: {e}"));
-            self
-        }
-    }
-    impl ::std::convert::TryFrom<ConstProperty> for super::ConstProperty {
-        type Error = super::error::ConversionError;
-        fn try_from(
-            value: ConstProperty,
-        ) -> ::std::result::Result<Self, super::error::ConversionError> {
-            Ok(Self { kind: value.kind? })
-        }
-    }
-    impl ::std::convert::From<super::ConstProperty> for ConstProperty {
-        fn from(value: super::ConstProperty) -> Self {
-            Self {
-                kind: Ok(value.kind),
-            }
-        }
-    }
-    #[derive(Clone, Debug)]
     pub struct DiskAttachment {
         alternate: ::std::result::Result<super::AlternativeEnum, ::std::string::String>,
         state: ::std::result::Result<super::DiskAttachmentState, ::std::string::String>,
@@ -1480,12 +1398,6 @@ pub mod builder {
                 prop: Ok(value.prop),
             }
         }
-    }
-}
-#[doc = " Generation of default values for serde."]
-pub mod defaults {
-    pub(super) fn const_property_kind() -> super::ConstPropertyKind {
-        super::ConstPropertyKind::Widget
     }
 }
 #[doc = " Error types."]

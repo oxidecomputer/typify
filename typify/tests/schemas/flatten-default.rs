@@ -1,6 +1,6 @@
 #![deny(warnings)]
 #[doc = "`Container`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, PartialEq)]
 pub struct Container {
     #[serde(
         default,
@@ -15,7 +15,7 @@ impl Container {
     }
 }
 #[doc = "`ContainerThing`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 pub struct ContainerThing {
     #[serde(
         default,

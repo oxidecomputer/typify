@@ -1,6 +1,16 @@
 #![deny(warnings)]
 #[doc = "`IdOrName`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(untagged)]
 pub enum IdOrName {
     Id(::uuid::Uuid),
@@ -51,7 +61,17 @@ impl ::std::convert::From<Name> for IdOrName {
     }
 }
 #[doc = "`IdOrNameRedundant`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(untagged)]
 pub enum IdOrNameRedundant {
     Uuid(::uuid::Uuid),
@@ -102,7 +122,17 @@ impl ::std::convert::From<Name> for IdOrNameRedundant {
     }
 }
 #[doc = "`IdOrYolo`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(untagged)]
 pub enum IdOrYolo {
     Id(::uuid::Uuid),
@@ -153,7 +183,7 @@ impl ::std::convert::From<IdOrYoloYolo> for IdOrYolo {
     }
 }
 #[doc = "`IdOrYoloYolo`"]
-#[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(:: serde :: Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct IdOrYoloYolo(::std::string::String);
 impl ::std::ops::Deref for IdOrYoloYolo {
@@ -165,6 +195,11 @@ impl ::std::ops::Deref for IdOrYoloYolo {
 impl ::std::convert::From<IdOrYoloYolo> for ::std::string::String {
     fn from(value: IdOrYoloYolo) -> Self {
         value.0
+    }
+}
+impl ::std::fmt::Display for IdOrYoloYolo {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
     }
 }
 impl ::std::str::FromStr for IdOrYoloYolo {
@@ -204,7 +239,7 @@ impl<'de> ::serde::Deserialize<'de> for IdOrYoloYolo {
     }
 }
 #[doc = "Names must begin with a lower case ASCII letter, be composed exclusively of lowercase ASCII, uppercase ASCII, numbers, and '-', and may not end with a '-'. Names cannot be a UUID though they may contain a UUID."]
-#[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(:: serde :: Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct Name(::std::string::String);
 impl ::std::ops::Deref for Name {
@@ -216,6 +251,11 @@ impl ::std::ops::Deref for Name {
 impl ::std::convert::From<Name> for ::std::string::String {
     fn from(value: Name) -> Self {
         value.0
+    }
+}
+impl ::std::fmt::Display for Name {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
     }
 }
 impl ::std::str::FromStr for Name {

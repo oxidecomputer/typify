@@ -1,6 +1,6 @@
 #![deny(warnings)]
 #[doc = "`PatternString`"]
-#[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(:: serde :: Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct PatternString(::std::string::String);
 impl ::std::ops::Deref for PatternString {
@@ -12,6 +12,11 @@ impl ::std::ops::Deref for PatternString {
 impl ::std::convert::From<PatternString> for ::std::string::String {
     fn from(value: PatternString) -> Self {
         value.0
+    }
+}
+impl ::std::fmt::Display for PatternString {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
     }
 }
 impl ::std::str::FromStr for PatternString {
@@ -51,7 +56,9 @@ impl<'de> ::serde::Deserialize<'de> for PatternString {
     }
 }
 #[doc = "`Sub10Primes`"]
-#[derive(:: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Serialize, Clone, Copy, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd,
+)]
 #[serde(transparent)]
 pub struct Sub10Primes(u32);
 impl ::std::ops::Deref for Sub10Primes {

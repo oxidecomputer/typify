@@ -22,6 +22,7 @@ impl ::std::convert::From<u32> for AdjacentUnitDescription {
     Clone,
     Copy,
     Debug,
+    Default,
     Eq,
     Hash,
     Ord,
@@ -30,6 +31,7 @@ impl ::std::convert::From<u32> for AdjacentUnitDescription {
 )]
 pub enum AlternativeEnum {
     Choice1,
+    #[default]
     Choice2,
     Choice3,
 }
@@ -67,11 +69,6 @@ impl ::std::convert::TryFrom<::std::string::String> for AlternativeEnum {
         value.parse()
     }
 }
-impl ::std::default::Default for AlternativeEnum {
-    fn default() -> Self {
-        AlternativeEnum::Choice2
-    }
-}
 #[doc = "`AnyOfNoStrings`"]
 #[derive(
     :: serde :: Deserialize,
@@ -103,7 +100,9 @@ pub enum AnyOfNoStrings {}
 #[serde(deny_unknown_fields)]
 pub enum AnyOfNothing {}
 #[doc = "`BlockSize`"]
-#[derive(:: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Serialize, Clone, Copy, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd,
+)]
 #[serde(transparent)]
 pub struct BlockSize(i64);
 impl ::std::ops::Deref for BlockSize {
@@ -362,7 +361,18 @@ impl ::std::convert::TryFrom<::std::string::String> for ConstString {
     }
 }
 #[doc = "`DiskAttachment`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct DiskAttachment {
     pub alternate: AlternativeEnum,
     pub state: DiskAttachmentState,
@@ -379,6 +389,7 @@ impl DiskAttachment {
     Clone,
     Copy,
     Debug,
+    Default,
     Eq,
     Hash,
     Ord,
@@ -386,6 +397,7 @@ impl DiskAttachment {
     PartialOrd,
 )]
 pub enum DiskAttachmentState {
+    #[default]
     Detached,
     Destroyed,
     Faulted,
@@ -424,13 +436,8 @@ impl ::std::convert::TryFrom<::std::string::String> for DiskAttachmentState {
         value.parse()
     }
 }
-impl ::std::default::Default for DiskAttachmentState {
-    fn default() -> Self {
-        DiskAttachmentState::Detached
-    }
-}
 #[doc = "`EmptyObject`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, PartialEq)]
 pub struct EmptyObject {
     #[serde(
         default,
@@ -445,7 +452,7 @@ impl EmptyObject {
     }
 }
 #[doc = "`EmptyObjectProp`"]
-#[derive(:: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Serialize, Clone, Debug, Default, Eq, PartialEq)]
 #[serde(transparent)]
 pub struct EmptyObjectProp(::serde_json::Map<::std::string::String, ::serde_json::Value>);
 impl ::std::ops::Deref for EmptyObjectProp {
@@ -488,7 +495,17 @@ impl<'de> ::serde::Deserialize<'de> for EmptyObjectProp {
     }
 }
 #[doc = "`EnumAndConstant`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(tag = "petType")]
 pub enum EnumAndConstant {
     #[serde(rename = "dog")]
@@ -515,7 +532,17 @@ pub enum InternalUnitDescription {
     },
 }
 #[doc = "`IpNet`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(untagged)]
 pub enum IpNet {
     V4(Ipv4Net),
@@ -566,7 +593,7 @@ impl ::std::convert::From<Ipv6Net> for IpNet {
     }
 }
 #[doc = "`Ipv4Net`"]
-#[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(:: serde :: Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct Ipv4Net(::std::string::String);
 impl ::std::ops::Deref for Ipv4Net {
@@ -578,6 +605,11 @@ impl ::std::ops::Deref for Ipv4Net {
 impl ::std::convert::From<Ipv4Net> for ::std::string::String {
     fn from(value: Ipv4Net) -> Self {
         value.0
+    }
+}
+impl ::std::fmt::Display for Ipv4Net {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
     }
 }
 impl ::std::str::FromStr for Ipv4Net {
@@ -617,7 +649,7 @@ impl<'de> ::serde::Deserialize<'de> for Ipv4Net {
     }
 }
 #[doc = "`Ipv6Net`"]
-#[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(:: serde :: Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct Ipv6Net(::std::string::String);
 impl ::std::ops::Deref for Ipv6Net {
@@ -629,6 +661,11 @@ impl ::std::ops::Deref for Ipv6Net {
 impl ::std::convert::From<Ipv6Net> for ::std::string::String {
     fn from(value: Ipv6Net) -> Self {
         value.0
+    }
+}
+impl ::std::fmt::Display for Ipv6Net {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
     }
 }
 impl ::std::str::FromStr for Ipv6Net {
@@ -668,7 +705,7 @@ impl<'de> ::serde::Deserialize<'de> for Ipv6Net {
     }
 }
 #[doc = "`JankNames`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 #[serde(untagged)]
 pub enum JankNames {
     Variant0(::std::string::String),
@@ -735,7 +772,7 @@ pub enum NeverEver {}
 #[serde(deny_unknown_fields)]
 pub enum NeverEverForever {}
 #[doc = "`NotBlockSize`"]
-#[derive(:: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Serialize, Clone, Copy, Debug, Default, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct NotBlockSize(f64);
 impl ::std::ops::Deref for NotBlockSize {
@@ -778,7 +815,19 @@ impl<'de> ::serde::Deserialize<'de> for NotBlockSize {
     }
 }
 #[doc = "`NullStringEnumWithUnknownFormat`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(transparent)]
 pub struct NullStringEnumWithUnknownFormat(
     pub ::std::option::Option<NullStringEnumWithUnknownFormatInner>,
@@ -859,7 +908,17 @@ impl ::std::convert::TryFrom<::std::string::String> for NullStringEnumWithUnknow
     }
 }
 #[doc = "`OneOfMissingTitle`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(untagged)]
 pub enum OneOfMissingTitle {
     Variant0 {
@@ -894,7 +953,17 @@ pub enum OneOfMissingTitle {
     },
 }
 #[doc = "`OneOfRawType`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(untagged)]
 pub enum OneOfRawType {
     String(::std::string::String),
@@ -914,7 +983,17 @@ impl ::std::convert::From<i64> for OneOfRawType {
     }
 }
 #[doc = "`OneOfTypes`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub enum OneOfTypes {
     #[serde(rename = "bar")]
     Bar(i64),
@@ -927,7 +1006,18 @@ impl ::std::convert::From<i64> for OneOfTypes {
     }
 }
 #[doc = "`OptionAnyofConst`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(transparent)]
 pub struct OptionAnyofConst(pub ::std::option::Option<::std::string::String>);
 impl ::std::ops::Deref for OptionAnyofConst {
@@ -947,7 +1037,18 @@ impl ::std::convert::From<::std::option::Option<::std::string::String>> for Opti
     }
 }
 #[doc = "`OptionAnyofEnum`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(transparent)]
 pub struct OptionAnyofEnum(pub ::std::option::Option<::std::string::String>);
 impl ::std::ops::Deref for OptionAnyofEnum {
@@ -967,7 +1068,18 @@ impl ::std::convert::From<::std::option::Option<::std::string::String>> for Opti
     }
 }
 #[doc = "`OptionAnyofNull`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(transparent)]
 pub struct OptionAnyofNull(pub ::std::option::Option<::std::string::String>);
 impl ::std::ops::Deref for OptionAnyofNull {
@@ -987,7 +1099,18 @@ impl ::std::convert::From<::std::option::Option<::std::string::String>> for Opti
     }
 }
 #[doc = "`OptionOneofConst`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(transparent)]
 pub struct OptionOneofConst(pub ::std::option::Option<::std::string::String>);
 impl ::std::ops::Deref for OptionOneofConst {
@@ -1007,7 +1130,18 @@ impl ::std::convert::From<::std::option::Option<::std::string::String>> for Opti
     }
 }
 #[doc = "`OptionOneofEnum`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(transparent)]
 pub struct OptionOneofEnum(pub ::std::option::Option<::std::string::String>);
 impl ::std::ops::Deref for OptionOneofEnum {
@@ -1027,7 +1161,18 @@ impl ::std::convert::From<::std::option::Option<::std::string::String>> for Opti
     }
 }
 #[doc = "`OptionOneofNull`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(transparent)]
 pub struct OptionOneofNull(pub ::std::option::Option<::std::string::String>);
 impl ::std::ops::Deref for OptionOneofNull {
@@ -1052,6 +1197,7 @@ impl ::std::convert::From<::std::option::Option<::std::string::String>> for Opti
     :: serde :: Serialize,
     Clone,
     Debug,
+    Default,
     Eq,
     Hash,
     Ord,
@@ -1088,7 +1234,7 @@ impl ::std::str::FromStr for ReferenceDef {
     }
 }
 #[doc = "issue 280"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 #[serde(untagged)]
 pub enum References {
     Array(::std::vec::Vec<::std::string::String>),
@@ -1109,7 +1255,17 @@ impl ::std::convert::From<::std::collections::HashMap<::std::string::String, Ref
     }
 }
 #[doc = "`ReferencesObjectValue`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(untagged)]
 pub enum ReferencesObjectValue {
     StringVersion(StringVersion),
@@ -1134,7 +1290,17 @@ impl ::std::convert::From<ReferenceDef> for ReferencesObjectValue {
     }
 }
 #[doc = "`ShouldBeExclusive`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(untagged)]
 pub enum ShouldBeExclusive {
     Variant0 { id: ::std::string::String },
@@ -1146,6 +1312,7 @@ pub enum ShouldBeExclusive {
     :: serde :: Serialize,
     Clone,
     Debug,
+    Default,
     Eq,
     Hash,
     Ord,

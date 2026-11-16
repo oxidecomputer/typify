@@ -1,6 +1,6 @@
 #![deny(warnings)]
 #[doc = "`TestGrammarForPatternProperties`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct TestGrammarForPatternProperties {
     pub rules:
@@ -12,7 +12,7 @@ impl TestGrammarForPatternProperties {
     }
 }
 #[doc = "`TestGrammarForPatternPropertiesRulesKey`"]
-#[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(:: serde :: Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct TestGrammarForPatternPropertiesRulesKey(::std::string::String);
 impl ::std::ops::Deref for TestGrammarForPatternPropertiesRulesKey {
@@ -24,6 +24,11 @@ impl ::std::ops::Deref for TestGrammarForPatternPropertiesRulesKey {
 impl ::std::convert::From<TestGrammarForPatternPropertiesRulesKey> for ::std::string::String {
     fn from(value: TestGrammarForPatternPropertiesRulesKey) -> Self {
         value.0
+    }
+}
+impl ::std::fmt::Display for TestGrammarForPatternPropertiesRulesKey {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
     }
 }
 impl ::std::str::FromStr for TestGrammarForPatternPropertiesRulesKey {

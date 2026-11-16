@@ -12,7 +12,7 @@ impl TestType {
     }
 }
 #[doc = "`TypeThatHasMoreDerives`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, PartialEq)]
 #[serde(transparent)]
 pub struct TypeThatHasMoreDerives(
     pub ::std::collections::HashMap<::std::string::String, ::std::string::String>,

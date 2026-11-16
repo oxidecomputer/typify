@@ -1,6 +1,8 @@
 #![deny(warnings)]
 #[doc = "`ArraySansItems`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, Hash, PartialEq,
+)]
 #[serde(transparent)]
 pub struct ArraySansItems(pub ::std::vec::Vec<::serde_json::Value>);
 impl ::std::ops::Deref for ArraySansItems {
@@ -20,7 +22,18 @@ impl ::std::convert::From<::std::vec::Vec<::serde_json::Value>> for ArraySansIte
     }
 }
 #[doc = "`LessSimpleTwoTuple`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(transparent)]
 pub struct LessSimpleTwoTuple(pub (::std::string::String, ::std::string::String));
 impl ::std::ops::Deref for LessSimpleTwoTuple {
@@ -40,7 +53,18 @@ impl ::std::convert::From<(::std::string::String, ::std::string::String)> for Le
     }
 }
 #[doc = "`SetAvecItem`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(transparent)]
 pub struct SetAvecItem(pub ::std::vec::Vec<::std::string::String>);
 impl ::std::ops::Deref for SetAvecItem {
@@ -60,7 +84,18 @@ impl ::std::convert::From<::std::vec::Vec<::std::string::String>> for SetAvecIte
     }
 }
 #[doc = "`SimpleTwoArray`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(transparent)]
 pub struct SimpleTwoArray(pub [::std::string::String; 2usize]);
 impl ::std::ops::Deref for SimpleTwoArray {
@@ -80,7 +115,18 @@ impl ::std::convert::From<[::std::string::String; 2usize]> for SimpleTwoArray {
     }
 }
 #[doc = "`SimpleTwoTuple`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(transparent)]
 pub struct SimpleTwoTuple(pub (::std::string::String, ::std::string::String));
 impl ::std::ops::Deref for SimpleTwoTuple {
@@ -100,7 +146,18 @@ impl ::std::convert::From<(::std::string::String, ::std::string::String)> for Si
     }
 }
 #[doc = "`UnsimpleTwoTuple`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(transparent)]
 pub struct UnsimpleTwoTuple(pub (::std::string::String, ::std::string::String));
 impl ::std::ops::Deref for UnsimpleTwoTuple {
@@ -120,7 +177,9 @@ impl ::std::convert::From<(::std::string::String, ::std::string::String)> for Un
     }
 }
 #[doc = "`YoloTwoArray`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, Hash, PartialEq,
+)]
 #[serde(transparent)]
 pub struct YoloTwoArray(pub [::serde_json::Value; 2usize]);
 impl ::std::ops::Deref for YoloTwoArray {

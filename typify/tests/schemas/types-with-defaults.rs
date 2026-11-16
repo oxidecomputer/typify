@@ -1,6 +1,16 @@
 #![deny(warnings)]
 #[doc = "`Doodad`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct Doodad {
     #[serde(default = "defaults::doodad_when")]
     pub when: ::chrono::DateTime<::chrono::offset::Utc>,
@@ -18,7 +28,18 @@ impl Doodad {
     }
 }
 #[doc = "`MrDefaultNumbers`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct MrDefaultNumbers {
     #[serde(default = "defaults::mr_default_numbers_big_nullable")]
     pub big_nullable: ::std::option::Option<::std::num::NonZeroU64>,
@@ -42,7 +63,18 @@ impl MrDefaultNumbers {
     }
 }
 #[doc = "`OuterThing`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct OuterThing {
     #[serde(
         default,
@@ -57,7 +89,7 @@ impl OuterThing {
     }
 }
 #[doc = "`TestBed`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, Hash, PartialEq)]
 pub struct TestBed {
     #[serde(default = "defaults::test_bed_any")]
     pub any: ::std::vec::Vec<::serde_json::Value>,
@@ -78,7 +110,17 @@ impl TestBed {
     }
 }
 #[doc = "`ThingWithDefaults`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(deny_unknown_fields)]
 pub struct ThingWithDefaults {
     #[serde(
@@ -109,7 +151,19 @@ impl ThingWithDefaults {
     }
 }
 #[doc = "`UInt`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(transparent)]
 pub struct UInt(pub i64);
 impl ::std::ops::Deref for UInt {
@@ -140,7 +194,18 @@ impl ::std::str::FromStr for UInt {
     }
 }
 #[doc = "`UIntContainer`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct UIntContainer {
     #[serde(default = "defaults::u_int_container_max_path")]
     pub max_path: UInt,

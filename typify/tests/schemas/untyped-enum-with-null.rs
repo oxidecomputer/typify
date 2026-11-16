@@ -1,6 +1,17 @@
 #![deny(warnings)]
 #[doc = "`TestType`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct TestType {
     #[serde(deserialize_with = "::std::option::Option::deserialize")]
     pub value: ::std::option::Option<TestTypeValue>,
