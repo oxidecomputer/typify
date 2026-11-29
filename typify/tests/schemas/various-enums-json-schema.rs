@@ -475,7 +475,11 @@ impl ::std::default::Default for DiskAttachmentState {
     :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, schemars :: JsonSchema,
 )]
 pub struct EmptyObject {
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub prop: ::std::option::Option<EmptyObjectProp>,
 }
 impl EmptyObject {
@@ -966,17 +970,33 @@ impl ::std::convert::TryFrom<::std::string::String> for NullStringEnumWithUnknow
 #[serde(untagged)]
 pub enum OneOfMissingTitle {
     Variant0 {
-        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        #[serde(
+            default,
+            deserialize_with = "::json_serde::deserialize_some",
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
         foo: ::std::option::Option<::std::string::String>,
     },
     Variant1 {
-        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        #[serde(
+            default,
+            deserialize_with = "::json_serde::deserialize_some",
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
         bar: ::std::option::Option<i64>,
     },
     Variant2 {
-        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        #[serde(
+            default,
+            deserialize_with = "::json_serde::deserialize_some",
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
         bar: ::std::option::Option<i64>,
-        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        #[serde(
+            default,
+            deserialize_with = "::json_serde::deserialize_some",
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
         baz: ::std::option::Option<i64>,
     },
 }

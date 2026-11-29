@@ -887,19 +887,6 @@ impl TypeSpace {
         Ok((type_id, metadata))
     }
 
-    /// Create an Option<T> from a pre-assigned TypeId and assign it an ID.
-    ///
-    /// typespace renders exactly the types it is given, so we avoid
-    /// constructing Option<Option<T>>. (A forward reference won't have an
-    /// entry yet, but references always name named types, never raw Options,
-    /// so wrapping is correct in that case.)
-    fn id_to_option(&mut self, id: &TypeId) -> TypeId {
-        if let Some(TypeEntry::Type(typespace::build::Type::Option(_))) = self.id_to_entry.get(id) {
-            return id.clone();
-        }
-        self.assign_type(typespace::build::Type::Option(id.clone()).into())
-    }
-
     // Create an Option<T> from a TypeEntry by assigning it type.
     fn type_to_option(&mut self, ty: TypeEntry) -> TypeEntry {
         // As with id_to_option, don't nest Options.

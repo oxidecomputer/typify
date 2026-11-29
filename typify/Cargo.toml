@@ -23,6 +23,7 @@ chrono = { workspace = true }
 env_logger = { workspace = true }
 expectorate = { workspace = true }
 glob = { workspace = true }
+json-serde = { workspace = true }
 quote = { workspace = true }
 regress = { workspace = true }
 rustfmt-wrapper = { workspace = true }
