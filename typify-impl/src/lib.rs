@@ -889,7 +889,9 @@ impl TypeSpace {
 
     // Create an Option<T> from a TypeEntry by assigning it type.
     fn type_to_option(&mut self, ty: TypeEntry) -> TypeEntry {
-        // As with id_to_option, don't nest Options.
+        // Nesting options doesn't make a ton of since since this is just for
+        // values that accept `null`--if the inner type is already an option
+        // then it already accepts `null`.
         if matches!(&ty, TypeEntry::Type(typespace::build::Type::Option(_))) {
             return ty;
         }

@@ -736,9 +736,9 @@ dependencies = [
 
 [[package]]
 name = "json-serde"
-version = "1.1.0"
+version = "1.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f04a107817e3fcda8ec482de02a592506d77f5ad4bd984daa17cf7d5b4c84b72"
+checksum = "d2a197f774ab93d7059d54a020f441682e0ae7449301e970e841638f194c98a4"
 dependencies = [
  "serde_core",
 ]
