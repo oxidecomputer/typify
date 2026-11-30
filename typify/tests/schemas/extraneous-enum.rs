@@ -2,7 +2,11 @@
 #[doc = "`LetterBox`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
 pub struct LetterBox {
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub letter: ::std::option::Option<LetterBoxLetter>,
 }
 impl LetterBox {

@@ -53,7 +53,11 @@ impl ::std::str::FromStr for IntegerBs {
 #[doc = "`ObjectBs`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
 pub struct ObjectBs {
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub ok: ::std::option::Option<bool>,
 }
 impl ObjectBs {

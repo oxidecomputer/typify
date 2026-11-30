@@ -12,7 +12,11 @@ impl AnythingWorks {
 #[doc = "`FloatsArentTerribleImTold`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
 pub struct FloatsArentTerribleImTold {
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub flush_timeout: ::std::option::Option<f32>,
 }
 impl FloatsArentTerribleImTold {

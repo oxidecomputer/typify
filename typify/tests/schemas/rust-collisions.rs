@@ -276,6 +276,8 @@ impl NestedTypeCollisions {
 pub struct NestedTypeCollisionsOptionType {
     #[serde(
         rename = "type",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub type_: ::std::option::Option<::std::string::String>,

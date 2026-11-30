@@ -121,7 +121,7 @@ impl TypeSpace {
             Some(name) => Name::Suggested(name),
             None => Name::Unknown,
         };
-        let (mut type_id, metadata) = self.id_for_schema(sub_type_name, schema)?;
+        let (type_id, metadata) = self.id_for_schema(sub_type_name, schema)?;
 
         // Determine the property's volitionality.
         let state = if required.contains(prop_name) {
@@ -129,20 +129,11 @@ impl TypeSpace {
         } else {
             // Examine the type to determine the proper handling for an
             // optional property.
-            match optional_property_state(
+            optional_property_state(
                 self,
                 &type_id,
                 metadata.as_ref().and_then(|m| m.default.as_ref()),
-            ) {
-                StructPropertyState::Required => {
-                    // TODO this is legacy behavior, but it isn't accurate.
-                    // We'll keep this to minimize churn during the typespace
-                    // migration, but modify it afterwards.
-                    type_id = self.id_to_option(&type_id);
-                    StructPropertyState::Optional
-                }
-                state => state,
-            }
+            )
         };
 
         let (name, rename) = recase(prop_name, Case::Snake);
@@ -308,20 +299,14 @@ fn optional_property_state(
             .map(|type_entry| type_entry.as_type()),
         default,
     ) {
-        // No default specified.
-        (Some(Type::Option(_)), None) => StructPropertyState::Optional,
-        (Some(Type::Vec(_)), None) => StructPropertyState::Default,
-        (Some(Type::Map(..)), None) => StructPropertyState::Default,
-        (Some(Type::Unit), None) => StructPropertyState::Default,
-
-        // TODO the caller converts this to Optional after inserting an Option
-        // type; this is for legacy compatibility.
-        (_, None) => StructPropertyState::Required,
+        (_, None) => StructPropertyState::Optional,
 
         // Default specified is the same as the implicit default: null
-        (Some(Type::Option(_)), Some(serde_json::Value::Null)) => StructPropertyState::Optional,
+        (Some(Type::Option(_) | Type::Unit), Some(serde_json::Value::Null)) => {
+            StructPropertyState::Default
+        }
         // Default specified is the same as the implicit default: []
-        (Some(Type::Vec(_)), Some(serde_json::Value::Array(a))) if a.is_empty() => {
+        (Some(Type::Vec(_) | Type::Set(_)), Some(serde_json::Value::Array(a))) if a.is_empty() => {
             StructPropertyState::Default
         }
         // Default specified is the same as the implicit default: {}
@@ -345,6 +330,7 @@ fn optional_property_state(
 
         // This is a reference that will resolve to this type id later.
         (None, Some(default)) => StructPropertyState::DefaultValue(JsonValue(default.clone())),
+
         // All other types as well as types with intrinsic defaults that have
         // been explicitly overridden.
         (Some(_), Some(default)) => StructPropertyState::DefaultValue(JsonValue(default.clone())),

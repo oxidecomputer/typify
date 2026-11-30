@@ -98,7 +98,11 @@ impl ::std::convert::From<::serde_json::Value> for SeriouslyAnything {
 pub enum YesNoMaybe {
     Boolean(bool),
     Object {
-        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        #[serde(
+            default,
+            deserialize_with = "::json_serde::deserialize_some",
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
         value: ::std::option::Option<::std::string::String>,
     },
 }

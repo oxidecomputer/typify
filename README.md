@@ -58,10 +58,13 @@ properties, Typify emits a `HashMap<String, T>` if the `additionalProperties`
 schema specifies `T` or a `HashMap<String, serde_json::Value>` otherwise.
 
 Properties of generated `struct` that are not in the `required` set are
-typically represented as an `Option<T>` with the `#[serde(default)]` attribute
-applied. Non-required properties with types that already have a default value
-(such as a `Vec<T>`) simply get the `#[serde(default)]` attribute (so you won't
-see e.g. `Option<Vec<T>>`).
+typically represented as an `Option<T>`. An `Option` that may not have a value
+of `null` will also carry the attribute `#[serde(default, deserialize_with =
+"::json_serde::deserialize_some")]`, requiring a dependency on the
+[`json-serde`](https://crates.io/crates/json-serde) crate. Non-required
+properties with types that already have a default value (such as a `Vec<T>`)
+simply get the `#[serde(default)]` attribute (so you won't see e.g.
+`Option<Vec<T>>`).
 
 #### Alternate Map types
 

@@ -85,7 +85,11 @@ impl ::std::convert::From<::std::option::Option<MaybeDateOfBirthInner>> for Mayb
 #[doc = "`MaybeDateOfBirthInner`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
 pub struct MaybeDateOfBirthInner {
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub year: ::std::option::Option<u16>,
 }
 impl MaybeDateOfBirthInner {
