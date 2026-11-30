@@ -483,7 +483,11 @@ impl TwoObjects {
 #[doc = "`TwoObjectsSubtype0`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
 pub struct TwoObjectsSubtype0 {
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub a: ::std::option::Option<::std::string::String>,
 }
 impl TwoObjectsSubtype0 {
@@ -494,7 +498,11 @@ impl TwoObjectsSubtype0 {
 #[doc = "`TwoObjectsSubtype1`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
 pub struct TwoObjectsSubtype1 {
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub b: ::std::option::Option<::std::string::String>,
 }
 impl TwoObjectsSubtype1 {
