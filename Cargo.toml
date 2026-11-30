@@ -12,7 +12,7 @@ members = [
 resolver = "2"
 
 [workspace.package]
-rust-version = "1.88"
+rust-version = "1.89"
 
 [workspace.dependencies]
 typify = { version = "0.10.2", path = "typify" }
