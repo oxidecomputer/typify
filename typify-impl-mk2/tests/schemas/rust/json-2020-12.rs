@@ -19,7 +19,7 @@ impl ::std::convert::TryFrom<&str> for AnchorString {
         value: &str,
     ) -> ::std::result::Result<Self, self::error::ConversionError> {
         static PATTERN: ::std::sync::LazyLock<::regress::Regex> = ::std::sync::LazyLock::new(||
-        { ::regress::Regex::new("^[A-Za-z_][-A-Za-z0-9._]*$").unwrap() });
+        { ::regress::Regex::with_flags("^[A-Za-z_][-A-Za-z0-9._]*$", "u").unwrap() });
         if PATTERN.find(value).is_none() {
             return Err("doesn't match pattern \"^[A-Za-z_][-A-Za-z0-9._]*$\"".into());
         }
@@ -121,10 +121,9 @@ pub enum SchemaRoot {
         #[serde(
             rename = "$defs",
             default,
-            deserialize_with = "::json_serde::deserialize_some",
-            skip_serializing_if = "Option::is_none"
+            skip_serializing_if = "::std::collections::BTreeMap::is_empty"
         )]
-        defs: Option<::std::collections::BTreeMap<String, SchemaRoot>>,
+        defs: ::std::collections::BTreeMap<String, SchemaRoot>,
         #[serde(
             rename = "$dynamicAnchor",
             default,
@@ -177,10 +176,9 @@ pub enum SchemaRoot {
         #[serde(
             rename = "$vocabulary",
             default,
-            deserialize_with = "::json_serde::deserialize_some",
-            skip_serializing_if = "Option::is_none"
+            skip_serializing_if = "::std::collections::BTreeMap::is_empty"
         )]
-        vocabulary: Option<::std::collections::BTreeMap<UriString, bool>>,
+        vocabulary: ::std::collections::BTreeMap<UriString, bool>,
         #[serde(
             rename = "additionalProperties",
             default,
@@ -242,34 +240,25 @@ pub enum SchemaRoot {
             skip_serializing_if = "Option::is_none"
         )]
         default: Option<::serde_json::Value>,
-        #[serde(
-            default,
-            deserialize_with = "::json_serde::deserialize_some",
-            skip_serializing_if = "Option::is_none"
-        )]
-        definitions: Option<::std::collections::BTreeMap<String, SchemaRoot>>,
-        #[serde(
-            default,
-            deserialize_with = "::json_serde::deserialize_some",
-            skip_serializing_if = "Option::is_none"
-        )]
-        dependencies: Option<
-            ::std::collections::BTreeMap<String, SchemaRootObjectDependenciesValue>,
+        #[serde(default, skip_serializing_if = "::std::collections::BTreeMap::is_empty")]
+        definitions: ::std::collections::BTreeMap<String, SchemaRoot>,
+        #[serde(default, skip_serializing_if = "::std::collections::BTreeMap::is_empty")]
+        dependencies: ::std::collections::BTreeMap<
+            String,
+            SchemaRootObjectDependenciesValue,
         >,
         #[serde(
             rename = "dependentRequired",
             default,
-            deserialize_with = "::json_serde::deserialize_some",
-            skip_serializing_if = "Option::is_none"
+            skip_serializing_if = "::std::collections::BTreeMap::is_empty"
         )]
-        dependent_required: Option<::std::collections::BTreeMap<String, StringArray>>,
+        dependent_required: ::std::collections::BTreeMap<String, StringArray>,
         #[serde(
             rename = "dependentSchemas",
             default,
-            deserialize_with = "::json_serde::deserialize_some",
-            skip_serializing_if = "Option::is_none"
+            skip_serializing_if = "::std::collections::BTreeMap::is_empty"
         )]
-        dependent_schemas: Option<::std::collections::BTreeMap<String, SchemaRoot>>,
+        dependent_schemas: ::std::collections::BTreeMap<String, SchemaRoot>,
         #[serde(
             default,
             deserialize_with = "::json_serde::deserialize_some",
@@ -289,19 +278,10 @@ pub enum SchemaRoot {
             skip_serializing_if = "Option::is_none"
         )]
         else_: Option<Box<SchemaRoot>>,
-        #[serde(
-            rename = "enum",
-            default,
-            deserialize_with = "::json_serde::deserialize_some",
-            skip_serializing_if = "Option::is_none"
-        )]
-        enum_: Option<Vec<::serde_json::Value>>,
-        #[serde(
-            default,
-            deserialize_with = "::json_serde::deserialize_some",
-            skip_serializing_if = "Option::is_none"
-        )]
-        examples: Option<Vec<::serde_json::Value>>,
+        #[serde(rename = "enum", default, skip_serializing_if = "Vec::is_empty")]
+        enum_: Vec<::serde_json::Value>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        examples: Vec<::serde_json::Value>,
         #[serde(
             rename = "exclusiveMaximum",
             default,
@@ -432,10 +412,9 @@ pub enum SchemaRoot {
         #[serde(
             rename = "patternProperties",
             default,
-            deserialize_with = "::json_serde::deserialize_some",
-            skip_serializing_if = "Option::is_none"
+            skip_serializing_if = "::std::collections::BTreeMap::is_empty"
         )]
-        pattern_properties: Option<::std::collections::BTreeMap<String, SchemaRoot>>,
+        pattern_properties: ::std::collections::BTreeMap<String, SchemaRoot>,
         #[serde(
             rename = "prefixItems",
             default,
@@ -443,12 +422,8 @@ pub enum SchemaRoot {
             skip_serializing_if = "Option::is_none"
         )]
         prefix_items: Option<SchemaArray>,
-        #[serde(
-            default,
-            deserialize_with = "::json_serde::deserialize_some",
-            skip_serializing_if = "Option::is_none"
-        )]
-        properties: Option<::std::collections::BTreeMap<String, SchemaRoot>>,
+        #[serde(default, skip_serializing_if = "::std::collections::BTreeMap::is_empty")]
+        properties: ::std::collections::BTreeMap<String, SchemaRoot>,
         #[serde(
             rename = "propertyNames",
             default,
@@ -560,7 +535,7 @@ impl ::std::convert::TryFrom<&str> for SchemaRootObjectId {
         value: &str,
     ) -> ::std::result::Result<Self, self::error::ConversionError> {
         static PATTERN: ::std::sync::LazyLock<::regress::Regex> = ::std::sync::LazyLock::new(||
-        { ::regress::Regex::new("^[^#]*#?$").unwrap() });
+        { ::regress::Regex::with_flags("^[^#]*#?$", "u").unwrap() });
         if PATTERN.find(value).is_none() {
             return Err("doesn't match pattern \"^[^#]*#?$\"".into());
         }
@@ -641,16 +616,7 @@ impl<'de> ::serde::Deserialize<'de> for SchemaRootObjectTypeArray {
             .map_err(|e| { <D::Error as ::serde::de::Error>::custom(e.to_string()) })
     }
 }
-#[derive(
-    ::serde::Deserialize,
-    ::serde::Serialize,
-    Clone,
-    Debug,
-    Eq,
-    Ord,
-    PartialEq,
-    PartialOrd
-)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 pub enum SimpleTypes {
     #[serde(rename = "array")]
     Array,

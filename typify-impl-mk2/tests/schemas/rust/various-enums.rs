@@ -151,7 +151,7 @@ impl ::std::convert::TryFrom<&str> for Ipv4Net {
         value: &str,
     ) -> ::std::result::Result<Self, self::error::ConversionError> {
         static PATTERN: ::std::sync::LazyLock<::regress::Regex> = ::std::sync::LazyLock::new(||
-        { ::regress::Regex::new("4*").unwrap() });
+        { ::regress::Regex::with_flags("4*", "u").unwrap() });
         if PATTERN.find(value).is_none() {
             return Err("doesn't match pattern \"4*\"".into());
         }
@@ -199,7 +199,7 @@ impl ::std::convert::TryFrom<&str> for Ipv6Net {
         value: &str,
     ) -> ::std::result::Result<Self, self::error::ConversionError> {
         static PATTERN: ::std::sync::LazyLock<::regress::Regex> = ::std::sync::LazyLock::new(||
-        { ::regress::Regex::new("6*").unwrap() });
+        { ::regress::Regex::with_flags("6*", "u").unwrap() });
         if PATTERN.find(value).is_none() {
             return Err("doesn't match pattern \"6*\"".into());
         }
