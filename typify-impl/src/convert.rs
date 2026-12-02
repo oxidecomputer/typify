@@ -205,7 +205,7 @@ impl TypeSpace {
                 type_name,
                 original_schema,
                 metadata,
-                format,
+                format.as_deref(),
                 string.as_ref().map(Box::as_ref),
             ),
 
@@ -227,7 +227,7 @@ impl TypeSpace {
                 type_name,
                 original_schema,
                 metadata,
-                format,
+                format.as_deref(),
                 string.as_ref().map(Box::as_ref),
             ),
 
@@ -852,29 +852,18 @@ impl TypeSpace {
         type_name: Name,
         original_schema: &'a Schema,
         metadata: &'a Option<Box<Metadata>>,
-        format: &Option<String>,
-        validation: Option<&StringValidation>,
-    ) -> Result<(TypeEntry, &'a Option<Box<Metadata>>)> {
-        let library = self.settings.date_library;
-        match (format.as_ref().map(String::as_str), date_crate(library)) {
-            (Some(format @ ("date" | "date-time")), Some(krate)) => {
-                self.add_dependency(typespace::codespace::Dependency::new(krate));
-                Ok((type_entry_from_library(format, library), metadata))
-            }
-            (format, _) => {
-                self.convert_format(type_name, original_schema, metadata, format, validation)
-            }
-        }
-    }
-
-    fn convert_format<'a>(
-        &mut self,
-        type_name: Name,
-        original_schema: &'a Schema,
-        metadata: &'a Option<Box<Metadata>>,
         format: Option<&str>,
         validation: Option<&StringValidation>,
     ) -> Result<(TypeEntry, &'a Option<Box<Metadata>>)> {
+        let library = self.settings.date_library;
+        // catch date and date-time with library usage early as String
+        // can then fall through
+        if let (Some(format @ ("date" | "date-time")), Some(date_crate)) =
+            (format.as_deref(), date_crate(library))
+        {
+            self.add_dependency(typespace::codespace::Dependency::new(date_crate));
+            return Ok((type_entry_from_library(format, library), metadata));
+        }
         match format {
             Some("uuid") => {
                 self.add_dependency(typespace::codespace::Dependency::new("uuid"));
