@@ -50,7 +50,7 @@
         }
       }
     },
-    "EventWithDefault": {
+    "Doodad": {
       "type": "object",
       "properties": {
         "when": {
@@ -60,7 +60,7 @@
         }
       }
     },
-    "IntegerDefaults": {
+    "MrDefaultNumbers": {
       "type": "object",
       "properties": {
         "little_u8": {

@@ -23,18 +23,18 @@ mod default_types {
 
 #[test]
 fn chrono_option_generates_chrono_types() {
-    let event = chrono_types::EventWithDefault::default();
+    let event = chrono_types::Doodad::default();
     let _: chrono::DateTime<chrono::Utc> = event.when;
 }
 
 #[test]
 fn jiff_option_generates_jiff_types() {
-    let event = jiff_types::EventWithDefault::default();
+    let event = jiff_types::Doodad::default();
     let _: jiff::Timestamp = event.when;
 }
 
 #[test]
 fn omitted_option_generates_chrono_types() {
-    let event = default_types::EventWithDefault::default();
+    let event = default_types::Doodad::default();
     let _: chrono::DateTime<chrono::Utc> = event.when;
 }

@@ -1,43 +1,43 @@
 #![deny(warnings)]
-#[doc = "`EventWithDefault`"]
+#[doc = "`Doodad`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
-pub struct EventWithDefault {
-    #[serde(default = "defaults::event_with_default_when")]
+pub struct Doodad {
+    #[serde(default = "defaults::doodad_when")]
     pub when: ::chrono::DateTime<::chrono::offset::Utc>,
 }
-impl ::std::default::Default for EventWithDefault {
+impl ::std::default::Default for Doodad {
     fn default() -> Self {
         Self {
-            when: defaults::event_with_default_when(),
+            when: defaults::doodad_when(),
         }
     }
 }
-impl EventWithDefault {
-    pub fn builder() -> builder::EventWithDefault {
+impl Doodad {
+    pub fn builder() -> builder::Doodad {
         Default::default()
     }
 }
-#[doc = "`IntegerDefaults`"]
+#[doc = "`MrDefaultNumbers`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
-pub struct IntegerDefaults {
-    #[serde(default = "defaults::integer_defaults_big_nullable")]
+pub struct MrDefaultNumbers {
+    #[serde(default = "defaults::mr_default_numbers_big_nullable")]
     pub big_nullable: ::std::option::Option<::std::num::NonZeroU64>,
     #[serde(default = "defaults::default_nzu64::<::std::num::NonZeroU16, 3>")]
     pub little_u16: ::std::num::NonZeroU16,
     #[serde(default = "defaults::default_nzu64::<::std::num::NonZeroU8, 2>")]
     pub little_u8: ::std::num::NonZeroU8,
 }
-impl ::std::default::Default for IntegerDefaults {
+impl ::std::default::Default for MrDefaultNumbers {
     fn default() -> Self {
         Self {
-            big_nullable: defaults::integer_defaults_big_nullable(),
+            big_nullable: defaults::mr_default_numbers_big_nullable(),
             little_u16: defaults::default_nzu64::<::std::num::NonZeroU16, 3>(),
             little_u8: defaults::default_nzu64::<::std::num::NonZeroU8, 2>(),
         }
     }
 }
-impl IntegerDefaults {
-    pub fn builder() -> builder::IntegerDefaults {
+impl MrDefaultNumbers {
+    pub fn builder() -> builder::MrDefaultNumbers {
         Default::default()
     }
 }
@@ -150,18 +150,18 @@ impl UIntContainer {
 #[doc = " Types for composing complex structures."]
 pub mod builder {
     #[derive(Clone, Debug)]
-    pub struct EventWithDefault {
+    pub struct Doodad {
         when:
             ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
     }
-    impl ::std::default::Default for EventWithDefault {
+    impl ::std::default::Default for Doodad {
         fn default() -> Self {
             Self {
-                when: Ok(super::defaults::event_with_default_when()),
+                when: Ok(super::defaults::doodad_when()),
             }
         }
     }
-    impl EventWithDefault {
+    impl Doodad {
         pub fn when<T>(mut self, value: T) -> Self
         where
             T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
@@ -173,23 +173,21 @@ pub mod builder {
             self
         }
     }
-    impl ::std::convert::TryFrom<EventWithDefault> for super::EventWithDefault {
+    impl ::std::convert::TryFrom<Doodad> for super::Doodad {
         type Error = super::error::ConversionError;
-        fn try_from(
-            value: EventWithDefault,
-        ) -> ::std::result::Result<Self, super::error::ConversionError> {
+        fn try_from(value: Doodad) -> ::std::result::Result<Self, super::error::ConversionError> {
             Ok(Self { when: value.when? })
         }
     }
-    impl ::std::convert::From<super::EventWithDefault> for EventWithDefault {
-        fn from(value: super::EventWithDefault) -> Self {
+    impl ::std::convert::From<super::Doodad> for Doodad {
+        fn from(value: super::Doodad) -> Self {
             Self {
                 when: Ok(value.when),
             }
         }
     }
     #[derive(Clone, Debug)]
-    pub struct IntegerDefaults {
+    pub struct MrDefaultNumbers {
         big_nullable: ::std::result::Result<
             ::std::option::Option<::std::num::NonZeroU64>,
             ::std::string::String,
@@ -197,16 +195,16 @@ pub mod builder {
         little_u16: ::std::result::Result<::std::num::NonZeroU16, ::std::string::String>,
         little_u8: ::std::result::Result<::std::num::NonZeroU8, ::std::string::String>,
     }
-    impl ::std::default::Default for IntegerDefaults {
+    impl ::std::default::Default for MrDefaultNumbers {
         fn default() -> Self {
             Self {
-                big_nullable: Ok(super::defaults::integer_defaults_big_nullable()),
+                big_nullable: Ok(super::defaults::mr_default_numbers_big_nullable()),
                 little_u16: Ok(super::defaults::default_nzu64::<::std::num::NonZeroU16, 3>()),
                 little_u8: Ok(super::defaults::default_nzu64::<::std::num::NonZeroU8, 2>()),
             }
         }
     }
-    impl IntegerDefaults {
+    impl MrDefaultNumbers {
         pub fn big_nullable<T>(mut self, value: T) -> Self
         where
             T: ::std::convert::TryInto<::std::option::Option<::std::num::NonZeroU64>>,
@@ -238,10 +236,10 @@ pub mod builder {
             self
         }
     }
-    impl ::std::convert::TryFrom<IntegerDefaults> for super::IntegerDefaults {
+    impl ::std::convert::TryFrom<MrDefaultNumbers> for super::MrDefaultNumbers {
         type Error = super::error::ConversionError;
         fn try_from(
-            value: IntegerDefaults,
+            value: MrDefaultNumbers,
         ) -> ::std::result::Result<Self, super::error::ConversionError> {
             Ok(Self {
                 big_nullable: value.big_nullable?,
@@ -250,8 +248,8 @@ pub mod builder {
             })
         }
     }
-    impl ::std::convert::From<super::IntegerDefaults> for IntegerDefaults {
-        fn from(value: super::IntegerDefaults) -> Self {
+    impl ::std::convert::From<super::MrDefaultNumbers> for MrDefaultNumbers {
+        fn from(value: super::MrDefaultNumbers) -> Self {
             Self {
                 big_nullable: Ok(value.big_nullable),
                 little_u16: Ok(value.little_u16),
@@ -464,13 +462,14 @@ pub mod defaults {
     {
         T::try_from(::std::num::NonZeroU64::try_from(V).unwrap()).unwrap()
     }
-    pub(super) fn event_with_default_when() -> ::chrono::DateTime<::chrono::offset::Utc> {
+    pub(super) fn doodad_when() -> ::chrono::DateTime<::chrono::offset::Utc> {
         ::serde_json::from_str::<::chrono::DateTime<::chrono::offset::Utc>>(
             "\"1970-01-01T00:00:00Z\"",
         )
         .expect("invalid default provided")
     }
-    pub(super) fn integer_defaults_big_nullable() -> ::std::option::Option<::std::num::NonZeroU64> {
+    pub(super) fn mr_default_numbers_big_nullable() -> ::std::option::Option<::std::num::NonZeroU64>
+    {
         ::std::option::Option::Some(::std::num::NonZeroU64::new(1).unwrap())
     }
     pub(super) fn test_bed_any() -> ::std::vec::Vec<::serde_json::Value> {
