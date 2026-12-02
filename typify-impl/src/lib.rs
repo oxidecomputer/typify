@@ -246,20 +246,16 @@ struct CrateSpec {
 }
 
 /// The library a `date` or `date-time` string format is represented with.
-///
-/// Chosen per generation, so one build can produce output for several
-/// libraries. The generator only names the library's types; it does not
-/// depend on the library itself.
 #[derive(Default, Debug, Clone, Copy, Eq, PartialEq, serde::Deserialize)]
 pub enum DateLibrary {
     /// `chrono::naive::NaiveDate` and `chrono::DateTime<chrono::offset::Utc>`.
     #[default]
     Chrono,
-    /// `jiff::civil::Date` and `jiff::Timestamp`. These types do not implement
-    /// `schemars::JsonSchema`, so a type that requires it is refused.
+    /// `jiff::civil::Date` and `jiff::Timestamp`. Type generation is compatible
+    /// with versions 0.2 and 1.0; note that JsonSchema is only supported for 0.2
+    /// at present.
     Jiff,
-    /// Plain `String`s. Length and pattern constraints still apply; the format
-    /// itself is not validated. No dependecy on `chrono` or `jiff` needed.
+    /// `String`s with no date format validation.
     String,
 }
 

@@ -27,21 +27,20 @@ fn date_crate(library: DateLibrary) -> Option<&'static str> {
     }
 }
 
-/// The Rust path a `date` or `date-time` string maps to under `library`.
-fn date_path(format: &str, library: DateLibrary) -> &'static str {
-    match (format, library) {
+fn type_entry_from_library(format: &str, library: DateLibrary) -> TypeEntry {
+    // The Rust path a `date` or `date-time` string maps to under `library`.
+    let date_path = match (format, library) {
+        // ::chrono::naive::NaiveDate implements Default, but there's
+        // no useful value. We assume the chrono feature in schemars.
         ("date", DateLibrary::Chrono) => "::chrono::naive::NaiveDate",
         ("date", DateLibrary::Jiff) => "::jiff::civil::Date",
         (_, DateLibrary::Chrono) => "::chrono::DateTime<::chrono::offset::Utc>",
         (_, DateLibrary::Jiff) => "::jiff::Timestamp",
         (_, DateLibrary::String) => unreachable!("string dates have no native path"),
-    }
-}
-
-/// The traits a date native declares. jiff types have no schemars 0.8 impl,
-/// so they omit `JsonSchema`.
-fn date_traits(library: DateLibrary) -> TypespaceTraitSet {
-    let traits = [
+    };
+    // The traits a date native declares. jiff types have no schemars 0.8 impl,
+    // so they omit `JsonSchema`.
+    const TRAITS: [TypespaceTrait; 11] = [
         TypespaceTrait::Clone,
         TypespaceTrait::Debug,
         TypespaceTrait::Serialize,
@@ -54,14 +53,15 @@ fn date_traits(library: DateLibrary) -> TypespaceTraitSet {
         TypespaceTrait::PartialOrd,
         TypespaceTrait::Hash,
     ];
-    match library {
-        DateLibrary::Chrono => traits
+    let date_traits = match library {
+        DateLibrary::Chrono => TRAITS
             .into_iter()
             .chain([TypespaceTrait::JsonSchema])
             .collect(),
-        DateLibrary::Jiff => traits.into_iter().collect(),
+        DateLibrary::Jiff => TRAITS.into_iter().collect(),
         DateLibrary::String => unreachable!("string dates have no native traits"),
-    }
+    };
+    TypeEntry::new_native(date_path, date_traits)
 }
 
 impl TypeSpace {
@@ -207,7 +207,7 @@ impl TypeSpace {
                 type_name,
                 original_schema,
                 metadata,
-                format,
+                format.as_deref(),
                 string.as_ref().map(Box::as_ref),
             ),
 
@@ -229,7 +229,7 @@ impl TypeSpace {
                 type_name,
                 original_schema,
                 metadata,
-                format,
+                format.as_deref(),
                 string.as_ref().map(Box::as_ref),
             ),
 
@@ -854,32 +854,18 @@ impl TypeSpace {
         type_name: Name,
         original_schema: &'a Schema,
         metadata: &'a Option<Box<Metadata>>,
-        format: &Option<String>,
-        validation: Option<&StringValidation>,
-    ) -> Result<(TypeEntry, &'a Option<Box<Metadata>>)> {
-        let library = self.settings.date_library;
-        match (format.as_ref().map(String::as_str), date_crate(library)) {
-            (Some(format @ ("date" | "date-time")), Some(krate)) => {
-                self.add_dependency(typespace::codespace::Dependency::new(krate));
-                Ok((
-                    TypeEntry::new_native(date_path(format, library), date_traits(library)),
-                    metadata,
-                ))
-            }
-            (format, _) => {
-                self.convert_format(type_name, original_schema, metadata, format, validation)
-            }
-        }
-    }
-
-    fn convert_format<'a>(
-        &mut self,
-        type_name: Name,
-        original_schema: &'a Schema,
-        metadata: &'a Option<Box<Metadata>>,
         format: Option<&str>,
         validation: Option<&StringValidation>,
     ) -> Result<(TypeEntry, &'a Option<Box<Metadata>>)> {
+        let library = self.settings.date_library;
+        // catch date and date-time with library usage early as String
+        // can then fall through
+        if let (Some(format @ ("date" | "date-time")), Some(date_crate)) =
+            (format.as_deref(), date_crate(library))
+        {
+            self.add_dependency(typespace::codespace::Dependency::new(date_crate));
+            return Ok((type_entry_from_library(format, library), metadata));
+        }
         match format {
             Some("uuid") => {
                 self.add_dependency(typespace::codespace::Dependency::new("uuid"));
