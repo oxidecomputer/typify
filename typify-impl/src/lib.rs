@@ -262,7 +262,7 @@ pub enum DateLibrary {
     /// `schemars::JsonSchema`, so a type that requires it is refused.
     Jiff,
     /// Plain `String`s. Length and pattern constraints still apply; the format
-    /// itself is not validated.
+    /// itself is not validated. No dependecy on `chrono` or `jiff` needed.
     String,
 }
 
