@@ -1,22 +1,4 @@
 #![deny(warnings)]
-#[doc = "`Doodad`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
-pub struct Doodad {
-    #[serde(default = "defaults::doodad_when")]
-    pub when: ::chrono::DateTime<::chrono::offset::Utc>,
-}
-impl ::std::default::Default for Doodad {
-    fn default() -> Self {
-        Self {
-            when: defaults::doodad_when(),
-        }
-    }
-}
-impl Doodad {
-    pub fn builder() -> builder::Doodad {
-        Default::default()
-    }
-}
 #[doc = "`MrDefaultNumbers`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct MrDefaultNumbers {
@@ -149,43 +131,6 @@ impl UIntContainer {
 }
 #[doc = " Types for composing complex structures."]
 pub mod builder {
-    #[derive(Clone, Debug)]
-    pub struct Doodad {
-        when:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
-    }
-    impl ::std::default::Default for Doodad {
-        fn default() -> Self {
-            Self {
-                when: Ok(super::defaults::doodad_when()),
-            }
-        }
-    }
-    impl Doodad {
-        pub fn when<T>(mut self, value: T) -> Self
-        where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
-            T::Error: ::std::fmt::Display,
-        {
-            self.when = value
-                .try_into()
-                .map_err(|e| format!("error converting supplied value for when: {e}"));
-            self
-        }
-    }
-    impl ::std::convert::TryFrom<Doodad> for super::Doodad {
-        type Error = super::error::ConversionError;
-        fn try_from(value: Doodad) -> ::std::result::Result<Self, super::error::ConversionError> {
-            Ok(Self { when: value.when? })
-        }
-    }
-    impl ::std::convert::From<super::Doodad> for Doodad {
-        fn from(value: super::Doodad) -> Self {
-            Self {
-                when: Ok(value.when),
-            }
-        }
-    }
     #[derive(Clone, Debug)]
     pub struct MrDefaultNumbers {
         big_nullable: ::std::result::Result<
@@ -461,12 +406,6 @@ pub mod defaults {
         <T as ::std::convert::TryFrom<::std::num::NonZeroU64>>::Error: ::std::fmt::Debug,
     {
         T::try_from(::std::num::NonZeroU64::try_from(V).unwrap()).unwrap()
-    }
-    pub(super) fn doodad_when() -> ::chrono::DateTime<::chrono::offset::Utc> {
-        ::serde_json::from_str::<::chrono::DateTime<::chrono::offset::Utc>>(
-            "\"1970-01-01T00:00:00Z\"",
-        )
-        .expect("invalid default provided")
     }
     pub(super) fn mr_default_numbers_big_nullable() -> ::std::option::Option<::std::num::NonZeroU64>
     {

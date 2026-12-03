@@ -13,7 +13,7 @@ use typify::{DateLibrary, TypeSpace, TypeSpacePatch, TypeSpaceSettings};
 use typify_impl::TypeSpaceImpl;
 
 /// Fixtures with checked-in jiff output alongside their chrono output.
-const JIFF_GOLDENS: &[&str] = &["maps", "types-with-defaults"];
+const JIFF_GOLDENS: &[&str] = &["maps", "date-default"];
 
 /// Each fixture's checked-in output is compared with the chrono default. The
 /// fixtures that also have jiff output are compared with that output too.
@@ -34,7 +34,7 @@ fn test_schemas() {
         settings.with_date_library(DateLibrary::Jiff);
         validate_schema(
             format!("tests/schemas/{stem}.json").into(),
-            format!("tests/schemas/jiff/{stem}.rs").into(),
+            format!("tests/schemas/{stem}-jiff.rs").into(),
             settings,
         )
         .unwrap_or_else(|e| panic!("failed for jiff {stem}: {e}"));
@@ -43,9 +43,6 @@ fn test_schemas() {
     let cases = trybuild::TestCases::new();
     for entry in glob("tests/schemas/*.rs").expect("Failed to read glob pattern") {
         cases.pass(entry.unwrap());
-    }
-    for stem in JIFF_GOLDENS {
-        cases.pass(format!("tests/schemas/jiff/{stem}.rs"));
     }
 }
 
