@@ -51,5 +51,5 @@ typespace = "0.1.4"
 unicode-ident = "1.0.24"
 uuid = "1.16.0"
 
-#[patch."crates-io"]
-#typespace = { path = "../typespace/typespace" }
+[patch."crates-io"]
+typespace = { path = "../typespace/typespace" }

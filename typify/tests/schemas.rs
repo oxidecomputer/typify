@@ -49,7 +49,7 @@ fn test_custom_map() {
 #[test]
 fn test_various_enums_json_schema() {
     let mut settings = TypeSpaceSettings::default();
-    settings.map_typespace_settings(|s| s.with_required_trait(TypespaceTrait::JsonSchema));
+    settings.map_typespace_settings(|s| s.with_required_trait(TypespaceTrait::JsonSchema08));
     validate_schema(
         "tests/schemas/various-enums.json".into(),
         "tests/schemas/various-enums-json-schema.rs".into(),

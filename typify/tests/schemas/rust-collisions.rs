@@ -823,11 +823,11 @@ impl ::std::str::FromStr for StringNewtype {
 impl ::std::convert::TryFrom<&str> for StringNewtype {
     type Error = self::error::ConversionError;
     fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        if value.chars().count() > 100usize {
-            return Err("longer than 100 characters".into());
-        }
         if value.chars().count() < 1usize {
             return Err("shorter than 1 characters".into());
+        }
+        if value.chars().count() > 100usize {
+            return Err("longer than 100 characters".into());
         }
         Ok(Self(value.to_string()))
     }

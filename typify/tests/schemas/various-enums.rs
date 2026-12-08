@@ -1,6 +1,17 @@
 #![deny(warnings)]
 #[doc = "`AdjacentUnitDescription`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(tag = "action", content = "seconds")]
 pub enum AdjacentUnitDescription {
     #[doc = "a unit variant"]
@@ -116,6 +127,11 @@ impl ::std::convert::From<BlockSize> for i64 {
         value.0
     }
 }
+impl ::std::fmt::Display for BlockSize {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
 impl ::std::str::FromStr for BlockSize {
     type Err = self::error::ConversionError;
     fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
@@ -200,7 +216,9 @@ impl ::std::convert::TryFrom<::std::string::String> for CommentedVariants {
     }
 }
 #[doc = "`ConstInteger`"]
-#[derive(:: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Serialize, Clone, Copy, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd,
+)]
 #[serde(transparent)]
 pub struct ConstInteger(i64);
 impl ::std::ops::Deref for ConstInteger {
@@ -212,6 +230,11 @@ impl ::std::ops::Deref for ConstInteger {
 impl ::std::convert::From<ConstInteger> for i64 {
     fn from(value: ConstInteger) -> Self {
         value.0
+    }
+}
+impl ::std::fmt::Display for ConstInteger {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
     }
 }
 impl ::std::str::FromStr for ConstInteger {
@@ -243,7 +266,18 @@ impl<'de> ::serde::Deserialize<'de> for ConstInteger {
     }
 }
 #[doc = "`ConstProperty`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct ConstProperty {
     #[doc = "always a widget"]
     #[serde(default = "defaults::const_property_kind")]
@@ -268,6 +302,7 @@ impl ConstProperty {
     Clone,
     Copy,
     Debug,
+    Default,
     Eq,
     Hash,
     Ord,
@@ -276,6 +311,7 @@ impl ConstProperty {
 )]
 pub enum ConstPropertyKind {
     #[serde(rename = "widget")]
+    #[default]
     Widget,
 }
 impl ::std::fmt::Display for ConstPropertyKind {
@@ -306,11 +342,6 @@ impl ::std::convert::TryFrom<::std::string::String> for ConstPropertyKind {
         value: ::std::string::String,
     ) -> ::std::result::Result<Self, self::error::ConversionError> {
         value.parse()
-    }
-}
-impl ::std::default::Default for ConstPropertyKind {
-    fn default() -> Self {
-        ConstPropertyKind::Widget
     }
 }
 #[doc = "`ConstString`"]
@@ -518,7 +549,17 @@ pub enum EnumAndConstant {
     Fish { float: ::std::string::String },
 }
 #[doc = "`InternalUnitDescription`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(tag = "kind")]
 pub enum InternalUnitDescription {
     #[doc = "a unit variant"]
@@ -784,6 +825,11 @@ impl ::std::ops::Deref for NotBlockSize {
 impl ::std::convert::From<NotBlockSize> for f64 {
     fn from(value: NotBlockSize) -> Self {
         value.0
+    }
+}
+impl ::std::fmt::Display for NotBlockSize {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
     }
 }
 impl ::std::str::FromStr for NotBlockSize {

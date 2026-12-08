@@ -72,6 +72,11 @@ impl ::std::convert::From<Sub10Primes> for u32 {
         value.0
     }
 }
+impl ::std::fmt::Display for Sub10Primes {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
 impl ::std::str::FromStr for Sub10Primes {
     type Err = self::error::ConversionError;
     fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {

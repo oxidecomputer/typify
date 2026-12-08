@@ -352,11 +352,11 @@ impl ::std::str::FromStr for MergeStringBounds {
 impl ::std::convert::TryFrom<&str> for MergeStringBounds {
     type Error = self::error::ConversionError;
     fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        if value.chars().count() > 10usize {
-            return Err("longer than 10 characters".into());
-        }
         if value.chars().count() < 5usize {
             return Err("shorter than 5 characters".into());
+        }
+        if value.chars().count() > 10usize {
+            return Err("longer than 10 characters".into());
         }
         Ok(Self(value.to_string()))
     }
@@ -387,7 +387,6 @@ impl<'de> ::serde::Deserialize<'de> for MergeStringBounds {
     Clone,
     Copy,
     Debug,
-    Default,
     Eq,
     Hash,
     Ord,

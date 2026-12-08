@@ -358,7 +358,7 @@ impl TypeSpaceImpl {
             typespace::TypespaceTrait::Debug,
             typespace::TypespaceTrait::Serialize,
             typespace::TypespaceTrait::Deserialize,
-            typespace::TypespaceTrait::JsonSchema,
+            typespace::TypespaceTrait::JsonSchema08,
         ]
         .into_iter()
         .collect::<typespace::TypespaceTraitSet>();

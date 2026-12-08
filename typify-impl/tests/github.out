@@ -13207,6 +13207,7 @@ impl ::std::convert::TryFrom<::std::string::String> for GithubAppAuthorizationRe
     :: serde :: Deserialize,
     :: serde :: Serialize,
     Clone,
+    Copy,
     Debug,
     Eq,
     Hash,
@@ -13594,7 +13595,9 @@ impl ::std::convert::TryFrom<::std::string::String> for GithubOrgHtmlUrl {
     }
 }
 #[doc = "`GithubOrgId`"]
-#[derive(:: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Serialize, Clone, Copy, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd,
+)]
 #[serde(transparent)]
 pub struct GithubOrgId(i64);
 impl ::std::ops::Deref for GithubOrgId {
@@ -13606,6 +13609,11 @@ impl ::std::ops::Deref for GithubOrgId {
 impl ::std::convert::From<GithubOrgId> for i64 {
     fn from(value: GithubOrgId) -> Self {
         value.0
+    }
+}
+impl ::std::fmt::Display for GithubOrgId {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
     }
 }
 impl ::std::str::FromStr for GithubOrgId {

@@ -53,7 +53,7 @@ fn test_generation() {
     let mut type_space = TypeSpace::new(
         TypeSpaceSettings::default()
             .map_typespace_settings(|s| {
-                s.with_required_trait(TypespaceTrait::JsonSchema)
+                s.with_required_trait(TypespaceTrait::JsonSchema08)
                     .with_struct_builder(true)
             })
             .with_patch(

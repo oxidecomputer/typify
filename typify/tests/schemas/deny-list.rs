@@ -35,6 +35,11 @@ impl ::std::convert::From<TestTypeWhereNot> for ::std::string::String {
         value.0
     }
 }
+impl ::std::fmt::Display for TestTypeWhereNot {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
 impl ::std::str::FromStr for TestTypeWhereNot {
     type Err = self::error::ConversionError;
     fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
@@ -78,6 +83,11 @@ impl ::std::ops::Deref for TestTypeWhyNot {
 impl ::std::convert::From<TestTypeWhyNot> for ::std::string::String {
     fn from(value: TestTypeWhyNot) -> Self {
         value.0
+    }
+}
+impl ::std::fmt::Display for TestTypeWhyNot {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
     }
 }
 impl ::std::str::FromStr for TestTypeWhyNot {
