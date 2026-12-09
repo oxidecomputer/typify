@@ -1,6 +1,16 @@
 #![deny(warnings)]
 #[doc = "`ObjectWithNoExtra`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(deny_unknown_fields)]
 pub struct ObjectWithNoExtra {
     pub foo: ::std::string::String,
@@ -11,7 +21,17 @@ impl ObjectWithNoExtra {
     }
 }
 #[doc = "`ObjectWithOkExtra`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct ObjectWithOkExtra {
     pub foo: ::std::string::String,
 }
@@ -21,7 +41,7 @@ impl ObjectWithOkExtra {
     }
 }
 #[doc = "`ObjectWithStringExtra`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 pub struct ObjectWithStringExtra {
     pub foo: ::std::string::String,
     #[serde(flatten)]
@@ -33,7 +53,7 @@ impl ObjectWithStringExtra {
     }
 }
 #[doc = "`ObjectWithWhichExtra`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 pub struct ObjectWithWhichExtra {
     pub foo: ::std::string::String,
     #[serde(flatten)]
@@ -45,7 +65,17 @@ impl ObjectWithWhichExtra {
     }
 }
 #[doc = "`ObjectWithYesExtra`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct ObjectWithYesExtra {
     pub foo: ::std::string::String,
 }

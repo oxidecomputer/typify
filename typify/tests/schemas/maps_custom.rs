@@ -1,6 +1,8 @@
 #![deny(warnings)]
 #[doc = "`DeadSimple`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, Hash, PartialEq,
+)]
 #[serde(transparent)]
 pub struct DeadSimple(pub ::serde_json::Map<::std::string::String, ::serde_json::Value>);
 impl ::std::ops::Deref for DeadSimple {
@@ -29,6 +31,7 @@ impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json:
     :: serde :: Serialize,
     Clone,
     Debug,
+    Default,
     Eq,
     Hash,
     Ord,
@@ -65,7 +68,18 @@ impl ::std::str::FromStr for Eh {
     }
 }
 #[doc = "`MapWithDateKeys`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(transparent)]
 pub struct MapWithDateKeys(pub std::collections::BTreeMap<::chrono::naive::NaiveDate, Value>);
 impl ::std::ops::Deref for MapWithDateKeys {
@@ -89,7 +103,18 @@ impl ::std::convert::From<std::collections::BTreeMap<::chrono::naive::NaiveDate,
     }
 }
 #[doc = "`MapWithDateTimeKeys`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(transparent)]
 pub struct MapWithDateTimeKeys(
     pub std::collections::BTreeMap<::chrono::DateTime<::chrono::offset::Utc>, Value>,
@@ -121,7 +146,18 @@ impl
     }
 }
 #[doc = "`MapWithKeys`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(transparent)]
 pub struct MapWithKeys(pub std::collections::BTreeMap<Eh, Value>);
 impl ::std::ops::Deref for MapWithKeys {
@@ -146,6 +182,7 @@ impl ::std::convert::From<std::collections::BTreeMap<Eh, Value>> for MapWithKeys
     :: serde :: Serialize,
     Clone,
     Debug,
+    Default,
     Eq,
     Hash,
     Ord,

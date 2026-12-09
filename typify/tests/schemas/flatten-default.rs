@@ -1,6 +1,6 @@
 #![deny(warnings)]
 #[doc = "`Container`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, PartialEq)]
 pub struct Container {
     #[serde(
         default,
@@ -15,7 +15,7 @@ impl Container {
     }
 }
 #[doc = "`ContainerThing`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 pub struct ContainerThing {
     #[serde(
         default,
@@ -26,6 +26,11 @@ pub struct ContainerThing {
     #[serde(flatten)]
     pub extra: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
 }
+impl ContainerThing {
+    pub fn builder() -> builder::ContainerThing {
+        Default::default()
+    }
+}
 impl ::std::default::Default for ContainerThing {
     fn default() -> Self {
         ContainerThing {
@@ -34,11 +39,6 @@ impl ::std::default::Default for ContainerThing {
                 .into_iter()
                 .collect(),
         }
-    }
-}
-impl ContainerThing {
-    pub fn builder() -> builder::ContainerThing {
-        Default::default()
     }
 }
 #[doc = " Types for composing complex structures."]

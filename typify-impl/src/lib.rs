@@ -177,9 +177,9 @@ impl TypeSpaceSettings {
     /// starts from (every type must serialize, deserialize, clone, and
     /// debug-print; comparison, hashing, string conversion, `Copy`, and
     /// `Default` are taken wherever the type can support them; maps
-    /// render as `::std::collections::HashMap`; typespace's typify
-    /// compatibility mode is on), with no replacements, patches, or
-    /// conversions and the default policy for external crates.
+    /// render as `::std::collections::HashMap`), with no replacements,
+    /// patches, or conversions and the default policy for external
+    /// crates.
     pub fn new() -> Self {
         Self {
             typespace: baseline_typespace_settings(),
@@ -210,9 +210,6 @@ impl TypeSpaceSettings {
 }
 
 /// The typespace settings behind [`TypeSpaceSettings::new`]; see there.
-/// Compatibility mode withholds `Default` from a tuple struct, a unit
-/// struct, and a newtype, which typify never derives it for.
-///
 /// A JSON object's keys are strings, so a map key here is always
 /// `String`, a string newtype, or a string enum, every one of which
 /// carries both the hashed and the ordered lookup traits. Whatever a
@@ -237,7 +234,6 @@ fn baseline_typespace_settings() -> typespace::settings::Settings {
         .with_desired_trait(typespace::TypespaceTrait::FromStr)
         .with_desired_trait(typespace::TypespaceTrait::Copy)
         .with_map_type(typespace::settings::ContainerType::hash_map())
-        .with_typify_compat(true)
 }
 
 #[derive(Debug, Clone)]
@@ -362,7 +358,7 @@ impl TypeSpaceImpl {
             typespace::TypespaceTrait::Debug,
             typespace::TypespaceTrait::Serialize,
             typespace::TypespaceTrait::Deserialize,
-            typespace::TypespaceTrait::JsonSchema,
+            typespace::TypespaceTrait::JsonSchema08,
         ]
         .into_iter()
         .collect::<typespace::TypespaceTraitSet>();

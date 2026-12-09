@@ -1,6 +1,18 @@
 #![deny(warnings)]
 #[doc = "`AdjacentUnitDescription`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(tag = "action", content = "seconds")]
 pub enum AdjacentUnitDescription {
     #[doc = "a unit variant"]
@@ -22,6 +34,7 @@ impl ::std::convert::From<u32> for AdjacentUnitDescription {
     Clone,
     Copy,
     Debug,
+    Default,
     Eq,
     Hash,
     Ord,
@@ -31,8 +44,23 @@ impl ::std::convert::From<u32> for AdjacentUnitDescription {
 )]
 pub enum AlternativeEnum {
     Choice1,
+    #[default]
     Choice2,
     Choice3,
+}
+impl ::std::convert::TryFrom<&str> for AlternativeEnum {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for AlternativeEnum {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
 }
 impl ::std::fmt::Display for AlternativeEnum {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
@@ -52,25 +80,6 @@ impl ::std::str::FromStr for AlternativeEnum {
             "Choice3" => Ok(Self::Choice3),
             _ => Err("invalid value".into()),
         }
-    }
-}
-impl ::std::convert::TryFrom<&str> for AlternativeEnum {
-    type Error = self::error::ConversionError;
-    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::TryFrom<::std::string::String> for AlternativeEnum {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::default::Default for AlternativeEnum {
-    fn default() -> Self {
-        AlternativeEnum::Choice2
     }
 }
 #[doc = "`AnyOfNoStrings`"]
@@ -106,7 +115,7 @@ pub enum AnyOfNoStrings {}
 #[serde(deny_unknown_fields)]
 pub enum AnyOfNothing {}
 #[doc = "`BlockSize`"]
-#[derive(:: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Serialize, Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct BlockSize(i64);
 impl ::std::ops::Deref for BlockSize {
@@ -120,15 +129,6 @@ impl ::std::convert::From<BlockSize> for i64 {
         value.0
     }
 }
-impl ::std::str::FromStr for BlockSize {
-    type Err = self::error::ConversionError;
-    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value
-            .parse::<i64>()
-            .map_err(|e| ::std::string::ToString::to_string(&e).into())
-            .and_then(Self::try_from)
-    }
-}
 impl ::std::convert::TryFrom<i64> for BlockSize {
     type Error = self::error::ConversionError;
     fn try_from(value: i64) -> ::std::result::Result<Self, self::error::ConversionError> {
@@ -137,6 +137,20 @@ impl ::std::convert::TryFrom<i64> for BlockSize {
         } else {
             Ok(Self(value))
         }
+    }
+}
+impl ::std::fmt::Display for BlockSize {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+impl ::std::str::FromStr for BlockSize {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value
+            .parse::<i64>()
+            .map_err(|e| ::std::string::ToString::to_string(&e).into())
+            .and_then(Self::try_from)
     }
 }
 impl<'de> ::serde::Deserialize<'de> for BlockSize {
@@ -188,6 +202,20 @@ pub enum CommentedVariants {
     #[doc = "a pirate's favorite letter"]
     C,
 }
+impl ::std::convert::TryFrom<&str> for CommentedVariants {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for CommentedVariants {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
 impl ::std::fmt::Display for CommentedVariants {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         match *self {
@@ -208,22 +236,8 @@ impl ::std::str::FromStr for CommentedVariants {
         }
     }
 }
-impl ::std::convert::TryFrom<&str> for CommentedVariants {
-    type Error = self::error::ConversionError;
-    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::TryFrom<::std::string::String> for CommentedVariants {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
 #[doc = "`ConstInteger`"]
-#[derive(:: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Serialize, Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct ConstInteger(i64);
 impl ::std::ops::Deref for ConstInteger {
@@ -237,15 +251,6 @@ impl ::std::convert::From<ConstInteger> for i64 {
         value.0
     }
 }
-impl ::std::str::FromStr for ConstInteger {
-    type Err = self::error::ConversionError;
-    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value
-            .parse::<i64>()
-            .map_err(|e| ::std::string::ToString::to_string(&e).into())
-            .and_then(Self::try_from)
-    }
-}
 impl ::std::convert::TryFrom<i64> for ConstInteger {
     type Error = self::error::ConversionError;
     fn try_from(value: i64) -> ::std::result::Result<Self, self::error::ConversionError> {
@@ -254,6 +259,20 @@ impl ::std::convert::TryFrom<i64> for ConstInteger {
         } else {
             Ok(Self(value))
         }
+    }
+}
+impl ::std::fmt::Display for ConstInteger {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+impl ::std::str::FromStr for ConstInteger {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value
+            .parse::<i64>()
+            .map_err(|e| ::std::string::ToString::to_string(&e).into())
+            .and_then(Self::try_from)
     }
 }
 impl<'de> ::serde::Deserialize<'de> for ConstInteger {
@@ -282,25 +301,6 @@ impl ::schemars::JsonSchema for ConstInteger {
     }
 }
 #[doc = "`ConstProperty`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
-pub struct ConstProperty {
-    #[doc = "always a widget"]
-    #[serde(default = "defaults::const_property_kind")]
-    pub kind: ConstPropertyKind,
-}
-impl ::std::default::Default for ConstProperty {
-    fn default() -> Self {
-        Self {
-            kind: defaults::const_property_kind(),
-        }
-    }
-}
-impl ConstProperty {
-    pub fn builder() -> builder::ConstProperty {
-        Default::default()
-    }
-}
-#[doc = "always a widget"]
 #[derive(
     :: serde :: Deserialize,
     :: serde :: Serialize,
@@ -314,25 +314,42 @@ impl ConstProperty {
     PartialOrd,
     schemars :: JsonSchema,
 )]
+pub struct ConstProperty {
+    #[doc = "always a widget"]
+    #[serde(default = "defaults::const_property_kind")]
+    pub kind: ConstPropertyKind,
+}
+impl ConstProperty {
+    pub fn builder() -> builder::ConstProperty {
+        Default::default()
+    }
+}
+impl ::std::default::Default for ConstProperty {
+    fn default() -> Self {
+        Self {
+            kind: defaults::const_property_kind(),
+        }
+    }
+}
+#[doc = "always a widget"]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 pub enum ConstPropertyKind {
     #[serde(rename = "widget")]
+    #[default]
     Widget,
-}
-impl ::std::fmt::Display for ConstPropertyKind {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        match *self {
-            Self::Widget => f.write_str("widget"),
-        }
-    }
-}
-impl ::std::str::FromStr for ConstPropertyKind {
-    type Err = self::error::ConversionError;
-    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        match value {
-            "widget" => Ok(Self::Widget),
-            _ => Err("invalid value".into()),
-        }
-    }
 }
 impl ::std::convert::TryFrom<&str> for ConstPropertyKind {
     type Error = self::error::ConversionError;
@@ -348,9 +365,20 @@ impl ::std::convert::TryFrom<::std::string::String> for ConstPropertyKind {
         value.parse()
     }
 }
-impl ::std::default::Default for ConstPropertyKind {
-    fn default() -> Self {
-        ConstPropertyKind::Widget
+impl ::std::fmt::Display for ConstPropertyKind {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match *self {
+            Self::Widget => f.write_str("widget"),
+        }
+    }
+}
+impl ::std::str::FromStr for ConstPropertyKind {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        match value {
+            "widget" => Ok(Self::Widget),
+            _ => Err("invalid value".into()),
+        }
     }
 }
 #[doc = "`ConstString`"]
@@ -371,6 +399,20 @@ pub enum ConstString {
     #[serde(rename = "fixed")]
     Fixed,
 }
+impl ::std::convert::TryFrom<&str> for ConstString {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for ConstString {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
 impl ::std::fmt::Display for ConstString {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         match *self {
@@ -387,22 +429,20 @@ impl ::std::str::FromStr for ConstString {
         }
     }
 }
-impl ::std::convert::TryFrom<&str> for ConstString {
-    type Error = self::error::ConversionError;
-    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::TryFrom<::std::string::String> for ConstString {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
 #[doc = "`DiskAttachment`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 pub struct DiskAttachment {
     pub alternate: AlternativeEnum,
     pub state: DiskAttachmentState,
@@ -419,6 +459,7 @@ impl DiskAttachment {
     Clone,
     Copy,
     Debug,
+    Default,
     Eq,
     Hash,
     Ord,
@@ -427,9 +468,24 @@ impl DiskAttachment {
     schemars :: JsonSchema,
 )]
 pub enum DiskAttachmentState {
+    #[default]
     Detached,
     Destroyed,
     Faulted,
+}
+impl ::std::convert::TryFrom<&str> for DiskAttachmentState {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for DiskAttachmentState {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
 }
 impl ::std::fmt::Display for DiskAttachmentState {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
@@ -451,28 +507,16 @@ impl ::std::str::FromStr for DiskAttachmentState {
         }
     }
 }
-impl ::std::convert::TryFrom<&str> for DiskAttachmentState {
-    type Error = self::error::ConversionError;
-    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::TryFrom<::std::string::String> for DiskAttachmentState {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::default::Default for DiskAttachmentState {
-    fn default() -> Self {
-        DiskAttachmentState::Detached
-    }
-}
 #[doc = "`EmptyObject`"]
 #[derive(
-    :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, schemars :: JsonSchema,
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    PartialEq,
+    schemars :: JsonSchema,
 )]
 pub struct EmptyObject {
     #[serde(
@@ -488,7 +532,7 @@ impl EmptyObject {
     }
 }
 #[doc = "`EmptyObjectProp`"]
-#[derive(:: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 #[serde(transparent)]
 pub struct EmptyObjectProp(::serde_json::Map<::std::string::String, ::serde_json::Value>);
 impl ::std::ops::Deref for EmptyObjectProp {
@@ -547,7 +591,18 @@ impl ::schemars::JsonSchema for EmptyObjectProp {
     }
 }
 #[doc = "`EnumAndConstant`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(tag = "petType")]
 pub enum EnumAndConstant {
     #[serde(rename = "dog")]
@@ -560,7 +615,18 @@ pub enum EnumAndConstant {
     Fish { float: ::std::string::String },
 }
 #[doc = "`InternalUnitDescription`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(tag = "kind")]
 pub enum InternalUnitDescription {
     #[doc = "a unit variant"]
@@ -574,11 +640,46 @@ pub enum InternalUnitDescription {
     },
 }
 #[doc = "`IpNet`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(untagged)]
 pub enum IpNet {
     V4(Ipv4Net),
     V6(Ipv6Net),
+}
+impl ::std::convert::From<Ipv4Net> for IpNet {
+    fn from(value: Ipv4Net) -> Self {
+        Self::V4(value)
+    }
+}
+impl ::std::convert::From<Ipv6Net> for IpNet {
+    fn from(value: Ipv6Net) -> Self {
+        Self::V6(value)
+    }
+}
+impl ::std::convert::TryFrom<&str> for IpNet {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for IpNet {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
 }
 impl ::std::fmt::Display for IpNet {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
@@ -600,30 +701,6 @@ impl ::std::str::FromStr for IpNet {
         }
     }
 }
-impl ::std::convert::TryFrom<&str> for IpNet {
-    type Error = self::error::ConversionError;
-    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::TryFrom<::std::string::String> for IpNet {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::From<Ipv4Net> for IpNet {
-    fn from(value: Ipv4Net) -> Self {
-        Self::V4(value)
-    }
-}
-impl ::std::convert::From<Ipv6Net> for IpNet {
-    fn from(value: Ipv6Net) -> Self {
-        Self::V6(value)
-    }
-}
 #[doc = "`Ipv4Net`"]
 #[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
@@ -637,12 +714,6 @@ impl ::std::ops::Deref for Ipv4Net {
 impl ::std::convert::From<Ipv4Net> for ::std::string::String {
     fn from(value: Ipv4Net) -> Self {
         value.0
-    }
-}
-impl ::std::str::FromStr for Ipv4Net {
-    type Err = self::error::ConversionError;
-    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        ::std::convert::TryFrom::try_from(value)
     }
 }
 impl ::std::convert::TryFrom<&str> for Ipv4Net {
@@ -662,6 +733,17 @@ impl ::std::convert::TryFrom<::std::string::String> for Ipv4Net {
         value: ::std::string::String,
     ) -> ::std::result::Result<Self, self::error::ConversionError> {
         ::std::convert::TryFrom::try_from(value.as_str())
+    }
+}
+impl ::std::fmt::Display for Ipv4Net {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+impl ::std::str::FromStr for Ipv4Net {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        ::std::convert::TryFrom::try_from(value)
     }
 }
 impl<'de> ::serde::Deserialize<'de> for Ipv4Net {
@@ -701,12 +783,6 @@ impl ::std::convert::From<Ipv6Net> for ::std::string::String {
         value.0
     }
 }
-impl ::std::str::FromStr for Ipv6Net {
-    type Err = self::error::ConversionError;
-    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        ::std::convert::TryFrom::try_from(value)
-    }
-}
 impl ::std::convert::TryFrom<&str> for Ipv6Net {
     type Error = self::error::ConversionError;
     fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
@@ -724,6 +800,17 @@ impl ::std::convert::TryFrom<::std::string::String> for Ipv6Net {
         value: ::std::string::String,
     ) -> ::std::result::Result<Self, self::error::ConversionError> {
         ::std::convert::TryFrom::try_from(value.as_str())
+    }
+}
+impl ::std::fmt::Display for Ipv6Net {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+impl ::std::str::FromStr for Ipv6Net {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        ::std::convert::TryFrom::try_from(value)
     }
 }
 impl<'de> ::serde::Deserialize<'de> for Ipv6Net {
@@ -749,7 +836,15 @@ impl ::schemars::JsonSchema for Ipv6Net {
     }
 }
 #[doc = "`JankNames`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    PartialEq,
+    schemars :: JsonSchema,
+)]
 #[serde(untagged)]
 pub enum JankNames {
     Variant0(::std::string::String),
@@ -819,7 +914,7 @@ pub enum NeverEver {}
 #[serde(deny_unknown_fields)]
 pub enum NeverEverForever {}
 #[doc = "`NotBlockSize`"]
-#[derive(:: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Serialize, Clone, Copy, Debug, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct NotBlockSize(f64);
 impl ::std::ops::Deref for NotBlockSize {
@@ -833,15 +928,6 @@ impl ::std::convert::From<NotBlockSize> for f64 {
         value.0
     }
 }
-impl ::std::str::FromStr for NotBlockSize {
-    type Err = self::error::ConversionError;
-    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value
-            .parse::<f64>()
-            .map_err(|e| ::std::string::ToString::to_string(&e).into())
-            .and_then(Self::try_from)
-    }
-}
 impl ::std::convert::TryFrom<f64> for NotBlockSize {
     type Error = self::error::ConversionError;
     fn try_from(value: f64) -> ::std::result::Result<Self, self::error::ConversionError> {
@@ -850,6 +936,20 @@ impl ::std::convert::TryFrom<f64> for NotBlockSize {
         } else {
             Ok(Self(value))
         }
+    }
+}
+impl ::std::fmt::Display for NotBlockSize {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+impl ::std::str::FromStr for NotBlockSize {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value
+            .parse::<f64>()
+            .map_err(|e| ::std::string::ToString::to_string(&e).into())
+            .and_then(Self::try_from)
     }
 }
 impl<'de> ::serde::Deserialize<'de> for NotBlockSize {
@@ -879,12 +979,25 @@ impl ::schemars::JsonSchema for NotBlockSize {
             ),
             ..::std::default::Default::default()
         };
-        schema.subschemas().not = Some(::std::boxed::Box::new(not.into()));
+        schema.subschemas().not = ::std::option::Option::Some(::std::boxed::Box::new(not.into()));
         schema.into()
     }
 }
 #[doc = "`NullStringEnumWithUnknownFormat`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(transparent)]
 pub struct NullStringEnumWithUnknownFormat(
     pub ::std::option::Option<NullStringEnumWithUnknownFormatInner>,
@@ -931,6 +1044,20 @@ pub enum NullStringEnumWithUnknownFormatInner {
     #[serde(rename = "c")]
     C,
 }
+impl ::std::convert::TryFrom<&str> for NullStringEnumWithUnknownFormatInner {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for NullStringEnumWithUnknownFormatInner {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
 impl ::std::fmt::Display for NullStringEnumWithUnknownFormatInner {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         match *self {
@@ -951,22 +1078,19 @@ impl ::std::str::FromStr for NullStringEnumWithUnknownFormatInner {
         }
     }
 }
-impl ::std::convert::TryFrom<&str> for NullStringEnumWithUnknownFormatInner {
-    type Error = self::error::ConversionError;
-    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::TryFrom<::std::string::String> for NullStringEnumWithUnknownFormatInner {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
 #[doc = "`OneOfMissingTitle`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(untagged)]
 pub enum OneOfMissingTitle {
     Variant0 {
@@ -1001,11 +1125,27 @@ pub enum OneOfMissingTitle {
     },
 }
 #[doc = "`OneOfRawType`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(untagged)]
 pub enum OneOfRawType {
     String(::std::string::String),
     Integer(i64),
+}
+impl ::std::convert::From<i64> for OneOfRawType {
+    fn from(value: i64) -> Self {
+        Self::Integer(value)
+    }
 }
 impl ::std::fmt::Display for OneOfRawType {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
@@ -1015,13 +1155,19 @@ impl ::std::fmt::Display for OneOfRawType {
         }
     }
 }
-impl ::std::convert::From<i64> for OneOfRawType {
-    fn from(value: i64) -> Self {
-        Self::Integer(value)
-    }
-}
 #[doc = "`OneOfTypes`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 pub enum OneOfTypes {
     #[serde(rename = "bar")]
     Bar(i64),
@@ -1034,7 +1180,19 @@ impl ::std::convert::From<i64> for OneOfTypes {
     }
 }
 #[doc = "`OptionAnyofConst`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(transparent)]
 pub struct OptionAnyofConst(pub ::std::option::Option<::std::string::String>);
 impl ::std::ops::Deref for OptionAnyofConst {
@@ -1054,7 +1212,19 @@ impl ::std::convert::From<::std::option::Option<::std::string::String>> for Opti
     }
 }
 #[doc = "`OptionAnyofEnum`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(transparent)]
 pub struct OptionAnyofEnum(pub ::std::option::Option<::std::string::String>);
 impl ::std::ops::Deref for OptionAnyofEnum {
@@ -1074,7 +1244,19 @@ impl ::std::convert::From<::std::option::Option<::std::string::String>> for Opti
     }
 }
 #[doc = "`OptionAnyofNull`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(transparent)]
 pub struct OptionAnyofNull(pub ::std::option::Option<::std::string::String>);
 impl ::std::ops::Deref for OptionAnyofNull {
@@ -1094,7 +1276,19 @@ impl ::std::convert::From<::std::option::Option<::std::string::String>> for Opti
     }
 }
 #[doc = "`OptionOneofConst`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(transparent)]
 pub struct OptionOneofConst(pub ::std::option::Option<::std::string::String>);
 impl ::std::ops::Deref for OptionOneofConst {
@@ -1114,7 +1308,19 @@ impl ::std::convert::From<::std::option::Option<::std::string::String>> for Opti
     }
 }
 #[doc = "`OptionOneofEnum`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(transparent)]
 pub struct OptionOneofEnum(pub ::std::option::Option<::std::string::String>);
 impl ::std::ops::Deref for OptionOneofEnum {
@@ -1134,7 +1340,19 @@ impl ::std::convert::From<::std::option::Option<::std::string::String>> for Opti
     }
 }
 #[doc = "`OptionOneofNull`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(transparent)]
 pub struct OptionOneofNull(pub ::std::option::Option<::std::string::String>);
 impl ::std::ops::Deref for OptionOneofNull {
@@ -1159,6 +1377,7 @@ impl ::std::convert::From<::std::option::Option<::std::string::String>> for Opti
     :: serde :: Serialize,
     Clone,
     Debug,
+    Default,
     Eq,
     Hash,
     Ord,
@@ -1196,7 +1415,15 @@ impl ::std::str::FromStr for ReferenceDef {
     }
 }
 #[doc = "issue 280"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    PartialEq,
+    schemars :: JsonSchema,
+)]
 #[serde(untagged)]
 pub enum References {
     Array(::std::vec::Vec<::std::string::String>),
@@ -1217,19 +1444,22 @@ impl ::std::convert::From<::std::collections::HashMap<::std::string::String, Ref
     }
 }
 #[doc = "`ReferencesObjectValue`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(untagged)]
 pub enum ReferencesObjectValue {
     StringVersion(StringVersion),
     ReferenceDef(ReferenceDef),
-}
-impl ::std::fmt::Display for ReferencesObjectValue {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        match self {
-            Self::StringVersion(x) => x.fmt(f),
-            Self::ReferenceDef(x) => x.fmt(f),
-        }
-    }
 }
 impl ::std::convert::From<StringVersion> for ReferencesObjectValue {
     fn from(value: StringVersion) -> Self {
@@ -1241,8 +1471,27 @@ impl ::std::convert::From<ReferenceDef> for ReferencesObjectValue {
         Self::ReferenceDef(value)
     }
 }
+impl ::std::fmt::Display for ReferencesObjectValue {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match self {
+            Self::StringVersion(x) => x.fmt(f),
+            Self::ReferenceDef(x) => x.fmt(f),
+        }
+    }
+}
 #[doc = "`ShouldBeExclusive`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    schemars :: JsonSchema,
+)]
 #[serde(untagged)]
 pub enum ShouldBeExclusive {
     Variant0 { id: ::std::string::String },
@@ -1254,6 +1503,7 @@ pub enum ShouldBeExclusive {
     :: serde :: Serialize,
     Clone,
     Debug,
+    Default,
     Eq,
     Hash,
     Ord,
@@ -1312,6 +1562,20 @@ pub enum VariantsDifferByPunct {
     #[serde(rename = "2,5,GBASE,T")]
     X2x5xgbasext,
 }
+impl ::std::convert::TryFrom<&str> for VariantsDifferByPunct {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for VariantsDifferByPunct {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
 impl ::std::fmt::Display for VariantsDifferByPunct {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         match *self {
@@ -1330,20 +1594,6 @@ impl ::std::str::FromStr for VariantsDifferByPunct {
             "2,5,GBASE,T" => Ok(Self::X2x5xgbasext),
             _ => Err("invalid value".into()),
         }
-    }
-}
-impl ::std::convert::TryFrom<&str> for VariantsDifferByPunct {
-    type Error = self::error::ConversionError;
-    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::TryFrom<::std::string::String> for VariantsDifferByPunct {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
     }
 }
 #[doc = " Types for composing complex structures."]

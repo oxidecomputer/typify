@@ -1,6 +1,16 @@
 #![deny(warnings)]
 #[doc = "`TestType`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct TestType {
     pub where_not: TestTypeWhereNot,
     pub why_not: TestTypeWhyNot,
@@ -25,15 +35,6 @@ impl ::std::convert::From<TestTypeWhereNot> for ::std::string::String {
         value.0
     }
 }
-impl ::std::str::FromStr for TestTypeWhereNot {
-    type Err = self::error::ConversionError;
-    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value
-            .parse::<::std::string::String>()
-            .map_err(|e| ::std::string::ToString::to_string(&e).into())
-            .and_then(Self::try_from)
-    }
-}
 impl ::std::convert::TryFrom<::std::string::String> for TestTypeWhereNot {
     type Error = self::error::ConversionError;
     fn try_from(
@@ -44,6 +45,20 @@ impl ::std::convert::TryFrom<::std::string::String> for TestTypeWhereNot {
         } else {
             Ok(Self(value))
         }
+    }
+}
+impl ::std::fmt::Display for TestTypeWhereNot {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+impl ::std::str::FromStr for TestTypeWhereNot {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value
+            .parse::<::std::string::String>()
+            .map_err(|e| ::std::string::ToString::to_string(&e).into())
+            .and_then(Self::try_from)
     }
 }
 impl<'de> ::serde::Deserialize<'de> for TestTypeWhereNot {
@@ -70,15 +85,6 @@ impl ::std::convert::From<TestTypeWhyNot> for ::std::string::String {
         value.0
     }
 }
-impl ::std::str::FromStr for TestTypeWhyNot {
-    type Err = self::error::ConversionError;
-    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value
-            .parse::<::std::string::String>()
-            .map_err(|e| ::std::string::ToString::to_string(&e).into())
-            .and_then(Self::try_from)
-    }
-}
 impl ::std::convert::TryFrom<::std::string::String> for TestTypeWhyNot {
     type Error = self::error::ConversionError;
     fn try_from(
@@ -89,6 +95,20 @@ impl ::std::convert::TryFrom<::std::string::String> for TestTypeWhyNot {
         } else {
             Ok(Self(value))
         }
+    }
+}
+impl ::std::fmt::Display for TestTypeWhyNot {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+impl ::std::str::FromStr for TestTypeWhyNot {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value
+            .parse::<::std::string::String>()
+            .map_err(|e| ::std::string::ToString::to_string(&e).into())
+            .and_then(Self::try_from)
     }
 }
 impl<'de> ::serde::Deserialize<'de> for TestTypeWhyNot {

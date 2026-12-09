@@ -14,12 +14,6 @@ impl ::std::convert::From<PatternString> for ::std::string::String {
         value.0
     }
 }
-impl ::std::str::FromStr for PatternString {
-    type Err = self::error::ConversionError;
-    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        ::std::convert::TryFrom::try_from(value)
-    }
-}
 impl ::std::convert::TryFrom<&str> for PatternString {
     type Error = self::error::ConversionError;
     fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
@@ -39,6 +33,17 @@ impl ::std::convert::TryFrom<::std::string::String> for PatternString {
         ::std::convert::TryFrom::try_from(value.as_str())
     }
 }
+impl ::std::fmt::Display for PatternString {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+impl ::std::str::FromStr for PatternString {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        ::std::convert::TryFrom::try_from(value)
+    }
+}
 impl<'de> ::serde::Deserialize<'de> for PatternString {
     fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
     where
@@ -51,7 +56,7 @@ impl<'de> ::serde::Deserialize<'de> for PatternString {
     }
 }
 #[doc = "`Sub10Primes`"]
-#[derive(:: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Serialize, Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct Sub10Primes(u32);
 impl ::std::ops::Deref for Sub10Primes {
@@ -65,15 +70,6 @@ impl ::std::convert::From<Sub10Primes> for u32 {
         value.0
     }
 }
-impl ::std::str::FromStr for Sub10Primes {
-    type Err = self::error::ConversionError;
-    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value
-            .parse::<u32>()
-            .map_err(|e| ::std::string::ToString::to_string(&e).into())
-            .and_then(Self::try_from)
-    }
-}
 impl ::std::convert::TryFrom<u32> for Sub10Primes {
     type Error = self::error::ConversionError;
     fn try_from(value: u32) -> ::std::result::Result<Self, self::error::ConversionError> {
@@ -82,6 +78,20 @@ impl ::std::convert::TryFrom<u32> for Sub10Primes {
         } else {
             Ok(Self(value))
         }
+    }
+}
+impl ::std::fmt::Display for Sub10Primes {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+impl ::std::str::FromStr for Sub10Primes {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value
+            .parse::<u32>()
+            .map_err(|e| ::std::string::ToString::to_string(&e).into())
+            .and_then(Self::try_from)
     }
 }
 impl<'de> ::serde::Deserialize<'de> for Sub10Primes {

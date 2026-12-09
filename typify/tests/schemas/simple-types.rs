@@ -1,6 +1,6 @@
 #![deny(warnings)]
 #[doc = "`AnythingWorks`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, Hash, PartialEq)]
 pub struct AnythingWorks {
     pub value: ::serde_json::Value,
 }
@@ -10,7 +10,16 @@ impl AnythingWorks {
     }
 }
 #[doc = "`FloatsArentTerribleImTold`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Default,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct FloatsArentTerribleImTold {
     #[serde(
         default,
@@ -30,6 +39,7 @@ impl FloatsArentTerribleImTold {
     :: serde :: Serialize,
     Clone,
     Debug,
+    Default,
     Eq,
     Hash,
     Ord,
@@ -66,7 +76,18 @@ impl ::std::str::FromStr for JustOne {
     }
 }
 #[doc = "`UintMinimumAndMaximum`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct UintMinimumAndMaximum {
     pub max: u64,
     pub min: u64,

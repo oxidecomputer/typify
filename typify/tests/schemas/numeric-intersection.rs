@@ -1,6 +1,17 @@
 #![deny(warnings)]
 #[doc = "`NumericIntersection`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct NumericIntersection {
     pub n: i64,
 }
