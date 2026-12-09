@@ -16,17 +16,17 @@ pub enum IntOrStr {
     Integer(i64),
     String(::std::string::String),
 }
+impl ::std::convert::From<i64> for IntOrStr {
+    fn from(value: i64) -> Self {
+        Self::Integer(value)
+    }
+}
 impl ::std::fmt::Display for IntOrStr {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         match self {
             Self::Integer(x) => x.fmt(f),
             Self::String(x) => x.fmt(f),
         }
-    }
-}
-impl ::std::convert::From<i64> for IntOrStr {
-    fn from(value: i64) -> Self {
-        Self::Integer(value)
     }
 }
 #[doc = "`OneOfSeveral`"]

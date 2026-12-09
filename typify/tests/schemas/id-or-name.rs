@@ -16,6 +16,30 @@ pub enum IdOrName {
     Id(::uuid::Uuid),
     Name(Name),
 }
+impl ::std::convert::From<::uuid::Uuid> for IdOrName {
+    fn from(value: ::uuid::Uuid) -> Self {
+        Self::Id(value)
+    }
+}
+impl ::std::convert::From<Name> for IdOrName {
+    fn from(value: Name) -> Self {
+        Self::Name(value)
+    }
+}
+impl ::std::convert::TryFrom<&str> for IdOrName {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for IdOrName {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
 impl ::std::fmt::Display for IdOrName {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         match self {
@@ -36,30 +60,6 @@ impl ::std::str::FromStr for IdOrName {
         }
     }
 }
-impl ::std::convert::TryFrom<&str> for IdOrName {
-    type Error = self::error::ConversionError;
-    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::TryFrom<::std::string::String> for IdOrName {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::From<::uuid::Uuid> for IdOrName {
-    fn from(value: ::uuid::Uuid) -> Self {
-        Self::Id(value)
-    }
-}
-impl ::std::convert::From<Name> for IdOrName {
-    fn from(value: Name) -> Self {
-        Self::Name(value)
-    }
-}
 #[doc = "`IdOrNameRedundant`"]
 #[derive(
     :: serde :: Deserialize,
@@ -76,6 +76,30 @@ impl ::std::convert::From<Name> for IdOrName {
 pub enum IdOrNameRedundant {
     Uuid(::uuid::Uuid),
     String(Name),
+}
+impl ::std::convert::From<::uuid::Uuid> for IdOrNameRedundant {
+    fn from(value: ::uuid::Uuid) -> Self {
+        Self::Uuid(value)
+    }
+}
+impl ::std::convert::From<Name> for IdOrNameRedundant {
+    fn from(value: Name) -> Self {
+        Self::String(value)
+    }
+}
+impl ::std::convert::TryFrom<&str> for IdOrNameRedundant {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for IdOrNameRedundant {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
 }
 impl ::std::fmt::Display for IdOrNameRedundant {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
@@ -97,30 +121,6 @@ impl ::std::str::FromStr for IdOrNameRedundant {
         }
     }
 }
-impl ::std::convert::TryFrom<&str> for IdOrNameRedundant {
-    type Error = self::error::ConversionError;
-    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::TryFrom<::std::string::String> for IdOrNameRedundant {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::From<::uuid::Uuid> for IdOrNameRedundant {
-    fn from(value: ::uuid::Uuid) -> Self {
-        Self::Uuid(value)
-    }
-}
-impl ::std::convert::From<Name> for IdOrNameRedundant {
-    fn from(value: Name) -> Self {
-        Self::String(value)
-    }
-}
 #[doc = "`IdOrYolo`"]
 #[derive(
     :: serde :: Deserialize,
@@ -137,6 +137,30 @@ impl ::std::convert::From<Name> for IdOrNameRedundant {
 pub enum IdOrYolo {
     Id(::uuid::Uuid),
     Yolo(IdOrYoloYolo),
+}
+impl ::std::convert::From<::uuid::Uuid> for IdOrYolo {
+    fn from(value: ::uuid::Uuid) -> Self {
+        Self::Id(value)
+    }
+}
+impl ::std::convert::From<IdOrYoloYolo> for IdOrYolo {
+    fn from(value: IdOrYoloYolo) -> Self {
+        Self::Yolo(value)
+    }
+}
+impl ::std::convert::TryFrom<&str> for IdOrYolo {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for IdOrYolo {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
 }
 impl ::std::fmt::Display for IdOrYolo {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
@@ -158,32 +182,8 @@ impl ::std::str::FromStr for IdOrYolo {
         }
     }
 }
-impl ::std::convert::TryFrom<&str> for IdOrYolo {
-    type Error = self::error::ConversionError;
-    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::TryFrom<::std::string::String> for IdOrYolo {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::From<::uuid::Uuid> for IdOrYolo {
-    fn from(value: ::uuid::Uuid) -> Self {
-        Self::Id(value)
-    }
-}
-impl ::std::convert::From<IdOrYoloYolo> for IdOrYolo {
-    fn from(value: IdOrYoloYolo) -> Self {
-        Self::Yolo(value)
-    }
-}
 #[doc = "`IdOrYoloYolo`"]
-#[derive(:: serde :: Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct IdOrYoloYolo(::std::string::String);
 impl ::std::ops::Deref for IdOrYoloYolo {
@@ -195,17 +195,6 @@ impl ::std::ops::Deref for IdOrYoloYolo {
 impl ::std::convert::From<IdOrYoloYolo> for ::std::string::String {
     fn from(value: IdOrYoloYolo) -> Self {
         value.0
-    }
-}
-impl ::std::fmt::Display for IdOrYoloYolo {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        self.0.fmt(f)
-    }
-}
-impl ::std::str::FromStr for IdOrYoloYolo {
-    type Err = self::error::ConversionError;
-    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        ::std::convert::TryFrom::try_from(value)
     }
 }
 impl ::std::convert::TryFrom<&str> for IdOrYoloYolo {
@@ -227,6 +216,17 @@ impl ::std::convert::TryFrom<::std::string::String> for IdOrYoloYolo {
         ::std::convert::TryFrom::try_from(value.as_str())
     }
 }
+impl ::std::fmt::Display for IdOrYoloYolo {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+impl ::std::str::FromStr for IdOrYoloYolo {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        ::std::convert::TryFrom::try_from(value)
+    }
+}
 impl<'de> ::serde::Deserialize<'de> for IdOrYoloYolo {
     fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
     where
@@ -239,7 +239,7 @@ impl<'de> ::serde::Deserialize<'de> for IdOrYoloYolo {
     }
 }
 #[doc = "Names must begin with a lower case ASCII letter, be composed exclusively of lowercase ASCII, uppercase ASCII, numbers, and '-', and may not end with a '-'. Names cannot be a UUID though they may contain a UUID."]
-#[derive(:: serde :: Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct Name(::std::string::String);
 impl ::std::ops::Deref for Name {
@@ -251,17 +251,6 @@ impl ::std::ops::Deref for Name {
 impl ::std::convert::From<Name> for ::std::string::String {
     fn from(value: Name) -> Self {
         value.0
-    }
-}
-impl ::std::fmt::Display for Name {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        self.0.fmt(f)
-    }
-}
-impl ::std::str::FromStr for Name {
-    type Err = self::error::ConversionError;
-    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        ::std::convert::TryFrom::try_from(value)
     }
 }
 impl ::std::convert::TryFrom<&str> for Name {
@@ -287,6 +276,17 @@ impl ::std::convert::TryFrom<::std::string::String> for Name {
         value: ::std::string::String,
     ) -> ::std::result::Result<Self, self::error::ConversionError> {
         ::std::convert::TryFrom::try_from(value.as_str())
+    }
+}
+impl ::std::fmt::Display for Name {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+impl ::std::str::FromStr for Name {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        ::std::convert::TryFrom::try_from(value)
     }
 }
 impl<'de> ::serde::Deserialize<'de> for Name {

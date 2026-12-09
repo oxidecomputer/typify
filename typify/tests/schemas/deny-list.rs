@@ -21,7 +21,7 @@ impl TestType {
     }
 }
 #[doc = "`TestTypeWhereNot`"]
-#[derive(:: serde :: Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct TestTypeWhereNot(::std::string::String);
 impl ::std::ops::Deref for TestTypeWhereNot {
@@ -33,6 +33,18 @@ impl ::std::ops::Deref for TestTypeWhereNot {
 impl ::std::convert::From<TestTypeWhereNot> for ::std::string::String {
     fn from(value: TestTypeWhereNot) -> Self {
         value.0
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for TestTypeWhereNot {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if ["start".to_string(), "middle".to_string(), "end".to_string()].contains(&value) {
+            Err("invalid value".into())
+        } else {
+            Ok(Self(value))
+        }
     }
 }
 impl ::std::fmt::Display for TestTypeWhereNot {
@@ -49,18 +61,6 @@ impl ::std::str::FromStr for TestTypeWhereNot {
             .and_then(Self::try_from)
     }
 }
-impl ::std::convert::TryFrom<::std::string::String> for TestTypeWhereNot {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        if ["start".to_string(), "middle".to_string(), "end".to_string()].contains(&value) {
-            Err("invalid value".into())
-        } else {
-            Ok(Self(value))
-        }
-    }
-}
 impl<'de> ::serde::Deserialize<'de> for TestTypeWhereNot {
     fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
     where
@@ -71,7 +71,7 @@ impl<'de> ::serde::Deserialize<'de> for TestTypeWhereNot {
     }
 }
 #[doc = "`TestTypeWhyNot`"]
-#[derive(:: serde :: Serialize, Clone, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct TestTypeWhyNot(::std::string::String);
 impl ::std::ops::Deref for TestTypeWhyNot {
@@ -83,6 +83,18 @@ impl ::std::ops::Deref for TestTypeWhyNot {
 impl ::std::convert::From<TestTypeWhyNot> for ::std::string::String {
     fn from(value: TestTypeWhyNot) -> Self {
         value.0
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for TestTypeWhyNot {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if ["because".to_string()].contains(&value) {
+            Err("invalid value".into())
+        } else {
+            Ok(Self(value))
+        }
     }
 }
 impl ::std::fmt::Display for TestTypeWhyNot {
@@ -97,18 +109,6 @@ impl ::std::str::FromStr for TestTypeWhyNot {
             .parse::<::std::string::String>()
             .map_err(|e| ::std::string::ToString::to_string(&e).into())
             .and_then(Self::try_from)
-    }
-}
-impl ::std::convert::TryFrom<::std::string::String> for TestTypeWhyNot {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        if ["because".to_string()].contains(&value) {
-            Err("invalid value".into())
-        } else {
-            Ok(Self(value))
-        }
     }
 }
 impl<'de> ::serde::Deserialize<'de> for TestTypeWhyNot {

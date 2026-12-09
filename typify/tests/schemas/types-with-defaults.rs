@@ -15,16 +15,16 @@ pub struct Doodad {
     #[serde(default = "defaults::doodad_when")]
     pub when: ::chrono::DateTime<::chrono::offset::Utc>,
 }
+impl Doodad {
+    pub fn builder() -> builder::Doodad {
+        Default::default()
+    }
+}
 impl ::std::default::Default for Doodad {
     fn default() -> Self {
         Self {
             when: defaults::doodad_when(),
         }
-    }
-}
-impl Doodad {
-    pub fn builder() -> builder::Doodad {
-        Default::default()
     }
 }
 #[doc = "`MrDefaultNumbers`"]
@@ -48,6 +48,11 @@ pub struct MrDefaultNumbers {
     #[serde(default = "defaults::default_nzu64::<::std::num::NonZeroU8, 2>")]
     pub little_u8: ::std::num::NonZeroU8,
 }
+impl MrDefaultNumbers {
+    pub fn builder() -> builder::MrDefaultNumbers {
+        Default::default()
+    }
+}
 impl ::std::default::Default for MrDefaultNumbers {
     fn default() -> Self {
         Self {
@@ -55,11 +60,6 @@ impl ::std::default::Default for MrDefaultNumbers {
             little_u16: defaults::default_nzu64::<::std::num::NonZeroU16, 3>(),
             little_u8: defaults::default_nzu64::<::std::num::NonZeroU8, 2>(),
         }
-    }
-}
-impl MrDefaultNumbers {
-    pub fn builder() -> builder::MrDefaultNumbers {
-        Default::default()
     }
 }
 #[doc = "`OuterThing`"]
@@ -96,17 +96,17 @@ pub struct TestBed {
     #[serde(default = "defaults::test_bed_id")]
     pub id: ::uuid::Uuid,
 }
+impl TestBed {
+    pub fn builder() -> builder::TestBed {
+        Default::default()
+    }
+}
 impl ::std::default::Default for TestBed {
     fn default() -> Self {
         Self {
             any: defaults::test_bed_any(),
             id: defaults::test_bed_id(),
         }
-    }
-}
-impl TestBed {
-    pub fn builder() -> builder::TestBed {
-        Default::default()
     }
 }
 #[doc = "`ThingWithDefaults`"]
@@ -137,17 +137,17 @@ pub struct ThingWithDefaults {
     )]
     pub type_: ::std::option::Option<::std::string::String>,
 }
+impl ThingWithDefaults {
+    pub fn builder() -> builder::ThingWithDefaults {
+        Default::default()
+    }
+}
 impl ::std::default::Default for ThingWithDefaults {
     fn default() -> Self {
         ThingWithDefaults {
             a: Default::default(),
             type_: ::std::option::Option::Some("bee".to_string()),
         }
-    }
-}
-impl ThingWithDefaults {
-    pub fn builder() -> builder::ThingWithDefaults {
-        Default::default()
     }
 }
 #[doc = "`UInt`"]
@@ -210,16 +210,16 @@ pub struct UIntContainer {
     #[serde(default = "defaults::u_int_container_max_path")]
     pub max_path: UInt,
 }
+impl UIntContainer {
+    pub fn builder() -> builder::UIntContainer {
+        Default::default()
+    }
+}
 impl ::std::default::Default for UIntContainer {
     fn default() -> Self {
         Self {
             max_path: defaults::u_int_container_max_path(),
         }
-    }
-}
-impl UIntContainer {
-    pub fn builder() -> builder::UIntContainer {
-        Default::default()
     }
 }
 #[doc = " Types for composing complex structures."]
