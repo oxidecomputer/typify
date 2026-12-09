@@ -8,6 +8,7 @@ use std::path::PathBuf;
 
 use clap::{ArgGroup, Args};
 use color_eyre::eyre::{Context, Result, eyre};
+use typify::typespace::TypespaceTrait;
 use typify::typespace::settings::{ContainerType, TraitSpec};
 use typify::{CrateVers, TypeSpace, TypeSpaceSettings, UnknownPolicy};
 
@@ -165,7 +166,18 @@ pub fn convert(args: &CliArgs) -> Result<String> {
     let derives = args
         .additional_derives
         .iter()
-        .map(|derive| TraitSpec::parse(derive).map_err(|err| eyre!("{err}")))
+        .map(|derive| {
+            TraitSpec::parse(derive)
+                .map(|tt| {
+                    // We'll assume schemars 0.8 for backward compatibility.
+                    if let TraitSpec::Known(TypespaceTrait::JsonSchema) = tt {
+                        TraitSpec::Known(TypespaceTrait::JsonSchema08)
+                    } else {
+                        tt
+                    }
+                })
+                .map_err(|err| eyre!("{err}"))
+        })
         .collect::<Result<Vec<_>>>()
         .wrap_err("Invalid derive")?;
 
