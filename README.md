@@ -408,7 +408,10 @@ The resulting types won't enforce those value constraints.
 ### Configurable dependencies
 
 A string schema with `format` set to `uuid` will result in the `uuid::Uuid`
-type; similarly, a `format` of `date` translates to
-`chrono::naive::NaiveDate`. For users that don't want dependencies on
-`uuid` or `chrono` it would be useful for Typify to optionally represent those
-as `String` (or as some other, consumer-specified type).
+type; similarly, a `format` of `date`/`date-time` translates to
+`chrono::naive::NaiveDate`/`chrono::DateTime<::chrono::offset::Utc>` 
+or `jiff::civil::Date`/`jiff::Timestamp` depending on the requested 
+date library.
+For users that don't want dependencies on `uuid` it would be useful for
+Typify to optionally represent those as `String` 
+(or as some other, consumer-specified type).
