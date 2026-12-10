@@ -40,7 +40,7 @@ fn type_entry_from_library(format: &str, library: DateLibrary) -> TypeEntry {
     };
     // The traits a date native declares. jiff types have no schemars 0.8 impl,
     // so they omit `JsonSchema`.
-    const TRAITS: [TypespaceTrait; 11] = [
+    const TRAITS: [TypespaceTrait; 13] = [
         TypespaceTrait::Clone,
         TypespaceTrait::Debug,
         TypespaceTrait::Serialize,
@@ -52,6 +52,8 @@ fn type_entry_from_library(format: &str, library: DateLibrary) -> TypeEntry {
         TypespaceTrait::Ord,
         TypespaceTrait::PartialOrd,
         TypespaceTrait::Hash,
+        TypespaceTrait::JsonSchema08,
+        TypespaceTrait::JsonSchema,
     ];
     let date_traits = match library {
         DateLibrary::Chrono => TRAITS
