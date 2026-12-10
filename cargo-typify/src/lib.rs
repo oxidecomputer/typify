@@ -68,7 +68,8 @@ pub struct CliArgs {
     #[arg(
         long = "date-library",
         value_name = "library",
-        default_value = "chrono"
+        value_enum,
+        default_value_t
     )]
     date_library: DateLibraryArg,
 }
@@ -98,11 +99,12 @@ impl CliArgs {
     }
 }
 
-#[derive(Clone, Copy, Debug, ValueEnum)]
+#[derive(Clone, Copy, Debug, Default, ValueEnum)]
 enum DateLibraryArg {
-    Chrono,
-    Jiff,
-    String,
+    #[default]
+    Chrono = 0,
+    Jiff = 1,
+    String = 2,
 }
 
 impl From<DateLibraryArg> for DateLibrary {
@@ -277,7 +279,7 @@ mod tests {
             crates: vec![],
             map_type: None,
             unknown_crates: Default::default(),
-            date_library: DateLibraryArg::Chrono,
+            date_library: Default::default(),
         };
 
         assert_eq!(args.output_path(), None);
@@ -295,7 +297,7 @@ mod tests {
             crates: vec![],
             map_type: None,
             unknown_crates: Default::default(),
-            date_library: DateLibraryArg::Chrono,
+            date_library: Default::default(),
         };
 
         assert_eq!(args.output_path(), Some(PathBuf::from("some_file.rs")));
@@ -313,7 +315,7 @@ mod tests {
             crates: vec![],
             map_type: None,
             unknown_crates: Default::default(),
-            date_library: DateLibraryArg::Chrono,
+            date_library: Default::default(),
         };
 
         assert_eq!(args.output_path(), Some(PathBuf::from("input.rs")));
@@ -331,7 +333,7 @@ mod tests {
             crates: vec![],
             map_type: Some("::std::collections::BTreeMap".to_string()),
             unknown_crates: Default::default(),
-            date_library: DateLibraryArg::Chrono,
+            date_library: Default::default(),
         };
 
         assert_eq!(
@@ -352,7 +354,7 @@ mod tests {
             crates: vec![],
             map_type: None,
             unknown_crates: Default::default(),
-            date_library: DateLibraryArg::Chrono,
+            date_library: Default::default(),
         };
 
         assert!(args.use_builder());
@@ -370,7 +372,7 @@ mod tests {
             crates: vec![],
             map_type: None,
             unknown_crates: Default::default(),
-            date_library: DateLibraryArg::Chrono,
+            date_library: Default::default(),
         };
 
         assert!(!args.use_builder());
@@ -388,7 +390,7 @@ mod tests {
             crates: vec![],
             map_type: None,
             unknown_crates: Default::default(),
-            date_library: DateLibraryArg::Chrono,
+            date_library: Default::default(),
         };
 
         assert!(args.use_builder());
