@@ -1,6 +1,6 @@
 #![deny(warnings)]
 #[doc = "`DeadSimple`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, PartialEq)]
 #[serde(transparent)]
 pub struct DeadSimple(pub ::serde_json::Map<::std::string::String, ::serde_json::Value>);
 impl ::std::ops::Deref for DeadSimple {
@@ -29,6 +29,7 @@ impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json:
     :: serde :: Serialize,
     Clone,
     Debug,
+    Default,
     Eq,
     Hash,
     Ord,
@@ -65,7 +66,7 @@ impl ::std::str::FromStr for Eh {
     }
 }
 #[doc = "`MapWithDateKeys`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, PartialEq)]
 #[serde(transparent)]
 pub struct MapWithDateKeys(pub ::std::collections::HashMap<::jiff::civil::Date, Value>);
 impl ::std::ops::Deref for MapWithDateKeys {
@@ -89,7 +90,7 @@ impl ::std::convert::From<::std::collections::HashMap<::jiff::civil::Date, Value
     }
 }
 #[doc = "`MapWithDateTimeKeys`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, PartialEq)]
 #[serde(transparent)]
 pub struct MapWithDateTimeKeys(pub ::std::collections::HashMap<::jiff::Timestamp, Value>);
 impl ::std::ops::Deref for MapWithDateTimeKeys {
@@ -113,7 +114,7 @@ impl ::std::convert::From<::std::collections::HashMap<::jiff::Timestamp, Value>>
     }
 }
 #[doc = "`MapWithKeys`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, PartialEq)]
 #[serde(transparent)]
 pub struct MapWithKeys(pub ::std::collections::HashMap<Eh, Value>);
 impl ::std::ops::Deref for MapWithKeys {
@@ -138,6 +139,7 @@ impl ::std::convert::From<::std::collections::HashMap<Eh, Value>> for MapWithKey
     :: serde :: Serialize,
     Clone,
     Debug,
+    Default,
     Eq,
     Hash,
     Ord,

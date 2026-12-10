@@ -1,32 +1,4 @@
 #![deny(warnings)]
-#[doc = "`Doodad`"]
-#[derive(
-    :: serde :: Deserialize,
-    :: serde :: Serialize,
-    Clone,
-    Debug,
-    Eq,
-    Hash,
-    Ord,
-    PartialEq,
-    PartialOrd,
-)]
-pub struct Doodad {
-    #[serde(default = "defaults::doodad_when")]
-    pub when: ::chrono::DateTime<::chrono::offset::Utc>,
-}
-impl Doodad {
-    pub fn builder() -> builder::Doodad {
-        Default::default()
-    }
-}
-impl ::std::default::Default for Doodad {
-    fn default() -> Self {
-        Self {
-            when: defaults::event_with_default_when(),
-        }
-    }
-}
 #[doc = "`MrDefaultNumbers`"]
 #[derive(
     :: serde :: Deserialize,

@@ -1,20 +1,30 @@
 #![deny(warnings)]
 #[doc = "`Doodad`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct Doodad {
     #[serde(default = "defaults::doodad_when")]
     pub when: ::jiff::Timestamp,
+}
+impl Doodad {
+    pub fn builder() -> builder::Doodad {
+        Default::default()
+    }
 }
 impl ::std::default::Default for Doodad {
     fn default() -> Self {
         Self {
             when: defaults::doodad_when(),
         }
-    }
-}
-impl Doodad {
-    pub fn builder() -> builder::Doodad {
-        Default::default()
     }
 }
 #[doc = " Types for composing complex structures."]
