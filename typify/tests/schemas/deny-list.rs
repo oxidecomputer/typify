@@ -17,7 +17,7 @@ pub struct TestType {
 }
 impl TestType {
     pub fn builder() -> builder::TestType {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`TestTypeWhereNot`"]
@@ -26,7 +26,7 @@ impl TestType {
 pub struct TestTypeWhereNot(::std::string::String);
 impl ::std::ops::Deref for TestTypeWhereNot {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -76,7 +76,7 @@ impl<'de> ::serde::Deserialize<'de> for TestTypeWhereNot {
 pub struct TestTypeWhyNot(::std::string::String);
 impl ::std::ops::Deref for TestTypeWhyNot {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }

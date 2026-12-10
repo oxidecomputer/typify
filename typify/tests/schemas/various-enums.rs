@@ -116,7 +116,7 @@ pub enum AnyOfNothing {}
 pub struct BlockSize(i64);
 impl ::std::ops::Deref for BlockSize {
     type Target = i64;
-    fn deref(&self) -> &i64 {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -219,7 +219,7 @@ impl ::std::str::FromStr for CommentedVariants {
 pub struct ConstInteger(i64);
 impl ::std::ops::Deref for ConstInteger {
     type Target = i64;
-    fn deref(&self) -> &i64 {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -281,7 +281,7 @@ pub struct ConstProperty {
 }
 impl ConstProperty {
     pub fn builder() -> builder::ConstProperty {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 impl ::std::default::Default for ConstProperty {
@@ -406,7 +406,7 @@ pub struct DiskAttachment {
 }
 impl DiskAttachment {
     pub fn builder() -> builder::DiskAttachment {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`DiskAttachmentState`"]
@@ -475,7 +475,7 @@ pub struct EmptyObject {
 }
 impl EmptyObject {
     pub fn builder() -> builder::EmptyObject {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`EmptyObjectProp`"]
@@ -484,7 +484,7 @@ impl EmptyObject {
 pub struct EmptyObjectProp(::serde_json::Map<::std::string::String, ::serde_json::Value>);
 impl ::std::ops::Deref for EmptyObjectProp {
     type Target = ::serde_json::Map<::std::string::String, ::serde_json::Value>;
-    fn deref(&self) -> &::serde_json::Map<::std::string::String, ::serde_json::Value> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -635,7 +635,7 @@ impl ::std::str::FromStr for IpNet {
 pub struct Ipv4Net(::std::string::String);
 impl ::std::ops::Deref for Ipv4Net {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -691,7 +691,7 @@ impl<'de> ::serde::Deserialize<'de> for Ipv4Net {
 pub struct Ipv6Net(::std::string::String);
 impl ::std::ops::Deref for Ipv6Net {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -814,7 +814,7 @@ pub enum NeverEverForever {}
 pub struct NotBlockSize(f64);
 impl ::std::ops::Deref for NotBlockSize {
     type Target = f64;
-    fn deref(&self) -> &f64 {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -876,7 +876,7 @@ pub struct NullStringEnumWithUnknownFormat(
 );
 impl ::std::ops::Deref for NullStringEnumWithUnknownFormat {
     type Target = ::std::option::Option<NullStringEnumWithUnknownFormatInner>;
-    fn deref(&self) -> &::std::option::Option<NullStringEnumWithUnknownFormatInner> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -1064,7 +1064,7 @@ impl ::std::convert::From<i64> for OneOfTypes {
 pub struct OptionAnyofConst(pub ::std::option::Option<::std::string::String>);
 impl ::std::ops::Deref for OptionAnyofConst {
     type Target = ::std::option::Option<::std::string::String>;
-    fn deref(&self) -> &::std::option::Option<::std::string::String> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -1095,7 +1095,7 @@ impl ::std::convert::From<::std::option::Option<::std::string::String>> for Opti
 pub struct OptionAnyofEnum(pub ::std::option::Option<::std::string::String>);
 impl ::std::ops::Deref for OptionAnyofEnum {
     type Target = ::std::option::Option<::std::string::String>;
-    fn deref(&self) -> &::std::option::Option<::std::string::String> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -1126,7 +1126,7 @@ impl ::std::convert::From<::std::option::Option<::std::string::String>> for Opti
 pub struct OptionAnyofNull(pub ::std::option::Option<::std::string::String>);
 impl ::std::ops::Deref for OptionAnyofNull {
     type Target = ::std::option::Option<::std::string::String>;
-    fn deref(&self) -> &::std::option::Option<::std::string::String> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -1157,7 +1157,7 @@ impl ::std::convert::From<::std::option::Option<::std::string::String>> for Opti
 pub struct OptionOneofConst(pub ::std::option::Option<::std::string::String>);
 impl ::std::ops::Deref for OptionOneofConst {
     type Target = ::std::option::Option<::std::string::String>;
-    fn deref(&self) -> &::std::option::Option<::std::string::String> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -1188,7 +1188,7 @@ impl ::std::convert::From<::std::option::Option<::std::string::String>> for Opti
 pub struct OptionOneofEnum(pub ::std::option::Option<::std::string::String>);
 impl ::std::ops::Deref for OptionOneofEnum {
     type Target = ::std::option::Option<::std::string::String>;
-    fn deref(&self) -> &::std::option::Option<::std::string::String> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -1219,7 +1219,7 @@ impl ::std::convert::From<::std::option::Option<::std::string::String>> for Opti
 pub struct OptionOneofNull(pub ::std::option::Option<::std::string::String>);
 impl ::std::ops::Deref for OptionOneofNull {
     type Target = ::std::option::Option<::std::string::String>;
-    fn deref(&self) -> &::std::option::Option<::std::string::String> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -1250,7 +1250,7 @@ impl ::std::convert::From<::std::option::Option<::std::string::String>> for Opti
 pub struct ReferenceDef(pub ::std::string::String);
 impl ::std::ops::Deref for ReferenceDef {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -1365,7 +1365,7 @@ pub enum ShouldBeExclusive {
 pub struct StringVersion(pub ::std::string::String);
 impl ::std::ops::Deref for StringVersion {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -1549,7 +1549,7 @@ pub mod builder {
     impl ::std::default::Default for EmptyObject {
         fn default() -> Self {
             Self {
-                prop: Ok(Default::default()),
+                prop: Ok(::std::default::Default::default()),
             }
         }
     }

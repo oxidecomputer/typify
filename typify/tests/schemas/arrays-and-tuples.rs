@@ -7,7 +7,7 @@
 pub struct ArraySansItems(pub ::std::vec::Vec<::serde_json::Value>);
 impl ::std::ops::Deref for ArraySansItems {
     type Target = ::std::vec::Vec<::serde_json::Value>;
-    fn deref(&self) -> &::std::vec::Vec<::serde_json::Value> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -38,7 +38,7 @@ impl ::std::convert::From<::std::vec::Vec<::serde_json::Value>> for ArraySansIte
 pub struct LessSimpleTwoTuple(pub (::std::string::String, ::std::string::String));
 impl ::std::ops::Deref for LessSimpleTwoTuple {
     type Target = (::std::string::String, ::std::string::String);
-    fn deref(&self) -> &(::std::string::String, ::std::string::String) {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -69,7 +69,7 @@ impl ::std::convert::From<(::std::string::String, ::std::string::String)> for Le
 pub struct SetAvecItem(pub ::std::vec::Vec<::std::string::String>);
 impl ::std::ops::Deref for SetAvecItem {
     type Target = ::std::vec::Vec<::std::string::String>;
-    fn deref(&self) -> &::std::vec::Vec<::std::string::String> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -100,7 +100,7 @@ impl ::std::convert::From<::std::vec::Vec<::std::string::String>> for SetAvecIte
 pub struct SimpleTwoArray(pub [::std::string::String; 2usize]);
 impl ::std::ops::Deref for SimpleTwoArray {
     type Target = [::std::string::String; 2usize];
-    fn deref(&self) -> &[::std::string::String; 2usize] {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -131,7 +131,7 @@ impl ::std::convert::From<[::std::string::String; 2usize]> for SimpleTwoArray {
 pub struct SimpleTwoTuple(pub (::std::string::String, ::std::string::String));
 impl ::std::ops::Deref for SimpleTwoTuple {
     type Target = (::std::string::String, ::std::string::String);
-    fn deref(&self) -> &(::std::string::String, ::std::string::String) {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -162,7 +162,7 @@ impl ::std::convert::From<(::std::string::String, ::std::string::String)> for Si
 pub struct UnsimpleTwoTuple(pub (::std::string::String, ::std::string::String));
 impl ::std::ops::Deref for UnsimpleTwoTuple {
     type Target = (::std::string::String, ::std::string::String);
-    fn deref(&self) -> &(::std::string::String, ::std::string::String) {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -184,7 +184,7 @@ impl ::std::convert::From<(::std::string::String, ::std::string::String)> for Un
 pub struct YoloTwoArray(pub [::serde_json::Value; 2usize]);
 impl ::std::ops::Deref for YoloTwoArray {
     type Target = [::serde_json::Value; 2usize];
-    fn deref(&self) -> &[::serde_json::Value; 2usize] {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }

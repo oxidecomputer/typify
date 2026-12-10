@@ -9,7 +9,7 @@
 pub struct Fruit(pub ::std::collections::BTreeMap<::std::string::String, ::std::string::String>);
 impl ::std::ops::Deref for Fruit {
     type Target = ::std::collections::BTreeMap<::std::string::String, ::std::string::String>;
-    fn deref(&self) -> &::std::collections::BTreeMap<::std::string::String, ::std::string::String> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -69,7 +69,7 @@ pub struct Veggie {
 }
 impl Veggie {
     pub fn builder() -> builder::Veggie {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "A representation of a person, company, organization, or place"]
@@ -93,7 +93,7 @@ pub struct Veggies {
 }
 impl Veggies {
     pub fn builder() -> builder::Veggies {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = " Types for composing complex structures."]
@@ -159,8 +159,8 @@ pub mod builder {
     impl ::std::default::Default for Veggies {
         fn default() -> Self {
             Self {
-                fruits: Ok(Default::default()),
-                vegetables: Ok(Default::default()),
+                fruits: Ok(::std::default::Default::default()),
+                vegetables: Ok(::std::default::Default::default()),
             }
         }
     }

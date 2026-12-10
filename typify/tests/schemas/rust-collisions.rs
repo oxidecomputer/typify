@@ -16,7 +16,7 @@ pub struct Box {
 }
 impl Box {
     pub fn builder() -> builder::Box {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`Copy`"]
@@ -37,7 +37,7 @@ pub struct Copy {
 }
 impl Copy {
     pub fn builder() -> builder::Copy {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`DoubleOptionCollision`"]
@@ -59,7 +59,7 @@ pub struct DoubleOptionCollision {
 }
 impl DoubleOptionCollision {
     pub fn builder() -> builder::DoubleOptionCollision {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`DoubleOptionCollisionOption`"]
@@ -81,7 +81,7 @@ pub struct DoubleOptionCollisionOption {
 }
 impl DoubleOptionCollisionOption {
     pub fn builder() -> builder::DoubleOptionCollisionOption {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`Drop`"]
@@ -102,7 +102,7 @@ pub struct Drop {
 }
 impl Drop {
     pub fn builder() -> builder::Drop {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`FlattenedKeywords`"]
@@ -114,7 +114,7 @@ pub struct FlattenedKeywords {
 }
 impl FlattenedKeywords {
     pub fn builder() -> builder::FlattenedKeywords {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`FormatCollision`"]
@@ -219,7 +219,7 @@ pub struct MapOfKeywords {
 }
 impl MapOfKeywords {
     pub fn builder() -> builder::MapOfKeywords {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`MapOfKeywordsKeywordMapValue`"]
@@ -342,7 +342,7 @@ pub struct NestedTypeCollisions {
 }
 impl NestedTypeCollisions {
     pub fn builder() -> builder::NestedTypeCollisions {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`NestedTypeCollisionsOptionType`"]
@@ -369,7 +369,7 @@ pub struct NestedTypeCollisionsOptionType {
 }
 impl NestedTypeCollisionsOptionType {
     pub fn builder() -> builder::NestedTypeCollisionsOptionType {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`Option`"]
@@ -389,7 +389,7 @@ pub struct Option {
 }
 impl Option {
     pub fn builder() -> builder::Option {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`Pin`"]
@@ -409,7 +409,7 @@ pub struct Pin {
 }
 impl Pin {
     pub fn builder() -> builder::Pin {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`RustKeywordMonster`"]
@@ -530,7 +530,7 @@ pub struct RustKeywordMonster {
 }
 impl RustKeywordMonster {
     pub fn builder() -> builder::RustKeywordMonster {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`Send`"]
@@ -550,7 +550,7 @@ pub struct Send {
 }
 impl Send {
     pub fn builder() -> builder::Send {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`Std`"]
@@ -576,7 +576,7 @@ pub struct Std {
 }
 impl Std {
     pub fn builder() -> builder::Std {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`StdBoxed`"]
@@ -596,7 +596,7 @@ pub struct StdBoxed {
 }
 impl StdBoxed {
     pub fn builder() -> builder::StdBoxed {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`StdConvert`"]
@@ -616,7 +616,7 @@ pub struct StdConvert {
 }
 impl StdConvert {
     pub fn builder() -> builder::StdConvert {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`StdFmt`"]
@@ -636,7 +636,7 @@ pub struct StdFmt {
 }
 impl StdFmt {
     pub fn builder() -> builder::StdFmt {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`StdOption`"]
@@ -656,7 +656,7 @@ pub struct StdOption {
 }
 impl StdOption {
     pub fn builder() -> builder::StdOption {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`StdResult`"]
@@ -676,7 +676,7 @@ pub struct StdResult {
 }
 impl StdResult {
     pub fn builder() -> builder::StdResult {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`StdStr`"]
@@ -696,7 +696,7 @@ pub struct StdStr {
 }
 impl StdStr {
     pub fn builder() -> builder::StdStr {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`StdString`"]
@@ -716,7 +716,7 @@ pub struct StdString {
 }
 impl StdString {
     pub fn builder() -> builder::StdString {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`String`"]
@@ -736,7 +736,7 @@ pub struct String {
 }
 impl String {
     pub fn builder() -> builder::String {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`StringEnum`"]
@@ -800,7 +800,7 @@ impl ::std::str::FromStr for StringEnum {
 pub struct StringNewtype(::std::string::String);
 impl ::std::ops::Deref for StringNewtype {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -868,7 +868,7 @@ pub struct Sync {
 }
 impl Sync {
     pub fn builder() -> builder::Sync {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`TestSchemaWithVariousDefinitionsTypeNamesAndPropertiesThatLikelyConflictWithBuiltInRustTypesAndKeywords`"]
@@ -879,7 +879,7 @@ impl Sync {
 pub struct TestSchemaWithVariousDefinitionsTypeNamesAndPropertiesThatLikelyConflictWithBuiltInRustTypesAndKeywords(
     pub ::serde_json::Value,
 );
-impl :: std :: ops :: Deref for TestSchemaWithVariousDefinitionsTypeNamesAndPropertiesThatLikelyConflictWithBuiltInRustTypesAndKeywords { type Target = :: serde_json :: Value ; fn deref (& self) -> & :: serde_json :: Value { & self . 0 } }
+impl :: std :: ops :: Deref for TestSchemaWithVariousDefinitionsTypeNamesAndPropertiesThatLikelyConflictWithBuiltInRustTypesAndKeywords { type Target = :: serde_json :: Value ; fn deref (& self) -> & Self :: Target { & self . 0 } }
 impl :: std :: convert :: From < TestSchemaWithVariousDefinitionsTypeNamesAndPropertiesThatLikelyConflictWithBuiltInRustTypesAndKeywords > for :: serde_json :: Value { fn from (value : TestSchemaWithVariousDefinitionsTypeNamesAndPropertiesThatLikelyConflictWithBuiltInRustTypesAndKeywords) -> Self { value . 0 } }
 impl :: std :: convert :: From < :: serde_json :: Value > for TestSchemaWithVariousDefinitionsTypeNamesAndPropertiesThatLikelyConflictWithBuiltInRustTypesAndKeywords { fn from (value : :: serde_json :: Value) -> Self { Self (value) } }
 impl :: std :: fmt :: Display for TestSchemaWithVariousDefinitionsTypeNamesAndPropertiesThatLikelyConflictWithBuiltInRustTypesAndKeywords { fn fmt (& self , f : & mut :: std :: fmt :: Formatter < '_ >) -> :: std :: fmt :: Result { self . 0 . fmt (f) } }
@@ -903,7 +903,7 @@ pub struct TypeWithOptionField {
 }
 impl TypeWithOptionField {
     pub fn builder() -> builder::TypeWithOptionField {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`Vec`"]
@@ -923,7 +923,7 @@ pub struct Vec {
 }
 impl Vec {
     pub fn builder() -> builder::Vec {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = " Types for composing complex structures."]
@@ -1012,7 +1012,7 @@ pub mod builder {
     impl ::std::default::Default for DoubleOptionCollision {
         fn default() -> Self {
             Self {
-                option: Ok(Default::default()),
+                option: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -1055,7 +1055,7 @@ pub mod builder {
     impl ::std::default::Default for DoubleOptionCollisionOption {
         fn default() -> Self {
             Self {
-                option: Ok(Default::default()),
+                option: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -1248,7 +1248,7 @@ pub mod builder {
     impl ::std::default::Default for NestedTypeCollisions {
         fn default() -> Self {
             Self {
-                option_type: Ok(Default::default()),
+                option_type: Ok(::std::default::Default::default()),
                 type_: Err("no value supplied for type_".to_string()),
                 types: Err("no value supplied for types".to_string()),
             }
@@ -1319,7 +1319,7 @@ pub mod builder {
     impl ::std::default::Default for NestedTypeCollisionsOptionType {
         fn default() -> Self {
             Self {
-                type_: Ok(Default::default()),
+                type_: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -2690,7 +2690,7 @@ pub mod builder {
         fn default() -> Self {
             Self {
                 boxed_field: Err("no value supplied for boxed_field".to_string()),
-                optional_field: Ok(Default::default()),
+                optional_field: Ok(::std::default::Default::default()),
             }
         }
     }

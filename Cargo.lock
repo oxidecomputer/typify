@@ -1727,7 +1727,7 @@ dependencies = [
 [[package]]
 name = "typespace"
 version = "0.1.4"
-source = "git+https://github.com/oxidecomputer/typespace#2d77ab050e80aa2de090e330a857ec9a388e517a"
+source = "git+https://github.com/oxidecomputer/typespace#dce2e43b7213d31030e56405fa6f3d087707e471"
 dependencies = [
  "codespace",
  "heck",

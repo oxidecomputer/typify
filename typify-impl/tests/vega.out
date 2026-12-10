@@ -4497,7 +4497,7 @@ impl ::std::convert::From<NumberValue> for AxisTranslate {
 pub struct Background(pub StringOrSignal);
 impl ::std::ops::Deref for Background {
     type Target = StringOrSignal;
-    fn deref(&self) -> &StringOrSignal {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -5377,10 +5377,14 @@ impl ::std::convert::From<SignalRef> for BinTransformDivide {
 }
 impl ::std::default::Default for BinTransformDivide {
     fn default() -> Self {
-        BinTransformDivide::Array(vec![
-            BinTransformDivideArrayItem::Number(5_f64),
-            BinTransformDivideArrayItem::Number(2_f64),
-        ])
+        BinTransformDivide::Array(
+            [
+                BinTransformDivideArrayItem::Number(5_f64),
+                BinTransformDivideArrayItem::Number(2_f64),
+            ]
+            .into_iter()
+            .collect(),
+        )
     }
 }
 #[doc = "`BinTransformDivideArrayItem`"]
@@ -5983,7 +5987,7 @@ impl ::std::str::FromStr for BindVariant2Input {
 pub struct BindVariant3Input(::std::string::String);
 impl ::std::ops::Deref for BindVariant3Input {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -8543,7 +8547,7 @@ impl ::std::str::FromStr for DataVariant2FormatVariant0Subtype0ParseVariant1Valu
 pub struct DataVariant2FormatVariant0Subtype0ParseVariant1ValueVariant1(::std::string::String);
 impl ::std::ops::Deref for DataVariant2FormatVariant0Subtype0ParseVariant1ValueVariant1 {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -8860,7 +8864,7 @@ impl ::std::str::FromStr for DataVariant2FormatVariant0Subtype1ParseVariant1Valu
 pub struct DataVariant2FormatVariant0Subtype1ParseVariant1ValueVariant1(::std::string::String);
 impl ::std::ops::Deref for DataVariant2FormatVariant0Subtype1ParseVariant1ValueVariant1 {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -9209,7 +9213,7 @@ impl ::std::str::FromStr for DataVariant2FormatVariant0Subtype2ParseVariant1Valu
 pub struct DataVariant2FormatVariant0Subtype2ParseVariant1ValueVariant1(::std::string::String);
 impl ::std::ops::Deref for DataVariant2FormatVariant0Subtype2ParseVariant1ValueVariant1 {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -9563,7 +9567,7 @@ impl ::std::str::FromStr for DataVariant2FormatVariant0Subtype3ParseVariant1Valu
 pub struct DataVariant2FormatVariant0Subtype3ParseVariant1ValueVariant1(::std::string::String);
 impl ::std::ops::Deref for DataVariant2FormatVariant0Subtype3ParseVariant1ValueVariant1 {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -10127,7 +10131,7 @@ impl ::std::str::FromStr for DataVariant3FormatVariant0Subtype0ParseVariant1Valu
 pub struct DataVariant3FormatVariant0Subtype0ParseVariant1ValueVariant1(::std::string::String);
 impl ::std::ops::Deref for DataVariant3FormatVariant0Subtype0ParseVariant1ValueVariant1 {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -10444,7 +10448,7 @@ impl ::std::str::FromStr for DataVariant3FormatVariant0Subtype1ParseVariant1Valu
 pub struct DataVariant3FormatVariant0Subtype1ParseVariant1ValueVariant1(::std::string::String);
 impl ::std::ops::Deref for DataVariant3FormatVariant0Subtype1ParseVariant1ValueVariant1 {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -10793,7 +10797,7 @@ impl ::std::str::FromStr for DataVariant3FormatVariant0Subtype2ParseVariant1Valu
 pub struct DataVariant3FormatVariant0Subtype2ParseVariant1ValueVariant1(::std::string::String);
 impl ::std::ops::Deref for DataVariant3FormatVariant0Subtype2ParseVariant1ValueVariant1 {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -11147,7 +11151,7 @@ impl ::std::str::FromStr for DataVariant3FormatVariant0Subtype3ParseVariant1Valu
 pub struct DataVariant3FormatVariant0Subtype3ParseVariant1ValueVariant1(::std::string::String);
 impl ::std::ops::Deref for DataVariant3FormatVariant0Subtype3ParseVariant1ValueVariant1 {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -11529,10 +11533,14 @@ impl ::std::convert::From<SignalRef> for DensityTransformAs {
 }
 impl ::std::default::Default for DensityTransformAs {
     fn default() -> Self {
-        DensityTransformAs::Array(vec![
-            DensityTransformAsArrayItem::String("value".to_string()),
-            DensityTransformAsArrayItem::String("density".to_string()),
-        ])
+        DensityTransformAs::Array(
+            [
+                DensityTransformAsArrayItem::String("value".to_string()),
+                DensityTransformAsArrayItem::String("density".to_string()),
+            ]
+            .into_iter()
+            .collect(),
+        )
     }
 }
 #[doc = "`DensityTransformAsArrayItem`"]
@@ -12697,7 +12705,7 @@ impl ::std::str::FromStr for DotbinTransformType {
 pub struct Element(pub ::std::string::String);
 impl ::std::ops::Deref for Element {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -12728,7 +12736,7 @@ impl ::std::str::FromStr for Element {
 pub struct Encode(pub ::std::collections::HashMap<EncodeKey, EncodeEntry>);
 impl ::std::ops::Deref for Encode {
     type Target = ::std::collections::HashMap<EncodeKey, EncodeEntry>;
-    fn deref(&self) -> &::std::collections::HashMap<EncodeKey, EncodeEntry> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -13195,7 +13203,7 @@ pub struct EncodeEntry {
 pub struct EncodeKey(::std::string::String);
 impl ::std::ops::Deref for EncodeKey {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -13390,7 +13398,7 @@ pub struct Expr {
 pub struct ExprString(pub ::std::string::String);
 impl ::std::ops::Deref for ExprString {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -14624,12 +14632,16 @@ impl ::std::convert::From<SignalRef> for ForceTransformAs {
 }
 impl ::std::default::Default for ForceTransformAs {
     fn default() -> Self {
-        ForceTransformAs::Array(vec![
-            ForceTransformAsArrayItem::String("x".to_string()),
-            ForceTransformAsArrayItem::String("y".to_string()),
-            ForceTransformAsArrayItem::String("vx".to_string()),
-            ForceTransformAsArrayItem::String("vy".to_string()),
-        ])
+        ForceTransformAs::Array(
+            [
+                ForceTransformAsArrayItem::String("x".to_string()),
+                ForceTransformAsArrayItem::String("y".to_string()),
+                ForceTransformAsArrayItem::String("vx".to_string()),
+                ForceTransformAsArrayItem::String("vy".to_string()),
+            ]
+            .into_iter()
+            .collect(),
+        )
     }
 }
 #[doc = "`ForceTransformAsArrayItem`"]
@@ -15998,7 +16010,7 @@ impl ::std::str::FromStr for GeoshapeTransformType {
 pub struct GradientStops(pub ::std::vec::Vec<GradientStopsItem>);
 impl ::std::ops::Deref for GradientStops {
     type Target = ::std::vec::Vec<GradientStopsItem>;
-    fn deref(&self) -> &::std::vec::Vec<GradientStopsItem> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -18506,10 +18518,14 @@ impl ::std::convert::From<SignalRef> for KdeTransformAs {
 }
 impl ::std::default::Default for KdeTransformAs {
     fn default() -> Self {
-        KdeTransformAs::Array(vec![
-            KdeTransformAsArrayItem::String("value".to_string()),
-            KdeTransformAsArrayItem::String("density".to_string()),
-        ])
+        KdeTransformAs::Array(
+            [
+                KdeTransformAsArrayItem::String("value".to_string()),
+                KdeTransformAsArrayItem::String("density".to_string()),
+            ]
+            .into_iter()
+            .collect(),
+        )
     }
 }
 #[doc = "`KdeTransformAsArrayItem`"]
@@ -19094,16 +19110,20 @@ impl ::std::convert::From<SignalRef> for LabelTransformAnchor {
 }
 impl ::std::default::Default for LabelTransformAnchor {
     fn default() -> Self {
-        LabelTransformAnchor::Array(vec![
-            LabelTransformAnchorArrayItem::String("top-left".to_string()),
-            LabelTransformAnchorArrayItem::String("left".to_string()),
-            LabelTransformAnchorArrayItem::String("bottom-left".to_string()),
-            LabelTransformAnchorArrayItem::String("top".to_string()),
-            LabelTransformAnchorArrayItem::String("bottom".to_string()),
-            LabelTransformAnchorArrayItem::String("top-right".to_string()),
-            LabelTransformAnchorArrayItem::String("right".to_string()),
-            LabelTransformAnchorArrayItem::String("bottom-right".to_string()),
-        ])
+        LabelTransformAnchor::Array(
+            [
+                LabelTransformAnchorArrayItem::String("top-left".to_string()),
+                LabelTransformAnchorArrayItem::String("left".to_string()),
+                LabelTransformAnchorArrayItem::String("bottom-left".to_string()),
+                LabelTransformAnchorArrayItem::String("top".to_string()),
+                LabelTransformAnchorArrayItem::String("bottom".to_string()),
+                LabelTransformAnchorArrayItem::String("top-right".to_string()),
+                LabelTransformAnchorArrayItem::String("right".to_string()),
+                LabelTransformAnchorArrayItem::String("bottom-right".to_string()),
+            ]
+            .into_iter()
+            .collect(),
+        )
     }
 }
 #[doc = "`LabelTransformAnchorArrayItem`"]
@@ -19337,7 +19357,11 @@ impl ::std::convert::From<SignalRef> for LabelTransformOffset {
 }
 impl ::std::default::Default for LabelTransformOffset {
     fn default() -> Self {
-        LabelTransformOffset::Array(vec![LabelTransformOffsetArrayItem::Number(1_f64)])
+        LabelTransformOffset::Array(
+            [LabelTransformOffsetArrayItem::Number(1_f64)]
+                .into_iter()
+                .collect(),
+        )
     }
 }
 #[doc = "`LabelTransformOffsetArrayItem`"]
@@ -35732,7 +35756,7 @@ impl ::std::convert::From<BooleanOrSignal> for Markclip {
 pub struct Marktype(pub ::std::string::String);
 impl ::std::ops::Deref for Marktype {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -37708,7 +37732,7 @@ impl ::std::convert::From<::std::boxed::Box<NumberValue>> for NumberValueVariant
 pub struct OnEvents(pub ::std::vec::Vec<OnEventsItem>);
 impl ::std::ops::Deref for OnEvents {
     type Target = ::std::vec::Vec<OnEventsItem>;
-    fn deref(&self) -> &::std::vec::Vec<OnEventsItem> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -37834,7 +37858,7 @@ impl ::std::convert::From<SignalRef> for OnEventsItemVariant1Update {
 pub struct OnMarkTrigger(pub ::std::vec::Vec<OnMarkTriggerItem>);
 impl ::std::ops::Deref for OnMarkTrigger {
     type Target = ::std::vec::Vec<OnMarkTriggerItem>;
-    fn deref(&self) -> &::std::vec::Vec<OnMarkTriggerItem> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -37893,7 +37917,7 @@ pub struct OnMarkTriggerItem {
 pub struct OnTrigger(pub ::std::vec::Vec<OnTriggerItem>);
 impl ::std::ops::Deref for OnTrigger {
     type Target = ::std::vec::Vec<OnTriggerItem>;
-    fn deref(&self) -> &::std::vec::Vec<OnTriggerItem> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -40237,10 +40261,14 @@ impl ::std::convert::From<SignalRef> for QuantileTransformAs {
 }
 impl ::std::default::Default for QuantileTransformAs {
     fn default() -> Self {
-        QuantileTransformAs::Array(vec![
-            QuantileTransformAsArrayItem::String("prob".to_string()),
-            QuantileTransformAsArrayItem::String("value".to_string()),
-        ])
+        QuantileTransformAs::Array(
+            [
+                QuantileTransformAsArrayItem::String("prob".to_string()),
+                QuantileTransformAsArrayItem::String("value".to_string()),
+            ]
+            .into_iter()
+            .collect(),
+        )
     }
 }
 #[doc = "`QuantileTransformAsArrayItem`"]
@@ -42574,7 +42602,7 @@ impl ::std::str::FromStr for ScaleDataVariant2SortVariant2Op {
 pub struct ScaleField(pub StringOrSignal);
 impl ::std::ops::Deref for ScaleField {
     type Target = StringOrSignal;
-    fn deref(&self) -> &StringOrSignal {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -47060,7 +47088,7 @@ impl ::std::convert::From<MarkVisual> for ScopeMarksItem {
 pub struct Selector(pub ::std::string::String);
 impl ::std::ops::Deref for Selector {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -47324,7 +47352,7 @@ pub enum Signal {
 pub struct SignalName(::std::string::String);
 impl ::std::ops::Deref for SignalName {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -51297,7 +51325,7 @@ pub struct TitleObjectEncode {
 pub struct TitleObjectEncodeSubtype0Key(::std::string::String);
 impl ::std::ops::Deref for TitleObjectEncodeSubtype0Key {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -54298,10 +54326,14 @@ impl ::std::convert::From<SignalRef> for WordcloudTransformFontSizeRange {
 }
 impl ::std::default::Default for WordcloudTransformFontSizeRange {
     fn default() -> Self {
-        WordcloudTransformFontSizeRange::Array(vec![
-            WordcloudTransformFontSizeRangeArrayItem::Number(10_f64),
-            WordcloudTransformFontSizeRangeArrayItem::Number(50_f64),
-        ])
+        WordcloudTransformFontSizeRange::Array(
+            [
+                WordcloudTransformFontSizeRangeArrayItem::Number(10_f64),
+                WordcloudTransformFontSizeRangeArrayItem::Number(50_f64),
+            ]
+            .into_iter()
+            .collect(),
+        )
     }
 }
 #[doc = "`WordcloudTransformFontSizeRangeArrayItem`"]
@@ -54611,10 +54643,14 @@ pub mod defaults {
         super::BinTransformBase::Number(10_f64)
     }
     pub(super) fn bin_transform_divide() -> super::BinTransformDivide {
-        super::BinTransformDivide::Array(vec![
-            super::BinTransformDivideArrayItem::Number(5_f64),
-            super::BinTransformDivideArrayItem::Number(2_f64),
-        ])
+        super::BinTransformDivide::Array(
+            [
+                super::BinTransformDivideArrayItem::Number(5_f64),
+                super::BinTransformDivideArrayItem::Number(2_f64),
+            ]
+            .into_iter()
+            .collect(),
+        )
     }
     pub(super) fn bin_transform_interval() -> super::BinTransformInterval {
         super::BinTransformInterval::Boolean(true)
@@ -54647,10 +54683,14 @@ pub mod defaults {
         ])
     }
     pub(super) fn density_transform_as() -> super::DensityTransformAs {
-        super::DensityTransformAs::Array(vec![
-            super::DensityTransformAsArrayItem::String("value".to_string()),
-            super::DensityTransformAsArrayItem::String("density".to_string()),
-        ])
+        super::DensityTransformAs::Array(
+            [
+                super::DensityTransformAsArrayItem::String("value".to_string()),
+                super::DensityTransformAsArrayItem::String("density".to_string()),
+            ]
+            .into_iter()
+            .collect(),
+        )
     }
     pub(super) fn density_transform_maxsteps() -> super::DensityTransformMaxsteps {
         super::DensityTransformMaxsteps::Number(200_f64)
@@ -54689,12 +54729,16 @@ pub mod defaults {
         super::ForceTransformAlphaMin::Number(0.001_f64)
     }
     pub(super) fn force_transform_as() -> super::ForceTransformAs {
-        super::ForceTransformAs::Array(vec![
-            super::ForceTransformAsArrayItem::String("x".to_string()),
-            super::ForceTransformAsArrayItem::String("y".to_string()),
-            super::ForceTransformAsArrayItem::String("vx".to_string()),
-            super::ForceTransformAsArrayItem::String("vy".to_string()),
-        ])
+        super::ForceTransformAs::Array(
+            [
+                super::ForceTransformAsArrayItem::String("x".to_string()),
+                super::ForceTransformAsArrayItem::String("y".to_string()),
+                super::ForceTransformAsArrayItem::String("vx".to_string()),
+                super::ForceTransformAsArrayItem::String("vy".to_string()),
+            ]
+            .into_iter()
+            .collect(),
+        )
     }
     pub(super) fn force_transform_iterations() -> super::ForceTransformIterations {
         super::ForceTransformIterations::Number(300_f64)
@@ -54799,10 +54843,14 @@ pub mod defaults {
         super::Kde2dTransformAs::String("grid".to_string())
     }
     pub(super) fn kde_transform_as() -> super::KdeTransformAs {
-        super::KdeTransformAs::Array(vec![
-            super::KdeTransformAsArrayItem::String("value".to_string()),
-            super::KdeTransformAsArrayItem::String("density".to_string()),
-        ])
+        super::KdeTransformAs::Array(
+            [
+                super::KdeTransformAsArrayItem::String("value".to_string()),
+                super::KdeTransformAsArrayItem::String("density".to_string()),
+            ]
+            .into_iter()
+            .collect(),
+        )
     }
     pub(super) fn kde_transform_maxsteps() -> super::KdeTransformMaxsteps {
         super::KdeTransformMaxsteps::Number(200_f64)
@@ -54814,16 +54862,20 @@ pub mod defaults {
         super::KdeTransformResolve::Variant0(super::KdeTransformResolveVariant0::Independent)
     }
     pub(super) fn label_transform_anchor() -> super::LabelTransformAnchor {
-        super::LabelTransformAnchor::Array(vec![
-            super::LabelTransformAnchorArrayItem::String("top-left".to_string()),
-            super::LabelTransformAnchorArrayItem::String("left".to_string()),
-            super::LabelTransformAnchorArrayItem::String("bottom-left".to_string()),
-            super::LabelTransformAnchorArrayItem::String("top".to_string()),
-            super::LabelTransformAnchorArrayItem::String("bottom".to_string()),
-            super::LabelTransformAnchorArrayItem::String("top-right".to_string()),
-            super::LabelTransformAnchorArrayItem::String("right".to_string()),
-            super::LabelTransformAnchorArrayItem::String("bottom-right".to_string()),
-        ])
+        super::LabelTransformAnchor::Array(
+            [
+                super::LabelTransformAnchorArrayItem::String("top-left".to_string()),
+                super::LabelTransformAnchorArrayItem::String("left".to_string()),
+                super::LabelTransformAnchorArrayItem::String("bottom-left".to_string()),
+                super::LabelTransformAnchorArrayItem::String("top".to_string()),
+                super::LabelTransformAnchorArrayItem::String("bottom".to_string()),
+                super::LabelTransformAnchorArrayItem::String("top-right".to_string()),
+                super::LabelTransformAnchorArrayItem::String("right".to_string()),
+                super::LabelTransformAnchorArrayItem::String("bottom-right".to_string()),
+            ]
+            .into_iter()
+            .collect(),
+        )
     }
     pub(super) fn label_transform_as() -> super::LabelTransformAs {
         super::LabelTransformAs::Array([
@@ -54844,9 +54896,11 @@ pub mod defaults {
         super::LabelTransformMethod::String("naive".to_string())
     }
     pub(super) fn label_transform_offset() -> super::LabelTransformOffset {
-        super::LabelTransformOffset::Array(vec![super::LabelTransformOffsetArrayItem::Number(
-            1_f64,
-        )])
+        super::LabelTransformOffset::Array(
+            [super::LabelTransformOffsetArrayItem::Number(1_f64)]
+                .into_iter()
+                .collect(),
+        )
     }
     pub(super) fn linkpath_transform_as() -> super::LinkpathTransformAs {
         super::LinkpathTransformAs::String("path".to_string())
@@ -54912,10 +54966,14 @@ pub mod defaults {
         super::PivotTransformOp::Variant0(super::PivotTransformOpVariant0::Sum)
     }
     pub(super) fn quantile_transform_as() -> super::QuantileTransformAs {
-        super::QuantileTransformAs::Array(vec![
-            super::QuantileTransformAsArrayItem::String("prob".to_string()),
-            super::QuantileTransformAsArrayItem::String("value".to_string()),
-        ])
+        super::QuantileTransformAs::Array(
+            [
+                super::QuantileTransformAsArrayItem::String("prob".to_string()),
+                super::QuantileTransformAsArrayItem::String("value".to_string()),
+            ]
+            .into_iter()
+            .collect(),
+        )
     }
     pub(super) fn quantile_transform_step() -> super::QuantileTransformStep {
         super::QuantileTransformStep::Number(0.01_f64)
@@ -55039,10 +55097,14 @@ pub mod defaults {
         super::WordcloudTransformFontSize::Number(14_f64)
     }
     pub(super) fn wordcloud_transform_font_size_range() -> super::WordcloudTransformFontSizeRange {
-        super::WordcloudTransformFontSizeRange::Array(vec![
-            super::WordcloudTransformFontSizeRangeArrayItem::Number(10_f64),
-            super::WordcloudTransformFontSizeRangeArrayItem::Number(50_f64),
-        ])
+        super::WordcloudTransformFontSizeRange::Array(
+            [
+                super::WordcloudTransformFontSizeRangeArrayItem::Number(10_f64),
+                super::WordcloudTransformFontSizeRangeArrayItem::Number(50_f64),
+            ]
+            .into_iter()
+            .collect(),
+        )
     }
     pub(super) fn wordcloud_transform_font_style() -> super::WordcloudTransformFontStyle {
         super::WordcloudTransformFontStyle::String("normal".to_string())

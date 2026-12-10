@@ -8,7 +8,7 @@ pub struct TestType {
 }
 impl TestType {
     pub fn builder() -> builder::TestType {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`TypeThatHasMoreDerives`"]
@@ -19,7 +19,7 @@ pub struct TypeThatHasMoreDerives(
 );
 impl ::std::ops::Deref for TypeThatHasMoreDerives {
     type Target = ::std::collections::HashMap<::std::string::String, ::std::string::String>;
-    fn deref(&self) -> &::std::collections::HashMap<::std::string::String, ::std::string::String> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
