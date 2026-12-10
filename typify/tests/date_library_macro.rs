@@ -5,20 +5,20 @@
 
 mod chrono_types {
     typify::import_types!(
-        schema = "tests/schemas/types-with-defaults.json",
+        schema = "tests/schemas/date-default.json",
         date_library = Chrono,
     );
 }
 
 mod jiff_types {
     typify::import_types!(
-        schema = "tests/schemas/types-with-defaults.json",
+        schema = "tests/schemas/date-default.json",
         date_library = Jiff,
     );
 }
 
 mod default_types {
-    typify::import_types!("tests/schemas/types-with-defaults.json");
+    typify::import_types!("tests/schemas/date-default.json");
 }
 
 #[test]
