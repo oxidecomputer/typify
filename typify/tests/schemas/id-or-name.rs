@@ -188,7 +188,7 @@ impl ::std::str::FromStr for IdOrYolo {
 pub struct IdOrYoloYolo(::std::string::String);
 impl ::std::ops::Deref for IdOrYoloYolo {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -244,7 +244,7 @@ impl<'de> ::serde::Deserialize<'de> for IdOrYoloYolo {
 pub struct Name(::std::string::String);
 impl ::std::ops::Deref for Name {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }

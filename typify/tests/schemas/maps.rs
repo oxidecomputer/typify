@@ -5,7 +5,7 @@
 pub struct DeadSimple(pub ::serde_json::Map<::std::string::String, ::serde_json::Value>);
 impl ::std::ops::Deref for DeadSimple {
     type Target = ::serde_json::Map<::std::string::String, ::serde_json::Value>;
-    fn deref(&self) -> &::serde_json::Map<::std::string::String, ::serde_json::Value> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -40,7 +40,7 @@ impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json:
 pub struct Eh(pub ::std::string::String);
 impl ::std::ops::Deref for Eh {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -71,7 +71,7 @@ impl ::std::str::FromStr for Eh {
 pub struct MapWithDateKeys(pub ::std::collections::HashMap<::chrono::naive::NaiveDate, Value>);
 impl ::std::ops::Deref for MapWithDateKeys {
     type Target = ::std::collections::HashMap<::chrono::naive::NaiveDate, Value>;
-    fn deref(&self) -> &::std::collections::HashMap<::chrono::naive::NaiveDate, Value> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -97,9 +97,7 @@ pub struct MapWithDateTimeKeys(
 );
 impl ::std::ops::Deref for MapWithDateTimeKeys {
     type Target = ::std::collections::HashMap<::chrono::DateTime<::chrono::offset::Utc>, Value>;
-    fn deref(
-        &self,
-    ) -> &::std::collections::HashMap<::chrono::DateTime<::chrono::offset::Utc>, Value> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -127,7 +125,7 @@ impl
 pub struct MapWithKeys(pub ::std::collections::HashMap<Eh, Value>);
 impl ::std::ops::Deref for MapWithKeys {
     type Target = ::std::collections::HashMap<Eh, Value>;
-    fn deref(&self) -> &::std::collections::HashMap<Eh, Value> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -158,7 +156,7 @@ impl ::std::convert::From<::std::collections::HashMap<Eh, Value>> for MapWithKey
 pub struct Value(pub ::std::string::String);
 impl ::std::ops::Deref for Value {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }

@@ -17,7 +17,7 @@ pub struct NumericIntersection {
 }
 impl NumericIntersection {
     pub fn builder() -> builder::NumericIntersection {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = " Types for composing complex structures."]

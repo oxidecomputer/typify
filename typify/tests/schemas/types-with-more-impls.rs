@@ -5,7 +5,7 @@
 pub struct PatternString(::std::string::String);
 impl ::std::ops::Deref for PatternString {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -61,7 +61,7 @@ impl<'de> ::serde::Deserialize<'de> for PatternString {
 pub struct Sub10Primes(u32);
 impl ::std::ops::Deref for Sub10Primes {
     type Target = u32;
-    fn deref(&self) -> &u32 {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }

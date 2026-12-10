@@ -24,7 +24,7 @@ pub struct Node {
 }
 impl Node {
     pub fn builder() -> builder::Node {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = " Types for composing complex structures."]
@@ -37,8 +37,8 @@ pub mod builder {
     impl ::std::default::Default for Node {
         fn default() -> Self {
             Self {
-                children: Ok(Default::default()),
-                value: Ok(Default::default()),
+                children: Ok(::std::default::Default::default()),
+                value: Ok(::std::default::Default::default()),
             }
         }
     }

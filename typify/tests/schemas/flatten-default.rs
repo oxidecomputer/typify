@@ -11,7 +11,7 @@ pub struct Container {
 }
 impl Container {
     pub fn builder() -> builder::Container {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`ContainerThing`"]
@@ -28,7 +28,7 @@ pub struct ContainerThing {
 }
 impl ContainerThing {
     pub fn builder() -> builder::ContainerThing {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 impl ::std::default::Default for ContainerThing {
@@ -53,7 +53,7 @@ pub mod builder {
     impl ::std::default::Default for Container {
         fn default() -> Self {
             Self {
-                thing: Ok(Default::default()),
+                thing: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -100,7 +100,7 @@ pub mod builder {
     impl ::std::default::Default for ContainerThing {
         fn default() -> Self {
             Self {
-                id: Ok(Default::default()),
+                id: Ok(::std::default::Default::default()),
                 extra: Err("no value supplied for extra".to_string()),
             }
         }

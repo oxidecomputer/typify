@@ -8,7 +8,7 @@ pub struct TestGrammarForPatternProperties {
 }
 impl TestGrammarForPatternProperties {
     pub fn builder() -> builder::TestGrammarForPatternProperties {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`TestGrammarForPatternPropertiesRulesKey`"]
@@ -17,7 +17,7 @@ impl TestGrammarForPatternProperties {
 pub struct TestGrammarForPatternPropertiesRulesKey(::std::string::String);
 impl ::std::ops::Deref for TestGrammarForPatternPropertiesRulesKey {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
