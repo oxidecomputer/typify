@@ -858,16 +858,12 @@ impl TypeSpace {
         validation: Option<&StringValidation>,
     ) -> Result<(TypeEntry, &'a Option<Box<Metadata>>)> {
         let library = self.settings.date_library;
-        // catch date and date-time with library usage early as String
-        // can then fall through
-        if let (Some(format @ ("date" | "date-time")), Some(date_crate)) =
-            (format.as_deref(), date_crate(library))
-        {
-            self.add_dependency(typespace::codespace::Dependency::new(date_crate));
-            return Ok((type_entry_from_library(format, library), metadata));
-        }
-        match format {
-            Some("uuid") => {
+        match (format, date_crate(library)) {
+            (Some(format @ ("date" | "date-time")), Some(date_crate)) => {
+                self.add_dependency(typespace::codespace::Dependency::new(date_crate));
+                Ok((type_entry_from_library(format, library), metadata))
+            }
+            (Some("uuid"), _) => {
                 self.add_dependency(typespace::codespace::Dependency::new("uuid"));
                 // ::uuid::Uuid Default, but we ignore it because there's no
                 // useful value. We assume the uuid feature in schemars.
@@ -897,7 +893,7 @@ impl TypeSpace {
             }
 
             // ::std::net::IpAddr has no Default impl.
-            Some("ip") => Ok((
+            (Some("ip"), _) => Ok((
                 TypeEntry::new_native(
                     "::std::net::IpAddr",
                     [
@@ -921,7 +917,7 @@ impl TypeSpace {
                 metadata,
             )),
             // ::std::net::Ipv4Addr has no Default impl.
-            Some("ipv4") => Ok((
+            (Some("ipv4"), _) => Ok((
                 TypeEntry::new_native(
                     "::std::net::Ipv4Addr",
                     [
@@ -945,7 +941,7 @@ impl TypeSpace {
                 metadata,
             )),
             // ::std::net::Ipv6Addr has not Default impl.
-            Some("ipv6") => Ok((
+            (Some("ipv6"), _) => Ok((
                 TypeEntry::new_native(
                     "::std::net::Ipv6Addr",
                     [
@@ -971,7 +967,7 @@ impl TypeSpace {
 
             // Apply constaints when there is no format or the format isn't
             // one of the recognized values above.
-            other => {
+            (other, _) => {
                 if let Some(unhandled) = other {
                     debug!("treating a string format '{}' as a String", unhandled);
                 }
