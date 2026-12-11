@@ -39,8 +39,8 @@ fn type_entry_from_library(format: &str, library: DateLibrary) -> TypeEntry {
         (_, DateLibrary::String) => unreachable!("string dates have no native path"),
     };
     // The traits a date native declares. jiff types have no schemars 0.8 impl,
-    // so they omit `JsonSchema`.
-    const TRAITS: [TypespaceTrait; 13] = [
+    // so they omit both `JsonSchema` traits.
+    const TRAITS: [TypespaceTrait; 11] = [
         TypespaceTrait::Clone,
         TypespaceTrait::Debug,
         TypespaceTrait::Serialize,
@@ -52,13 +52,11 @@ fn type_entry_from_library(format: &str, library: DateLibrary) -> TypeEntry {
         TypespaceTrait::Ord,
         TypespaceTrait::PartialOrd,
         TypespaceTrait::Hash,
-        TypespaceTrait::JsonSchema08,
-        TypespaceTrait::JsonSchema,
     ];
     let date_traits = match library {
         DateLibrary::Chrono => TRAITS
             .into_iter()
-            .chain([TypespaceTrait::JsonSchema])
+            .chain([TypespaceTrait::JsonSchema08, TypespaceTrait::JsonSchema])
             .collect(),
         DateLibrary::Jiff => TRAITS.into_iter().collect(),
         DateLibrary::String => unreachable!("string dates have no native traits"),
