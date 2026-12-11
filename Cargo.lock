@@ -1726,8 +1726,9 @@ dependencies = [
 
 [[package]]
 name = "typespace"
-version = "0.1.4"
-source = "git+https://github.com/oxidecomputer/typespace#dce2e43b7213d31030e56405fa6f3d087707e471"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "69720765ccc878770c6467778d28a84115f310c5f673fcf2f7fcffcb862c94f7"
 dependencies = [
  "codespace",
  "heck",
