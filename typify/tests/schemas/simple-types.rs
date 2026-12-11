@@ -6,7 +6,7 @@ pub struct AnythingWorks {
 }
 impl AnythingWorks {
     pub fn builder() -> builder::AnythingWorks {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`FloatsArentTerribleImTold`"]
@@ -30,7 +30,7 @@ pub struct FloatsArentTerribleImTold {
 }
 impl FloatsArentTerribleImTold {
     pub fn builder() -> builder::FloatsArentTerribleImTold {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`JustOne`"]
@@ -50,7 +50,7 @@ impl FloatsArentTerribleImTold {
 pub struct JustOne(pub ::std::string::String);
 impl ::std::ops::Deref for JustOne {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -98,7 +98,7 @@ pub struct UintMinimumAndMaximum {
 }
 impl UintMinimumAndMaximum {
     pub fn builder() -> builder::UintMinimumAndMaximum {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = " Types for composing complex structures."]
@@ -150,7 +150,7 @@ pub mod builder {
     impl ::std::default::Default for FloatsArentTerribleImTold {
         fn default() -> Self {
             Self {
-                flush_timeout: Ok(Default::default()),
+                flush_timeout: Ok(::std::default::Default::default()),
             }
         }
     }

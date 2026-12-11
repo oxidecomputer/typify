@@ -7,7 +7,7 @@
 pub struct AnythingList(pub ::std::vec::Vec<::serde_json::Value>);
 impl ::std::ops::Deref for AnythingList {
     type Target = ::std::vec::Vec<::serde_json::Value>;
-    fn deref(&self) -> &::std::vec::Vec<::serde_json::Value> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -41,7 +41,7 @@ pub struct DateOfBirth {
 }
 impl DateOfBirth {
     pub fn builder() -> builder::DateOfBirth {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`Flag`"]
@@ -62,7 +62,7 @@ impl DateOfBirth {
 pub struct Flag(pub bool);
 impl ::std::ops::Deref for Flag {
     type Target = bool;
-    fn deref(&self) -> &bool {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -105,7 +105,7 @@ impl ::std::str::FromStr for Flag {
 pub struct MaybeDateOfBirth(pub ::std::option::Option<MaybeDateOfBirthInner>);
 impl ::std::ops::Deref for MaybeDateOfBirth {
     type Target = ::std::option::Option<MaybeDateOfBirthInner>;
-    fn deref(&self) -> &::std::option::Option<MaybeDateOfBirthInner> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -143,7 +143,7 @@ pub struct MaybeDateOfBirthInner {
 }
 impl MaybeDateOfBirthInner {
     pub fn builder() -> builder::MaybeDateOfBirthInner {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`Tags`"]
@@ -163,7 +163,7 @@ impl MaybeDateOfBirthInner {
 pub struct Tags(pub ::std::vec::Vec<::std::string::String>);
 impl ::std::ops::Deref for Tags {
     type Target = ::std::vec::Vec<::std::string::String>;
-    fn deref(&self) -> &::std::vec::Vec<::std::string::String> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -254,7 +254,7 @@ pub mod builder {
     impl ::std::default::Default for MaybeDateOfBirthInner {
         fn default() -> Self {
             Self {
-                year: Ok(Default::default()),
+                year: Ok(::std::default::Default::default()),
             }
         }
     }

@@ -22,7 +22,7 @@ pub struct MrDefaultNumbers {
 }
 impl MrDefaultNumbers {
     pub fn builder() -> builder::MrDefaultNumbers {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 impl ::std::default::Default for MrDefaultNumbers {
@@ -57,7 +57,7 @@ pub struct OuterThing {
 }
 impl OuterThing {
     pub fn builder() -> builder::OuterThing {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`TestBed`"]
@@ -70,7 +70,7 @@ pub struct TestBed {
 }
 impl TestBed {
     pub fn builder() -> builder::TestBed {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 impl ::std::default::Default for TestBed {
@@ -111,13 +111,13 @@ pub struct ThingWithDefaults {
 }
 impl ThingWithDefaults {
     pub fn builder() -> builder::ThingWithDefaults {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 impl ::std::default::Default for ThingWithDefaults {
     fn default() -> Self {
         ThingWithDefaults {
-            a: Default::default(),
+            a: ::std::default::Default::default(),
             type_: ::std::option::Option::Some("bee".to_string()),
         }
     }
@@ -140,7 +140,7 @@ impl ::std::default::Default for ThingWithDefaults {
 pub struct UInt(pub i64);
 impl ::std::ops::Deref for UInt {
     type Target = i64;
-    fn deref(&self) -> &i64 {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -184,7 +184,7 @@ pub struct UIntContainer {
 }
 impl UIntContainer {
     pub fn builder() -> builder::UIntContainer {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 impl ::std::default::Default for UIntContainer {
@@ -277,7 +277,7 @@ pub mod builder {
     impl ::std::default::Default for OuterThing {
         fn default() -> Self {
             Self {
-                thing: Ok(Default::default()),
+                thing: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -376,8 +376,8 @@ pub mod builder {
     impl ::std::default::Default for ThingWithDefaults {
         fn default() -> Self {
             Self {
-                a: Ok(Default::default()),
-                type_: Ok(Default::default()),
+                a: Ok(::std::default::Default::default()),
+                type_: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -477,7 +477,7 @@ pub mod defaults {
         ::std::option::Option::Some(::std::num::NonZeroU64::new(1).unwrap())
     }
     pub(super) fn test_bed_any() -> ::std::vec::Vec<::serde_json::Value> {
-        vec![
+        [
             ::serde_json::Value::Array(
                 [
                     ::serde_json::Value::Number(::serde_json::Number::from(8i64)),
@@ -498,6 +498,8 @@ pub mod defaults {
                 .collect(),
             ),
         ]
+        .into_iter()
+        .collect()
     }
     pub(super) fn test_bed_id() -> ::uuid::Uuid {
         ::serde_json::from_str::<::uuid::Uuid>("\"abc123-is-this-a-uuid\"")

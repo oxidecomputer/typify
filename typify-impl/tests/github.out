@@ -9073,7 +9073,7 @@ pub struct CommitCommentCreatedComment {
 pub struct CommitCommentEvent(pub CommitCommentCreated);
 impl ::std::ops::Deref for CommitCommentEvent {
     type Target = CommitCommentCreated;
-    fn deref(&self) -> &CommitCommentCreated {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -9247,7 +9247,7 @@ pub struct ContentReferenceCreatedContentReference {
 pub struct ContentReferenceEvent(pub ContentReferenceCreated);
 impl ::std::ops::Deref for ContentReferenceEvent {
     type Target = ContentReferenceCreated;
-    fn deref(&self) -> &ContentReferenceCreated {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -9812,7 +9812,7 @@ pub struct DeploymentCreatedDeploymentPayload {}
 pub struct DeploymentEvent(pub DeploymentCreated);
 impl ::std::ops::Deref for DeploymentEvent {
     type Target = DeploymentCreated;
-    fn deref(&self) -> &DeploymentCreated {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -10002,7 +10002,7 @@ pub struct DeploymentStatusCreatedDeploymentStatus {
 pub struct DeploymentStatusEvent(pub DeploymentStatusCreated);
 impl ::std::ops::Deref for DeploymentStatusEvent {
     type Target = DeploymentStatusCreated;
-    fn deref(&self) -> &DeploymentStatusCreated {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -13124,7 +13124,7 @@ impl ::std::convert::From<::chrono::DateTime<::chrono::offset::Utc>> for ForkEve
 pub struct GithubAppAuthorizationEvent(pub GithubAppAuthorizationRevoked);
 impl ::std::ops::Deref for GithubAppAuthorizationEvent {
     type Target = GithubAppAuthorizationRevoked;
-    fn deref(&self) -> &GithubAppAuthorizationRevoked {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -13600,7 +13600,7 @@ impl ::std::str::FromStr for GithubOrgHtmlUrl {
 pub struct GithubOrgId(i64);
 impl ::std::ops::Deref for GithubOrgId {
     type Target = i64;
-    fn deref(&self) -> &i64 {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -27286,7 +27286,7 @@ pub struct IssuesUnlockedIssue {
 pub struct IssuesUnlockedIssueActiveLockReason(());
 impl ::std::ops::Deref for IssuesUnlockedIssueActiveLockReason {
     type Target = ();
-    fn deref(&self) -> &() {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -29787,7 +29787,7 @@ impl ::std::str::FromStr for MetaDeletedHookConfigContentType {
 pub struct MetaEvent(pub MetaDeleted);
 impl ::std::ops::Deref for MetaEvent {
     type Target = MetaDeleted;
-    fn deref(&self) -> &MetaDeleted {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -35557,7 +35557,7 @@ pub struct PullRequestOpenedPullRequest {
 pub struct PullRequestOpenedPullRequestActiveLockReason(());
 impl ::std::ops::Deref for PullRequestOpenedPullRequestActiveLockReason {
     type Target = ();
-    fn deref(&self) -> &() {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -40695,7 +40695,7 @@ impl ::std::str::FromStr for RepositoryDeletedAction {
 pub struct RepositoryDispatchEvent(pub RepositoryDispatchOnDemandTest);
 impl ::std::ops::Deref for RepositoryDispatchEvent {
     type Target = RepositoryDispatchOnDemandTest;
-    fn deref(&self) -> &RepositoryDispatchOnDemandTest {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -46586,7 +46586,7 @@ impl ::std::str::FromStr for UserType {
 pub struct WatchEvent(pub WatchStarted);
 impl ::std::ops::Deref for WatchEvent {
     type Target = WatchStarted;
-    fn deref(&self) -> &WatchStarted {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -47552,7 +47552,7 @@ pub struct WorkflowJobStartedWorkflowJob {
 pub struct WorkflowJobStartedWorkflowJobConclusion(());
 impl ::std::ops::Deref for WorkflowJobStartedWorkflowJobConclusion {
     type Target = ();
-    fn deref(&self) -> &() {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }

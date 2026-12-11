@@ -16,7 +16,7 @@
 pub struct ArrayBs(pub ::std::vec::Vec<bool>);
 impl ::std::ops::Deref for ArrayBs {
     type Target = ::std::vec::Vec<bool>;
-    fn deref(&self) -> &::std::vec::Vec<bool> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -48,7 +48,7 @@ impl ::std::convert::From<::std::vec::Vec<bool>> for ArrayBs {
 pub struct IntegerBs(pub u64);
 impl ::std::ops::Deref for IntegerBs {
     type Target = u64;
-    fn deref(&self) -> &u64 {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -97,7 +97,7 @@ pub struct ObjectBs {
 }
 impl ObjectBs {
     pub fn builder() -> builder::ObjectBs {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = " Types for composing complex structures."]
@@ -109,7 +109,7 @@ pub mod builder {
     impl ::std::default::Default for ObjectBs {
         fn default() -> Self {
             Self {
-                ok: Ok(Default::default()),
+                ok: Ok(::std::default::Default::default()),
             }
         }
     }

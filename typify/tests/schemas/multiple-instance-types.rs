@@ -80,7 +80,7 @@ impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json:
 pub struct ReallyJustNull(pub ());
 impl ::std::ops::Deref for ReallyJustNull {
     type Target = ();
-    fn deref(&self) -> &() {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -102,7 +102,7 @@ impl ::std::convert::From<()> for ReallyJustNull {
 pub struct SeriouslyAnything(pub ::serde_json::Value);
 impl ::std::ops::Deref for SeriouslyAnything {
     type Target = ::serde_json::Value;
-    fn deref(&self) -> &::serde_json::Value {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
