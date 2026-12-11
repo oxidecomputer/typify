@@ -18,6 +18,8 @@ https://github.com/oxidecomputer/typify/compare/v0.10.2\...HEAD[Full list of com
 * Distinguish optional fields that may be `null` from those that may not (#1122)
 ** Note this may bring in `json-serde` as a dependency
 * Raise the MSRV to 1.89
+* Move to typespace v0.2 with many changes to code generation; see its
+  changelog for details
 
 == 0.10.2 (released 2026-11-25)
 
