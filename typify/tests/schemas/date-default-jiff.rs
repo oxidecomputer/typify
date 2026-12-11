@@ -17,7 +17,7 @@ pub struct Doodad {
 }
 impl Doodad {
     pub fn builder() -> builder::Doodad {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 impl ::std::default::Default for Doodad {
