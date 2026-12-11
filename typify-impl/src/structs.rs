@@ -6,7 +6,7 @@ use schemars::schema::{InstanceType, Metadata, ObjectValidation, Schema, SchemaO
 use crate::{
     Name, Result, TypeId, TypeSpace,
     type_entry::{TypeEntry, TypeEntryStruct},
-    util::{Case, get_type_name, is_one_of_or_any_of, metadata_description, recase},
+    util::{Case, get_type_name, metadata_description, recase},
 };
 
 use typespace::build::{JsonValue, StructProperty, StructPropertySerde, StructPropertyState, Type};
@@ -163,13 +163,6 @@ impl TypeSpace {
             // TODO this would correspond to an empty object: an object with
             // no legal property values.
             Some(Schema::Bool(false)) => todo!(),
-
-            // A `oneOf` or `anyOf` becomes an untagged enum, which doesn't
-            // implement the `Eq` and `Hash` a map key needs. Every JSON object
-            // key is a string, so a `String` key accepts all of them.
-            Some(Schema::Object(obj)) if is_one_of_or_any_of(obj, &self.definitions) => {
-                self.assign_type(Type::String.into())
-            }
 
             Some(Schema::Object(obj)) => {
                 let key_type_name = match &type_name {

@@ -35,14 +35,6 @@ pub(crate) fn metadata_title_and_description(metadata: &Option<Box<Metadata>>) -
         })
 }
 
-/// Check if all schemas are mutually exclusive.
-///
-/// TODO This is used to turn an `anyOf` into a `oneOf` (i.e. if true). However
-/// a better approach is probably to use the (newish) merge logic to try to
-/// explode an `anyOf` into its 2^N possibilities. Some of those may be invalid
-/// in which case we'll end up looking like a `oneOf`. The logic of merging is
-/// conceptually identical to the logic below that validates **if** the schemas
-/// **could** be merged (i.e. if they're compatible).
 /// Returns true if at most one of `subschemas` could match a JSON object.
 ///
 /// An `anyOf` whose subschemas aren't mutually exclusive is represented as a
@@ -117,31 +109,14 @@ fn may_be_object(schema: &Schema, definitions: &BTreeMap<RefKey, Schema>, depth:
     true
 }
 
-/// Returns true if `schema`, after following references, is a `oneOf` or an
-/// `anyOf`.
-pub(crate) fn is_one_of_or_any_of(
-    schema: &SchemaObject,
-    definitions: &BTreeMap<RefKey, Schema>,
-) -> bool {
-    let mut schema = schema;
-    for _ in 0..16 {
-        if let Some(subschemas) = &schema.subschemas
-            && (subschemas.one_of.is_some() || subschemas.any_of.is_some())
-        {
-            return true;
-        }
-        match schema
-            .reference
-            .as_ref()
-            .and_then(|reference| definitions.get(&ref_key(reference)))
-        {
-            Some(Schema::Object(target)) => schema = target,
-            _ => return false,
-        }
-    }
-    false
-}
-
+/// Check if all schemas are mutually exclusive.
+///
+/// TODO This is used to turn an `anyOf` into a `oneOf` (i.e. if true). However
+/// a better approach is probably to use the (newish) merge logic to try to
+/// explode an `anyOf` into its 2^N possibilities. Some of those may be invalid
+/// in which case we'll end up looking like a `oneOf`. The logic of merging is
+/// conceptually identical to the logic below that validates **if** the schemas
+/// **could** be merged (i.e. if they're compatible).
 pub(crate) fn all_mutually_exclusive(
     subschemas: &[Schema],
     definitions: &BTreeMap<RefKey, Schema>,

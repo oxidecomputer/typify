@@ -18,7 +18,6 @@ https://github.com/oxidecomputer/typify/compare/v0.11.0\...HEAD[Full list of com
 * An `anyOf` in which at most one subschema can be an object renders as an
   untagged enum, as a `oneOf` does, rather than a struct of flattened members
   that serde can't represent. 0.10 and 0.11 rejected these schemas. (#895)
-* A map whose `propertyNames` is a `oneOf` or `anyOf` uses `String` keys
 
 == 0.11.0 (released 2026-12-11)
 
