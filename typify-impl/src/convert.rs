@@ -4,7 +4,10 @@ use std::collections::BTreeSet;
 
 use crate::merge::{merge_all, try_merge_with_subschemas};
 use crate::type_entry::{TypeEntry, TypeEntryEnum, TypeEntryNewtype, TypeEntryStruct, Variant};
-use crate::util::{ReorderedInstanceType, StringValidator, all_mutually_exclusive, ref_key};
+use crate::util::{
+    ReorderedInstanceType, StringValidator, all_mutually_exclusive, at_most_one_may_be_object,
+    ref_key,
+};
 use log::{debug, info};
 use schemars::schema::{
     ArrayValidation, InstanceType, Metadata, ObjectValidation, Schema, SchemaObject, SingleOrVec,
@@ -1592,7 +1595,14 @@ impl TypeSpace {
         // Check if this could be more precisely handled as a "one-of". This
         // occurs if each subschema is mutually exclusive i.e. so that exactly
         // one of them can match.
-        if all_mutually_exclusive(subschemas, &self.definitions) {
+        //
+        // The same untagged enum also serves when at most one subschema can be
+        // an object. The flattened struct below can't hold a non-object
+        // member, and with at most one object there are no combinations of
+        // members to represent.
+        if all_mutually_exclusive(subschemas, &self.definitions)
+            || at_most_one_may_be_object(subschemas, &self.definitions)
+        {
             self.convert_one_of(type_name, original_schema, metadata, subschemas)
         } else {
             // We'll want to build a struct that looks like this:

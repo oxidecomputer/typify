@@ -35,6 +35,80 @@ pub(crate) fn metadata_title_and_description(metadata: &Option<Box<Metadata>>) -
         })
 }
 
+/// Returns true if at most one of `subschemas` could match a JSON object.
+///
+/// An `anyOf` whose subschemas aren't mutually exclusive is represented as a
+/// struct of flattened, optional members, and serde can flatten only types
+/// that serialize as objects. When at most one subschema can be an object,
+/// the combinations of more than one matching subschema add nothing, so an
+/// untagged enum of the subschemas accepts the same values.
+pub(crate) fn at_most_one_may_be_object(
+    subschemas: &[Schema],
+    definitions: &BTreeMap<RefKey, Schema>,
+) -> bool {
+    subschemas
+        .iter()
+        .filter(|schema| may_be_object(schema, definitions, 0))
+        .count()
+        <= 1
+}
+
+/// Returns false only if `schema` clearly cannot match a JSON object, and
+/// true whenever that is uncertain.
+fn may_be_object(schema: &Schema, definitions: &BTreeMap<RefKey, Schema>, depth: usize) -> bool {
+    // A cycle of references gets the conservative answer.
+    if depth > 16 {
+        return true;
+    }
+    let obj = match schema {
+        Schema::Bool(b) => return *b,
+        Schema::Object(obj) => obj,
+    };
+    if let Some(reference) = &obj.reference {
+        match definitions.get(&ref_key(reference)) {
+            Some(target) if !may_be_object(target, definitions, depth + 1) => return false,
+            Some(_) => {}
+            None => return true,
+        }
+    }
+    if let Some(instance_type) = &obj.instance_type {
+        let has_object = match instance_type {
+            SingleOrVec::Single(it) => **it == InstanceType::Object,
+            SingleOrVec::Vec(its) => its.contains(&InstanceType::Object),
+        };
+        if !has_object {
+            return false;
+        }
+    }
+    if let Some(value) = &obj.const_value {
+        return value.is_object();
+    }
+    if let Some(values) = &obj.enum_values {
+        return values.iter().any(serde_json::Value::is_object);
+    }
+    if let Some(subschemas) = &obj.subschemas {
+        if let Some(all_of) = &subschemas.all_of
+            && all_of
+                .iter()
+                .any(|s| !may_be_object(s, definitions, depth + 1))
+        {
+            return false;
+        }
+        for group in [&subschemas.one_of, &subschemas.any_of]
+            .into_iter()
+            .flatten()
+        {
+            if group
+                .iter()
+                .all(|s| !may_be_object(s, definitions, depth + 1))
+            {
+                return false;
+            }
+        }
+    }
+    true
+}
+
 /// Check if all schemas are mutually exclusive.
 ///
 /// TODO This is used to turn an `anyOf` into a `oneOf` (i.e. if true). However
