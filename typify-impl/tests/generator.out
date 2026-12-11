@@ -17,12 +17,21 @@ mod types {
     }
     impl AllTheTraits {
         pub fn builder() -> builder::AllTheTraits {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
     #[doc = "`CompoundType`"]
     #[derive(
-        :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema,
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+        schemars :: JsonSchema,
     )]
     pub struct CompoundType {
         pub value1: ::std::string::String,
@@ -30,12 +39,22 @@ mod types {
     }
     impl CompoundType {
         pub fn builder() -> builder::CompoundType {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
     #[doc = "`Pair`"]
     #[derive(
-        :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema,
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+        schemars :: JsonSchema,
     )]
     pub struct Pair {
         #[serde(default = "defaults::pair_a")]
@@ -43,17 +62,17 @@ mod types {
         #[serde(default = "defaults::pair_b")]
         pub b: StringEnum,
     }
+    impl Pair {
+        pub fn builder() -> builder::Pair {
+            ::std::default::Default::default()
+        }
+    }
     impl ::std::default::Default for Pair {
         fn default() -> Self {
             Self {
                 a: defaults::pair_a(),
                 b: defaults::pair_b(),
             }
-        }
-    }
-    impl Pair {
-        pub fn builder() -> builder::Pair {
-            Default::default()
         }
     }
     #[doc = "`StringEnum`"]
@@ -75,6 +94,20 @@ mod types {
         Two,
         BuckleMyShoe,
     }
+    impl ::std::convert::TryFrom<&str> for StringEnum {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for StringEnum {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
     impl ::std::fmt::Display for StringEnum {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
             match *self {
@@ -93,20 +126,6 @@ mod types {
                 "BuckleMyShoe" => Ok(Self::BuckleMyShoe),
                 _ => Err("invalid value".into()),
             }
-        }
-    }
-    impl ::std::convert::TryFrom<&str> for StringEnum {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-    impl ::std::convert::TryFrom<::std::string::String> for StringEnum {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
         }
     }
     #[doc = " Types for composing complex structures."]

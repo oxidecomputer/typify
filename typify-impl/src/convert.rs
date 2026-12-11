@@ -833,6 +833,7 @@ impl TypeSpace {
                             TypespaceTrait::Ord,
                             TypespaceTrait::PartialOrd,
                             TypespaceTrait::Hash,
+                            TypespaceTrait::JsonSchema08,
                             TypespaceTrait::JsonSchema,
                         ]
                         .into_iter()
@@ -861,6 +862,7 @@ impl TypeSpace {
                             TypespaceTrait::Ord,
                             TypespaceTrait::PartialOrd,
                             TypespaceTrait::Hash,
+                            TypespaceTrait::JsonSchema08,
                             TypespaceTrait::JsonSchema,
                         ]
                         .into_iter()
@@ -888,6 +890,7 @@ impl TypeSpace {
                             TypespaceTrait::Ord,
                             TypespaceTrait::PartialOrd,
                             TypespaceTrait::Hash,
+                            TypespaceTrait::JsonSchema08,
                             TypespaceTrait::JsonSchema,
                         ]
                         .into_iter()
@@ -913,6 +916,7 @@ impl TypeSpace {
                         TypespaceTrait::Ord,
                         TypespaceTrait::PartialOrd,
                         TypespaceTrait::Hash,
+                        TypespaceTrait::JsonSchema08,
                         TypespaceTrait::JsonSchema,
                     ]
                     .into_iter()
@@ -936,6 +940,7 @@ impl TypeSpace {
                         TypespaceTrait::Ord,
                         TypespaceTrait::PartialOrd,
                         TypespaceTrait::Hash,
+                        TypespaceTrait::JsonSchema08,
                         TypespaceTrait::JsonSchema,
                     ]
                     .into_iter()
@@ -959,6 +964,7 @@ impl TypeSpace {
                         TypespaceTrait::Ord,
                         TypespaceTrait::PartialOrd,
                         TypespaceTrait::Hash,
+                        TypespaceTrait::JsonSchema08,
                         TypespaceTrait::JsonSchema,
                     ]
                     .into_iter()

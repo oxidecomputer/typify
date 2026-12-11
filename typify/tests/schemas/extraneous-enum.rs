@@ -1,6 +1,18 @@
 #![deny(warnings)]
 #[doc = "`LetterBox`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct LetterBox {
     #[serde(
         default,
@@ -11,7 +23,7 @@ pub struct LetterBox {
 }
 impl LetterBox {
     pub fn builder() -> builder::LetterBox {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`LetterBoxLetter`"]
@@ -33,6 +45,20 @@ pub enum LetterBoxLetter {
     #[serde(rename = "b")]
     B,
 }
+impl ::std::convert::TryFrom<&str> for LetterBoxLetter {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for LetterBoxLetter {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
 impl ::std::fmt::Display for LetterBoxLetter {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         match *self {
@@ -51,20 +77,6 @@ impl ::std::str::FromStr for LetterBoxLetter {
         }
     }
 }
-impl ::std::convert::TryFrom<&str> for LetterBoxLetter {
-    type Error = self::error::ConversionError;
-    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::TryFrom<::std::string::String> for LetterBoxLetter {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
 #[doc = " Types for composing complex structures."]
 pub mod builder {
     #[derive(Clone, Debug)]
@@ -77,7 +89,7 @@ pub mod builder {
     impl ::std::default::Default for LetterBox {
         fn default() -> Self {
             Self {
-                letter: Ok(Default::default()),
+                letter: Ok(::std::default::Default::default()),
             }
         }
     }

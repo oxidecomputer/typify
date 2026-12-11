@@ -1320,7 +1320,10 @@ mod tests {
 
         let expected = quote! {
             #[doc = "`ResultX`"]
-            #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+            #[derive(
+                ::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord,
+                PartialEq, PartialOrd
+            )]
             pub enum ResultX {
                 Ok(u32),
                 Err(::std::string::String),
@@ -1360,7 +1363,7 @@ mod tests {
             #[doc = "`ResultX`"]
             #[derive(
                 ::a::A, ::b::B, ::c::C, ::d::D, ::serde::Deserialize, ::serde::Serialize,
-                Clone, Debug
+                Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd
             )]
             pub enum ResultX {
                 Ok(u32),

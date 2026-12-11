@@ -1,6 +1,8 @@
 #![deny(warnings)]
 #[doc = "`BarProp`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(
+    :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, Hash, PartialEq,
+)]
 pub struct BarProp {
     #[serde(
         default,
@@ -11,11 +13,13 @@ pub struct BarProp {
 }
 impl BarProp {
     pub fn builder() -> builder::BarProp {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`ButNotThat`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(
+    :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, Hash, PartialEq,
+)]
 pub struct ButNotThat {
     #[serde(
         default,
@@ -26,11 +30,13 @@ pub struct ButNotThat {
 }
 impl ButNotThat {
     pub fn builder() -> builder::ButNotThat {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "if we don't see this, we dropped the metadata"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(
+    :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, Hash, PartialEq,
+)]
 pub struct CommentedTypeMerged {
     #[serde(
         default,
@@ -47,11 +53,21 @@ pub struct CommentedTypeMerged {
 }
 impl CommentedTypeMerged {
     pub fn builder() -> builder::CommentedTypeMerged {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`HereAndThere`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(untagged)]
 pub enum HereAndThere {
     Variant0 {
@@ -84,7 +100,18 @@ pub enum HereAndThere {
     },
 }
 #[doc = "`JsonResponseBase`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct JsonResponseBase {
     #[serde(
         default,
@@ -95,11 +122,21 @@ pub struct JsonResponseBase {
 }
 impl JsonResponseBase {
     pub fn builder() -> builder::JsonResponseBase {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`JsonSuccess`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(deny_unknown_fields)]
 pub struct JsonSuccess {
     pub msg: ::std::string::String,
@@ -107,18 +144,28 @@ pub struct JsonSuccess {
 }
 impl JsonSuccess {
     pub fn builder() -> builder::JsonSuccess {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "x"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct JsonSuccessBase {
     pub msg: ::std::string::String,
     pub result: JsonSuccessBaseResult,
 }
 impl JsonSuccessBase {
     pub fn builder() -> builder::JsonSuccessBase {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`JsonSuccessBaseResult`"]
@@ -138,6 +185,20 @@ pub enum JsonSuccessBaseResult {
     #[serde(rename = "success")]
     Success,
 }
+impl ::std::convert::TryFrom<&str> for JsonSuccessBaseResult {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for JsonSuccessBaseResult {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
 impl ::std::fmt::Display for JsonSuccessBaseResult {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         match *self {
@@ -152,20 +213,6 @@ impl ::std::str::FromStr for JsonSuccessBaseResult {
             "success" => Ok(Self::Success),
             _ => Err("invalid value".into()),
         }
-    }
-}
-impl ::std::convert::TryFrom<&str> for JsonSuccessBaseResult {
-    type Error = self::error::ConversionError;
-    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::TryFrom<::std::string::String> for JsonSuccessBaseResult {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
     }
 }
 #[doc = "`JsonSuccessResult`"]
@@ -185,6 +232,20 @@ pub enum JsonSuccessResult {
     #[serde(rename = "success")]
     Success,
 }
+impl ::std::convert::TryFrom<&str> for JsonSuccessResult {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for JsonSuccessResult {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
 impl ::std::fmt::Display for JsonSuccessResult {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         match *self {
@@ -201,36 +262,43 @@ impl ::std::str::FromStr for JsonSuccessResult {
         }
     }
 }
-impl ::std::convert::TryFrom<&str> for JsonSuccessResult {
-    type Error = self::error::ConversionError;
-    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::TryFrom<::std::string::String> for JsonSuccessResult {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
 #[doc = "`MergeEmpty`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(deny_unknown_fields)]
 pub struct MergeEmpty {}
 impl MergeEmpty {
     pub fn builder() -> builder::MergeEmpty {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`MergeNumberBounds`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Default,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(transparent)]
 pub struct MergeNumberBounds(pub f64);
 impl ::std::ops::Deref for MergeNumberBounds {
     type Target = f64;
-    fn deref(&self) -> &f64 {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -261,7 +329,7 @@ impl ::std::str::FromStr for MergeNumberBounds {
 pub struct MergeStringBounds(::std::string::String);
 impl ::std::ops::Deref for MergeStringBounds {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -270,20 +338,14 @@ impl ::std::convert::From<MergeStringBounds> for ::std::string::String {
         value.0
     }
 }
-impl ::std::str::FromStr for MergeStringBounds {
-    type Err = self::error::ConversionError;
-    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        ::std::convert::TryFrom::try_from(value)
-    }
-}
 impl ::std::convert::TryFrom<&str> for MergeStringBounds {
     type Error = self::error::ConversionError;
     fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        if value.chars().count() > 10usize {
-            return Err("longer than 10 characters".into());
-        }
         if value.chars().count() < 5usize {
             return Err("shorter than 5 characters".into());
+        }
+        if value.chars().count() > 10usize {
+            return Err("longer than 10 characters".into());
         }
         Ok(Self(value.to_string()))
     }
@@ -294,6 +356,17 @@ impl ::std::convert::TryFrom<::std::string::String> for MergeStringBounds {
         value: ::std::string::String,
     ) -> ::std::result::Result<Self, self::error::ConversionError> {
         ::std::convert::TryFrom::try_from(value.as_str())
+    }
+}
+impl ::std::fmt::Display for MergeStringBounds {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+impl ::std::str::FromStr for MergeStringBounds {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        ::std::convert::TryFrom::try_from(value)
     }
 }
 impl<'de> ::serde::Deserialize<'de> for MergeStringBounds {
@@ -308,12 +381,23 @@ impl<'de> ::serde::Deserialize<'de> for MergeStringBounds {
     }
 }
 #[doc = "`NarrowNumber`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(transparent)]
 pub struct NarrowNumber(pub ::std::num::NonZeroU64);
 impl ::std::ops::Deref for NarrowNumber {
     type Target = ::std::num::NonZeroU64;
-    fn deref(&self) -> &::std::num::NonZeroU64 {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -339,7 +423,7 @@ impl ::std::str::FromStr for NarrowNumber {
     }
 }
 #[doc = "`OrderDependentMerge`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, Hash, PartialEq)]
 pub struct OrderDependentMerge {
     #[serde(
         default,
@@ -351,60 +435,103 @@ pub struct OrderDependentMerge {
 }
 impl OrderDependentMerge {
     pub fn builder() -> builder::OrderDependentMerge {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`Pickingone`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct Pickingone {
     pub suspended_by: PickingoneSuspendedBy,
 }
 impl Pickingone {
     pub fn builder() -> builder::Pickingone {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`PickingoneInstallation`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct PickingoneInstallation {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub suspended_by: ::std::option::Option<PickingoneUser>,
 }
 impl PickingoneInstallation {
     pub fn builder() -> builder::PickingoneInstallation {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`PickingoneSuspendedBy`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct PickingoneSuspendedBy {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub email: ::std::option::Option<::std::string::String>,
 }
 impl PickingoneSuspendedBy {
     pub fn builder() -> builder::PickingoneSuspendedBy {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`PickingoneUser`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct PickingoneUser {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub email: ::std::option::Option<::std::string::String>,
 }
 impl PickingoneUser {
     pub fn builder() -> builder::PickingoneUser {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`TrimFat`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, Hash, PartialEq)]
 pub struct TrimFat {
     pub a: ::serde_json::Value,
 }
 impl TrimFat {
     pub fn builder() -> builder::TrimFat {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`TriplePattern`"]
@@ -413,19 +540,13 @@ impl TrimFat {
 pub struct TriplePattern(::std::string::String);
 impl ::std::ops::Deref for TriplePattern {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
 impl ::std::convert::From<TriplePattern> for ::std::string::String {
     fn from(value: TriplePattern) -> Self {
         value.0
-    }
-}
-impl ::std::str::FromStr for TriplePattern {
-    type Err = self::error::ConversionError;
-    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        ::std::convert::TryFrom::try_from(value)
     }
 }
 impl ::std::convert::TryFrom<&str> for TriplePattern {
@@ -449,6 +570,17 @@ impl ::std::convert::TryFrom<::std::string::String> for TriplePattern {
         ::std::convert::TryFrom::try_from(value.as_str())
     }
 }
+impl ::std::fmt::Display for TriplePattern {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+impl ::std::str::FromStr for TriplePattern {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        ::std::convert::TryFrom::try_from(value)
+    }
+}
 impl<'de> ::serde::Deserialize<'de> for TriplePattern {
     fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
     where
@@ -461,13 +593,24 @@ impl<'de> ::serde::Deserialize<'de> for TriplePattern {
     }
 }
 #[doc = "`UnchangedByMerge`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct UnchangedByMerge {
     pub tag: UnchangedByMergeTag,
 }
 impl UnchangedByMerge {
     pub fn builder() -> builder::UnchangedByMerge {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`UnchangedByMergeTag`"]
@@ -487,6 +630,20 @@ pub enum UnchangedByMergeTag {
     #[serde(rename = "something")]
     Something,
 }
+impl ::std::convert::TryFrom<&str> for UnchangedByMergeTag {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for UnchangedByMergeTag {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
 impl ::std::fmt::Display for UnchangedByMergeTag {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         match *self {
@@ -501,20 +658,6 @@ impl ::std::str::FromStr for UnchangedByMergeTag {
             "something" => Ok(Self::Something),
             _ => Err("invalid value".into()),
         }
-    }
-}
-impl ::std::convert::TryFrom<&str> for UnchangedByMergeTag {
-    type Error = self::error::ConversionError;
-    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::TryFrom<::std::string::String> for UnchangedByMergeTag {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
     }
 }
 #[doc = "`Unresolvable`"]
@@ -578,7 +721,19 @@ pub enum Unsatisfiable2 {}
 #[serde(deny_unknown_fields)]
 pub enum Unsatisfiable3 {}
 #[doc = "`Unsatisfiable3A`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct Unsatisfiable3A {
     #[serde(
         default,
@@ -589,7 +744,7 @@ pub struct Unsatisfiable3A {
 }
 impl Unsatisfiable3A {
     pub fn builder() -> builder::Unsatisfiable3A {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`Unsatisfiable3B`"]
@@ -609,6 +764,20 @@ pub enum Unsatisfiable3B {
     #[serde(rename = "bar")]
     Bar,
 }
+impl ::std::convert::TryFrom<&str> for Unsatisfiable3B {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for Unsatisfiable3B {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
 impl ::std::fmt::Display for Unsatisfiable3B {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         match *self {
@@ -623,20 +792,6 @@ impl ::std::str::FromStr for Unsatisfiable3B {
             "bar" => Ok(Self::Bar),
             _ => Err("invalid value".into()),
         }
-    }
-}
-impl ::std::convert::TryFrom<&str> for Unsatisfiable3B {
-    type Error = self::error::ConversionError;
-    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::TryFrom<::std::string::String> for Unsatisfiable3B {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
     }
 }
 #[doc = "`Unsatisfiable3C`"]
@@ -656,6 +811,20 @@ pub enum Unsatisfiable3C {
     #[serde(rename = "foo")]
     Foo,
 }
+impl ::std::convert::TryFrom<&str> for Unsatisfiable3C {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for Unsatisfiable3C {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
 impl ::std::fmt::Display for Unsatisfiable3C {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         match *self {
@@ -672,22 +841,18 @@ impl ::std::str::FromStr for Unsatisfiable3C {
         }
     }
 }
-impl ::std::convert::TryFrom<&str> for Unsatisfiable3C {
-    type Error = self::error::ConversionError;
-    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::TryFrom<::std::string::String> for Unsatisfiable3C {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
 #[doc = "`WeirdEnum`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(untagged)]
 pub enum WeirdEnum {
     Variant0 {
@@ -717,7 +882,7 @@ pub mod builder {
     impl ::std::default::Default for BarProp {
         fn default() -> Self {
             Self {
-                bar: Ok(Default::default()),
+                bar: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -754,7 +919,7 @@ pub mod builder {
     impl ::std::default::Default for ButNotThat {
         fn default() -> Self {
             Self {
-                this: Ok(Default::default()),
+                this: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -793,8 +958,8 @@ pub mod builder {
     impl ::std::default::Default for CommentedTypeMerged {
         fn default() -> Self {
             Self {
-                x: Ok(Default::default()),
-                y: Ok(Default::default()),
+                x: Ok(::std::default::Default::default()),
+                y: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -849,7 +1014,7 @@ pub mod builder {
     impl ::std::default::Default for JsonResponseBase {
         fn default() -> Self {
             Self {
-                result: Ok(Default::default()),
+                result: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -1022,7 +1187,7 @@ pub mod builder {
     impl ::std::default::Default for OrderDependentMerge {
         fn default() -> Self {
             Self {
-                bar: Ok(Default::default()),
+                bar: Ok(::std::default::Default::default()),
                 baz: Err("no value supplied for baz".to_string()),
             }
         }
@@ -1118,7 +1283,7 @@ pub mod builder {
     impl ::std::default::Default for PickingoneInstallation {
         fn default() -> Self {
             Self {
-                suspended_by: Ok(Default::default()),
+                suspended_by: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -1161,7 +1326,7 @@ pub mod builder {
     impl ::std::default::Default for PickingoneSuspendedBy {
         fn default() -> Self {
             Self {
-                email: Ok(Default::default()),
+                email: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -1204,7 +1369,7 @@ pub mod builder {
     impl ::std::default::Default for PickingoneUser {
         fn default() -> Self {
             Self {
-                email: Ok(Default::default()),
+                email: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -1317,7 +1482,7 @@ pub mod builder {
     impl ::std::default::Default for Unsatisfiable3A {
         fn default() -> Self {
             Self {
-                action: Ok(Default::default()),
+                action: Ok(::std::default::Default::default()),
             }
         }
     }

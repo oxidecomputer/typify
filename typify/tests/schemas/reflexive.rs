@@ -1,6 +1,17 @@
 #![deny(warnings)]
 #[doc = "`Node`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct Node {
     #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub children: ::std::vec::Vec<Node>,
@@ -13,7 +24,7 @@ pub struct Node {
 }
 impl Node {
     pub fn builder() -> builder::Node {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = " Types for composing complex structures."]
@@ -26,8 +37,8 @@ pub mod builder {
     impl ::std::default::Default for Node {
         fn default() -> Self {
             Self {
-                children: Ok(Default::default()),
-                value: Ok(Default::default()),
+                children: Ok(::std::default::Default::default()),
+                value: Ok(::std::default::Default::default()),
             }
         }
     }

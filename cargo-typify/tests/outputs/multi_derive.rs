@@ -11,12 +11,15 @@
     :: serde :: Serialize,
     Clone,
     Debug,
+    Default,
+    Eq,
+    PartialEq,
 )]
 #[serde(transparent)]
 pub struct Fruit(pub ::std::collections::HashMap<::std::string::String, ::std::string::String>);
 impl ::std::ops::Deref for Fruit {
     type Target = ::std::collections::HashMap<::std::string::String, ::std::string::String>;
-    fn deref(&self) -> &::std::collections::HashMap<::std::string::String, ::std::string::String> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -44,6 +47,8 @@ impl ::std::convert::From<::std::collections::HashMap<::std::string::String, ::s
     :: serde :: Serialize,
     Clone,
     Debug,
+    Eq,
+    PartialEq,
 )]
 #[serde(untagged)]
 pub enum FruitOrVeg {
@@ -68,6 +73,11 @@ impl ::std::convert::From<Fruit> for FruitOrVeg {
     :: serde :: Serialize,
     Clone,
     Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
 )]
 pub struct Veggie {
     #[doc = "Do I like this vegetable?"]
@@ -86,6 +96,11 @@ pub struct Veggie {
     Clone,
     Debug,
     Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
 )]
 pub struct Veggies {
     #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]

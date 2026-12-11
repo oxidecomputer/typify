@@ -4,12 +4,12 @@
 #![allow(clippy::clone_on_copy)]
 
 #[doc = "`Fruit`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, PartialEq)]
 #[serde(transparent)]
 pub struct Fruit(pub ::std::collections::BTreeMap<::std::string::String, ::std::string::String>);
 impl ::std::ops::Deref for Fruit {
     type Target = ::std::collections::BTreeMap<::std::string::String, ::std::string::String>;
-    fn deref(&self) -> &::std::collections::BTreeMap<::std::string::String, ::std::string::String> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -31,7 +31,7 @@ impl
     }
 }
 #[doc = "`FruitOrVeg`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 #[serde(untagged)]
 pub enum FruitOrVeg {
     Veg(Veggie),
@@ -48,7 +48,17 @@ impl ::std::convert::From<Fruit> for FruitOrVeg {
     }
 }
 #[doc = "`Veggie`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct Veggie {
     #[doc = "Do I like this vegetable?"]
     #[serde(rename = "veggieLike")]
@@ -59,11 +69,22 @@ pub struct Veggie {
 }
 impl Veggie {
     pub fn builder() -> builder::Veggie {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "A representation of a person, company, organization, or place"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct Veggies {
     #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub fruits: ::std::vec::Vec<::std::string::String>,
@@ -72,7 +93,7 @@ pub struct Veggies {
 }
 impl Veggies {
     pub fn builder() -> builder::Veggies {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = " Types for composing complex structures."]
@@ -138,8 +159,8 @@ pub mod builder {
     impl ::std::default::Default for Veggies {
         fn default() -> Self {
             Self {
-                fruits: Ok(Default::default()),
-                vegetables: Ok(Default::default()),
+                fruits: Ok(::std::default::Default::default()),
+                vegetables: Ok(::std::default::Default::default()),
             }
         }
     }

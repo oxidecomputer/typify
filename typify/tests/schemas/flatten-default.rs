@@ -1,6 +1,6 @@
 #![deny(warnings)]
 #[doc = "`Container`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, PartialEq)]
 pub struct Container {
     #[serde(
         default,
@@ -11,11 +11,11 @@ pub struct Container {
 }
 impl Container {
     pub fn builder() -> builder::Container {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`ContainerThing`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 pub struct ContainerThing {
     #[serde(
         default,
@@ -26,6 +26,11 @@ pub struct ContainerThing {
     #[serde(flatten)]
     pub extra: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
 }
+impl ContainerThing {
+    pub fn builder() -> builder::ContainerThing {
+        ::std::default::Default::default()
+    }
+}
 impl ::std::default::Default for ContainerThing {
     fn default() -> Self {
         ContainerThing {
@@ -34,11 +39,6 @@ impl ::std::default::Default for ContainerThing {
                 .into_iter()
                 .collect(),
         }
-    }
-}
-impl ContainerThing {
-    pub fn builder() -> builder::ContainerThing {
-        Default::default()
     }
 }
 #[doc = " Types for composing complex structures."]
@@ -53,7 +53,7 @@ pub mod builder {
     impl ::std::default::Default for Container {
         fn default() -> Self {
             Self {
-                thing: Ok(Default::default()),
+                thing: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -100,7 +100,7 @@ pub mod builder {
     impl ::std::default::Default for ContainerThing {
         fn default() -> Self {
             Self {
-                id: Ok(Default::default()),
+                id: Ok(::std::default::Default::default()),
                 extra: Err("no value supplied for extra".to_string()),
             }
         }

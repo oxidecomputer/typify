@@ -1,10 +1,25 @@
 #![deny(warnings)]
 #[doc = "`IntOrStr`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(untagged)]
 pub enum IntOrStr {
     Integer(i64),
     String(::std::string::String),
+}
+impl ::std::convert::From<i64> for IntOrStr {
+    fn from(value: i64) -> Self {
+        Self::Integer(value)
+    }
 }
 impl ::std::fmt::Display for IntOrStr {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
@@ -14,13 +29,8 @@ impl ::std::fmt::Display for IntOrStr {
         }
     }
 }
-impl ::std::convert::From<i64> for IntOrStr {
-    fn from(value: i64) -> Self {
-        Self::Integer(value)
-    }
-}
 #[doc = "`OneOfSeveral`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 #[serde(untagged)]
 pub enum OneOfSeveral {
     Null,
@@ -53,12 +63,24 @@ impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json:
     }
 }
 #[doc = "`ReallyJustNull`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(transparent)]
 pub struct ReallyJustNull(pub ());
 impl ::std::ops::Deref for ReallyJustNull {
     type Target = ();
-    fn deref(&self) -> &() {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -73,12 +95,14 @@ impl ::std::convert::From<()> for ReallyJustNull {
     }
 }
 #[doc = "`SeriouslyAnything`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, Hash, PartialEq,
+)]
 #[serde(transparent)]
 pub struct SeriouslyAnything(pub ::serde_json::Value);
 impl ::std::ops::Deref for SeriouslyAnything {
     type Target = ::serde_json::Value;
-    fn deref(&self) -> &::serde_json::Value {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -92,8 +116,29 @@ impl ::std::convert::From<::serde_json::Value> for SeriouslyAnything {
         Self(value)
     }
 }
+impl ::std::fmt::Display for SeriouslyAnything {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+impl ::std::str::FromStr for SeriouslyAnything {
+    type Err = <::serde_json::Value as ::std::str::FromStr>::Err;
+    fn from_str(value: &str) -> ::std::result::Result<Self, Self::Err> {
+        Ok(Self(value.parse()?))
+    }
+}
 #[doc = "`YesNoMaybe`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(untagged)]
 pub enum YesNoMaybe {
     Boolean(bool),

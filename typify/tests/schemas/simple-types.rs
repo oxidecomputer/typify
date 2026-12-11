@@ -1,16 +1,25 @@
 #![deny(warnings)]
 #[doc = "`AnythingWorks`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, Hash, PartialEq)]
 pub struct AnythingWorks {
     pub value: ::serde_json::Value,
 }
 impl AnythingWorks {
     pub fn builder() -> builder::AnythingWorks {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`FloatsArentTerribleImTold`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Default,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct FloatsArentTerribleImTold {
     #[serde(
         default,
@@ -21,7 +30,7 @@ pub struct FloatsArentTerribleImTold {
 }
 impl FloatsArentTerribleImTold {
     pub fn builder() -> builder::FloatsArentTerribleImTold {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`JustOne`"]
@@ -30,6 +39,7 @@ impl FloatsArentTerribleImTold {
     :: serde :: Serialize,
     Clone,
     Debug,
+    Default,
     Eq,
     Hash,
     Ord,
@@ -40,7 +50,7 @@ impl FloatsArentTerribleImTold {
 pub struct JustOne(pub ::std::string::String);
 impl ::std::ops::Deref for JustOne {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -66,7 +76,18 @@ impl ::std::str::FromStr for JustOne {
     }
 }
 #[doc = "`UintMinimumAndMaximum`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct UintMinimumAndMaximum {
     pub max: u64,
     pub min: u64,
@@ -77,7 +98,7 @@ pub struct UintMinimumAndMaximum {
 }
 impl UintMinimumAndMaximum {
     pub fn builder() -> builder::UintMinimumAndMaximum {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = " Types for composing complex structures."]
@@ -129,7 +150,7 @@ pub mod builder {
     impl ::std::default::Default for FloatsArentTerribleImTold {
         fn default() -> Self {
             Self {
-                flush_timeout: Ok(Default::default()),
+                flush_timeout: Ok(::std::default::Default::default()),
             }
         }
     }

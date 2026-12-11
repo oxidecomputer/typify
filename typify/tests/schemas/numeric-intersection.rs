@@ -1,12 +1,23 @@
 #![deny(warnings)]
 #[doc = "`NumericIntersection`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct NumericIntersection {
     pub n: i64,
 }
 impl NumericIntersection {
     pub fn builder() -> builder::NumericIntersection {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = " Types for composing complex structures."]

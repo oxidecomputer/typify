@@ -6,6 +6,7 @@ use std::{env, fs, path::Path};
 use schemars::JsonSchema;
 use schemars::schema::Schema;
 use serde::Serialize;
+use typify::typespace::TypespaceTraitSet;
 use typify::typespace::settings::ContainerType;
 use typify::{TypeSpace, TypeSpaceSettings};
 
@@ -200,7 +201,10 @@ fn main() {
 
     // Generate with a custom map type to validate requirements.
     let mut type_space = TypeSpace::new(TypeSpaceSettings::default().map_typespace_settings(|s| {
-        s.with_map_type(ContainerType::hash_map().with_path("CustomMap"))
+        s.with_map_type(ContainerType::new(
+            "CustomMap",
+            [TypespaceTraitSet::empty(), TypespaceTraitSet::empty()],
+        ))
     }));
 
     WithMap::add(&mut type_space);

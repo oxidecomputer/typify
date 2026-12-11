@@ -1,58 +1,112 @@
 #![deny(warnings)]
 #[doc = "`Box`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct Box {
     pub data: ::std::string::String,
 }
 impl Box {
     pub fn builder() -> builder::Box {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`Copy`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct Copy {
     pub value: i64,
 }
 impl Copy {
     pub fn builder() -> builder::Copy {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`DoubleOptionCollision`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct DoubleOptionCollision {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub option: ::std::option::Option<DoubleOptionCollisionOption>,
 }
 impl DoubleOptionCollision {
     pub fn builder() -> builder::DoubleOptionCollision {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`DoubleOptionCollisionOption`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct DoubleOptionCollisionOption {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub option: ::std::option::Option<::std::string::String>,
 }
 impl DoubleOptionCollisionOption {
     pub fn builder() -> builder::DoubleOptionCollisionOption {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`Drop`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct Drop {
     pub cleanup: bool,
 }
 impl Drop {
     pub fn builder() -> builder::Drop {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`FlattenedKeywords`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 pub struct FlattenedKeywords {
     pub normal: ::std::string::String,
     #[serde(flatten)]
@@ -60,7 +114,7 @@ pub struct FlattenedKeywords {
 }
 impl FlattenedKeywords {
     pub fn builder() -> builder::FlattenedKeywords {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`FormatCollision`"]
@@ -88,6 +142,20 @@ pub enum FormatCollision {
     #[serde(rename = "xyz")]
     Xyz,
 }
+impl ::std::convert::TryFrom<&str> for FormatCollision {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for FormatCollision {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
 impl ::std::fmt::Display for FormatCollision {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         match *self {
@@ -112,22 +180,18 @@ impl ::std::str::FromStr for FormatCollision {
         }
     }
 }
-impl ::std::convert::TryFrom<&str> for FormatCollision {
-    type Error = self::error::ConversionError;
-    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::TryFrom<::std::string::String> for FormatCollision {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
 #[doc = "`KeywordFieldsEnum`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(untagged)]
 pub enum KeywordFieldsEnum {
     Object {
@@ -148,14 +212,14 @@ impl ::std::convert::From<[::std::string::String; 2usize]> for KeywordFieldsEnum
     }
 }
 #[doc = "`MapOfKeywords`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 pub struct MapOfKeywords {
     pub keyword_map:
         ::std::collections::HashMap<::std::string::String, MapOfKeywordsKeywordMapValue>,
 }
 impl MapOfKeywords {
     pub fn builder() -> builder::MapOfKeywords {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`MapOfKeywordsKeywordMapValue`"]
@@ -201,6 +265,20 @@ pub enum MapOfKeywordsKeywordMapValue {
     #[serde(rename = "where")]
     Where,
 }
+impl ::std::convert::TryFrom<&str> for MapOfKeywordsKeywordMapValue {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for MapOfKeywordsKeywordMapValue {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
 impl ::std::fmt::Display for MapOfKeywordsKeywordMapValue {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         match *self {
@@ -243,22 +321,18 @@ impl ::std::str::FromStr for MapOfKeywordsKeywordMapValue {
         }
     }
 }
-impl ::std::convert::TryFrom<&str> for MapOfKeywordsKeywordMapValue {
-    type Error = self::error::ConversionError;
-    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::TryFrom<::std::string::String> for MapOfKeywordsKeywordMapValue {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
 #[doc = "`NestedTypeCollisions`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct NestedTypeCollisions {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub option_type: ::std::option::Option<NestedTypeCollisionsOptionType>,
@@ -268,11 +342,22 @@ pub struct NestedTypeCollisions {
 }
 impl NestedTypeCollisions {
     pub fn builder() -> builder::NestedTypeCollisions {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`NestedTypeCollisionsOptionType`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct NestedTypeCollisionsOptionType {
     #[serde(
         rename = "type",
@@ -284,31 +369,61 @@ pub struct NestedTypeCollisionsOptionType {
 }
 impl NestedTypeCollisionsOptionType {
     pub fn builder() -> builder::NestedTypeCollisionsOptionType {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`Option`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct Option {
     pub maybe: ::std::string::String,
 }
 impl Option {
     pub fn builder() -> builder::Option {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`Pin`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct Pin {
     pub pointer: ::std::string::String,
 }
 impl Pin {
     pub fn builder() -> builder::Pin {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`RustKeywordMonster`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct RustKeywordMonster {
     #[serde(rename = "abstract")]
     pub abstract_: ::std::string::String,
@@ -415,21 +530,41 @@ pub struct RustKeywordMonster {
 }
 impl RustKeywordMonster {
     pub fn builder() -> builder::RustKeywordMonster {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`Send`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct Send {
     pub message: ::std::string::String,
 }
 impl Send {
     pub fn builder() -> builder::Send {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`Std`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct Std {
     pub boxed: StdBoxed,
     pub convert: StdConvert,
@@ -441,87 +576,167 @@ pub struct Std {
 }
 impl Std {
     pub fn builder() -> builder::Std {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`StdBoxed`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct StdBoxed {
     pub value: ::std::string::String,
 }
 impl StdBoxed {
     pub fn builder() -> builder::StdBoxed {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`StdConvert`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct StdConvert {
     pub value: ::std::string::String,
 }
 impl StdConvert {
     pub fn builder() -> builder::StdConvert {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`StdFmt`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct StdFmt {
     pub value: ::std::string::String,
 }
 impl StdFmt {
     pub fn builder() -> builder::StdFmt {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`StdOption`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct StdOption {
     pub value: ::std::string::String,
 }
 impl StdOption {
     pub fn builder() -> builder::StdOption {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`StdResult`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct StdResult {
     pub value: ::std::string::String,
 }
 impl StdResult {
     pub fn builder() -> builder::StdResult {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`StdStr`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct StdStr {
     pub value: ::std::string::String,
 }
 impl StdStr {
     pub fn builder() -> builder::StdStr {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`StdString`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct StdString {
     pub value: ::std::string::String,
 }
 impl StdString {
     pub fn builder() -> builder::StdString {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`String`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct String {
     pub text: ::std::string::String,
 }
 impl String {
     pub fn builder() -> builder::String {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`StringEnum`"]
@@ -545,6 +760,20 @@ pub enum StringEnum {
     #[serde(rename = "three")]
     Three,
 }
+impl ::std::convert::TryFrom<&str> for StringEnum {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for StringEnum {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
 impl ::std::fmt::Display for StringEnum {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         match *self {
@@ -565,27 +794,13 @@ impl ::std::str::FromStr for StringEnum {
         }
     }
 }
-impl ::std::convert::TryFrom<&str> for StringEnum {
-    type Error = self::error::ConversionError;
-    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::TryFrom<::std::string::String> for StringEnum {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
 #[doc = "`StringNewtype`"]
 #[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct StringNewtype(::std::string::String);
 impl ::std::ops::Deref for StringNewtype {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -594,20 +809,14 @@ impl ::std::convert::From<StringNewtype> for ::std::string::String {
         value.0
     }
 }
-impl ::std::str::FromStr for StringNewtype {
-    type Err = self::error::ConversionError;
-    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        ::std::convert::TryFrom::try_from(value)
-    }
-}
 impl ::std::convert::TryFrom<&str> for StringNewtype {
     type Error = self::error::ConversionError;
     fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        if value.chars().count() > 100usize {
-            return Err("longer than 100 characters".into());
-        }
         if value.chars().count() < 1usize {
             return Err("shorter than 1 characters".into());
+        }
+        if value.chars().count() > 100usize {
+            return Err("longer than 100 characters".into());
         }
         Ok(Self(value.to_string()))
     }
@@ -618,6 +827,17 @@ impl ::std::convert::TryFrom<::std::string::String> for StringNewtype {
         value: ::std::string::String,
     ) -> ::std::result::Result<Self, self::error::ConversionError> {
         ::std::convert::TryFrom::try_from(value.as_str())
+    }
+}
+impl ::std::fmt::Display for StringNewtype {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+impl ::std::str::FromStr for StringNewtype {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        ::std::convert::TryFrom::try_from(value)
     }
 }
 impl<'de> ::serde::Deserialize<'de> for StringNewtype {
@@ -632,26 +852,50 @@ impl<'de> ::serde::Deserialize<'de> for StringNewtype {
     }
 }
 #[doc = "`Sync`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct Sync {
     pub data: ::std::string::String,
 }
 impl Sync {
     pub fn builder() -> builder::Sync {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`TestSchemaWithVariousDefinitionsTypeNamesAndPropertiesThatLikelyConflictWithBuiltInRustTypesAndKeywords`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, Hash, PartialEq,
+)]
 #[serde(transparent)]
 pub struct TestSchemaWithVariousDefinitionsTypeNamesAndPropertiesThatLikelyConflictWithBuiltInRustTypesAndKeywords(
     pub ::serde_json::Value,
 );
-impl :: std :: ops :: Deref for TestSchemaWithVariousDefinitionsTypeNamesAndPropertiesThatLikelyConflictWithBuiltInRustTypesAndKeywords { type Target = :: serde_json :: Value ; fn deref (& self) -> & :: serde_json :: Value { & self . 0 } }
+impl :: std :: ops :: Deref for TestSchemaWithVariousDefinitionsTypeNamesAndPropertiesThatLikelyConflictWithBuiltInRustTypesAndKeywords { type Target = :: serde_json :: Value ; fn deref (& self) -> & Self :: Target { & self . 0 } }
 impl :: std :: convert :: From < TestSchemaWithVariousDefinitionsTypeNamesAndPropertiesThatLikelyConflictWithBuiltInRustTypesAndKeywords > for :: serde_json :: Value { fn from (value : TestSchemaWithVariousDefinitionsTypeNamesAndPropertiesThatLikelyConflictWithBuiltInRustTypesAndKeywords) -> Self { value . 0 } }
 impl :: std :: convert :: From < :: serde_json :: Value > for TestSchemaWithVariousDefinitionsTypeNamesAndPropertiesThatLikelyConflictWithBuiltInRustTypesAndKeywords { fn from (value : :: serde_json :: Value) -> Self { Self (value) } }
+impl :: std :: fmt :: Display for TestSchemaWithVariousDefinitionsTypeNamesAndPropertiesThatLikelyConflictWithBuiltInRustTypesAndKeywords { fn fmt (& self , f : & mut :: std :: fmt :: Formatter < '_ >) -> :: std :: fmt :: Result { self . 0 . fmt (f) } }
+impl :: std :: str :: FromStr for TestSchemaWithVariousDefinitionsTypeNamesAndPropertiesThatLikelyConflictWithBuiltInRustTypesAndKeywords { type Err = < :: serde_json :: Value as :: std :: str :: FromStr > :: Err ; fn from_str (value : & str) -> :: std :: result :: Result < Self , Self :: Err > { Ok (Self (value . parse () ?)) } }
 #[doc = "`TypeWithOptionField`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct TypeWithOptionField {
     pub boxed_field: Box,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -659,17 +903,27 @@ pub struct TypeWithOptionField {
 }
 impl TypeWithOptionField {
     pub fn builder() -> builder::TypeWithOptionField {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`Vec`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct Vec {
     pub items: ::std::vec::Vec<::std::string::String>,
 }
 impl Vec {
     pub fn builder() -> builder::Vec {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = " Types for composing complex structures."]
@@ -758,7 +1012,7 @@ pub mod builder {
     impl ::std::default::Default for DoubleOptionCollision {
         fn default() -> Self {
             Self {
-                option: Ok(Default::default()),
+                option: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -801,7 +1055,7 @@ pub mod builder {
     impl ::std::default::Default for DoubleOptionCollisionOption {
         fn default() -> Self {
             Self {
-                option: Ok(Default::default()),
+                option: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -994,7 +1248,7 @@ pub mod builder {
     impl ::std::default::Default for NestedTypeCollisions {
         fn default() -> Self {
             Self {
-                option_type: Ok(Default::default()),
+                option_type: Ok(::std::default::Default::default()),
                 type_: Err("no value supplied for type_".to_string()),
                 types: Err("no value supplied for types".to_string()),
             }
@@ -1065,7 +1319,7 @@ pub mod builder {
     impl ::std::default::Default for NestedTypeCollisionsOptionType {
         fn default() -> Self {
             Self {
-                type_: Ok(Default::default()),
+                type_: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -2436,7 +2690,7 @@ pub mod builder {
         fn default() -> Self {
             Self {
                 boxed_field: Err("no value supplied for boxed_field".to_string()),
-                optional_field: Ok(Default::default()),
+                optional_field: Ok(::std::default::Default::default()),
             }
         }
     }

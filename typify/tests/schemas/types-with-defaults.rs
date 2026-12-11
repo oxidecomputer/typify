@@ -1,9 +1,24 @@
 #![deny(warnings)]
 #[doc = "`Doodad`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct Doodad {
     #[serde(default = "defaults::doodad_when")]
     pub when: ::chrono::DateTime<::chrono::offset::Utc>,
+}
+impl Doodad {
+    pub fn builder() -> builder::Doodad {
+        ::std::default::Default::default()
+    }
 }
 impl ::std::default::Default for Doodad {
     fn default() -> Self {
@@ -12,13 +27,19 @@ impl ::std::default::Default for Doodad {
         }
     }
 }
-impl Doodad {
-    pub fn builder() -> builder::Doodad {
-        Default::default()
-    }
-}
 #[doc = "`MrDefaultNumbers`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct MrDefaultNumbers {
     #[serde(default = "defaults::mr_default_numbers_big_nullable")]
     pub big_nullable: ::std::option::Option<::std::num::NonZeroU64>,
@@ -26,6 +47,11 @@ pub struct MrDefaultNumbers {
     pub little_u16: ::std::num::NonZeroU16,
     #[serde(default = "defaults::default_nzu64::<::std::num::NonZeroU8, 2>")]
     pub little_u8: ::std::num::NonZeroU8,
+}
+impl MrDefaultNumbers {
+    pub fn builder() -> builder::MrDefaultNumbers {
+        ::std::default::Default::default()
+    }
 }
 impl ::std::default::Default for MrDefaultNumbers {
     fn default() -> Self {
@@ -36,13 +62,19 @@ impl ::std::default::Default for MrDefaultNumbers {
         }
     }
 }
-impl MrDefaultNumbers {
-    pub fn builder() -> builder::MrDefaultNumbers {
-        Default::default()
-    }
-}
 #[doc = "`OuterThing`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct OuterThing {
     #[serde(
         default,
@@ -53,16 +85,21 @@ pub struct OuterThing {
 }
 impl OuterThing {
     pub fn builder() -> builder::OuterThing {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`TestBed`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, Hash, PartialEq)]
 pub struct TestBed {
     #[serde(default = "defaults::test_bed_any")]
     pub any: ::std::vec::Vec<::serde_json::Value>,
     #[serde(default = "defaults::test_bed_id")]
     pub id: ::uuid::Uuid,
+}
+impl TestBed {
+    pub fn builder() -> builder::TestBed {
+        ::std::default::Default::default()
+    }
 }
 impl ::std::default::Default for TestBed {
     fn default() -> Self {
@@ -72,13 +109,18 @@ impl ::std::default::Default for TestBed {
         }
     }
 }
-impl TestBed {
-    pub fn builder() -> builder::TestBed {
-        Default::default()
-    }
-}
 #[doc = "`ThingWithDefaults`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(deny_unknown_fields)]
 pub struct ThingWithDefaults {
     #[serde(
@@ -95,26 +137,38 @@ pub struct ThingWithDefaults {
     )]
     pub type_: ::std::option::Option<::std::string::String>,
 }
+impl ThingWithDefaults {
+    pub fn builder() -> builder::ThingWithDefaults {
+        ::std::default::Default::default()
+    }
+}
 impl ::std::default::Default for ThingWithDefaults {
     fn default() -> Self {
         ThingWithDefaults {
-            a: Default::default(),
+            a: ::std::default::Default::default(),
             type_: ::std::option::Option::Some("bee".to_string()),
         }
     }
 }
-impl ThingWithDefaults {
-    pub fn builder() -> builder::ThingWithDefaults {
-        Default::default()
-    }
-}
 #[doc = "`UInt`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(transparent)]
 pub struct UInt(pub i64);
 impl ::std::ops::Deref for UInt {
     type Target = i64;
-    fn deref(&self) -> &i64 {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -140,21 +194,32 @@ impl ::std::str::FromStr for UInt {
     }
 }
 #[doc = "`UIntContainer`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct UIntContainer {
     #[serde(default = "defaults::u_int_container_max_path")]
     pub max_path: UInt,
+}
+impl UIntContainer {
+    pub fn builder() -> builder::UIntContainer {
+        ::std::default::Default::default()
+    }
 }
 impl ::std::default::Default for UIntContainer {
     fn default() -> Self {
         Self {
             max_path: defaults::u_int_container_max_path(),
         }
-    }
-}
-impl UIntContainer {
-    pub fn builder() -> builder::UIntContainer {
-        Default::default()
     }
 }
 #[doc = " Types for composing complex structures."]
@@ -277,7 +342,7 @@ pub mod builder {
     impl ::std::default::Default for OuterThing {
         fn default() -> Self {
             Self {
-                thing: Ok(Default::default()),
+                thing: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -376,8 +441,8 @@ pub mod builder {
     impl ::std::default::Default for ThingWithDefaults {
         fn default() -> Self {
             Self {
-                a: Ok(Default::default()),
-                type_: Ok(Default::default()),
+                a: Ok(::std::default::Default::default()),
+                type_: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -483,19 +548,29 @@ pub mod defaults {
         ::std::option::Option::Some(::std::num::NonZeroU64::new(1).unwrap())
     }
     pub(super) fn test_bed_any() -> ::std::vec::Vec<::serde_json::Value> {
-        vec![
-            ::serde_json::Value::Array(vec![
-                ::serde_json::Value::Number(::serde_json::Number::from(8i64)),
-                ::serde_json::Value::Number(::serde_json::Number::from(6i64)),
-                ::serde_json::Value::Number(::serde_json::Number::from(7i64)),
-            ]),
-            ::serde_json::Value::Array(vec![
-                ::serde_json::Value::Number(::serde_json::Number::from(5i64)),
-                ::serde_json::Value::Number(::serde_json::Number::from(3i64)),
-                ::serde_json::Value::Number(::serde_json::Number::from(0i64)),
-                ::serde_json::Value::Number(::serde_json::Number::from(9i64)),
-            ]),
+        [
+            ::serde_json::Value::Array(
+                [
+                    ::serde_json::Value::Number(::serde_json::Number::from(8i64)),
+                    ::serde_json::Value::Number(::serde_json::Number::from(6i64)),
+                    ::serde_json::Value::Number(::serde_json::Number::from(7i64)),
+                ]
+                .into_iter()
+                .collect(),
+            ),
+            ::serde_json::Value::Array(
+                [
+                    ::serde_json::Value::Number(::serde_json::Number::from(5i64)),
+                    ::serde_json::Value::Number(::serde_json::Number::from(3i64)),
+                    ::serde_json::Value::Number(::serde_json::Number::from(0i64)),
+                    ::serde_json::Value::Number(::serde_json::Number::from(9i64)),
+                ]
+                .into_iter()
+                .collect(),
+            ),
         ]
+        .into_iter()
+        .collect()
     }
     pub(super) fn test_bed_id() -> ::uuid::Uuid {
         ::serde_json::from_str::<::uuid::Uuid>("\"abc123-is-this-a-uuid\"")

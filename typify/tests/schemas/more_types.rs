@@ -1,27 +1,47 @@
 #![deny(warnings)]
 #[doc = "`ObjectWithNoExtra`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(deny_unknown_fields)]
 pub struct ObjectWithNoExtra {
     pub foo: ::std::string::String,
 }
 impl ObjectWithNoExtra {
     pub fn builder() -> builder::ObjectWithNoExtra {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`ObjectWithOkExtra`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct ObjectWithOkExtra {
     pub foo: ::std::string::String,
 }
 impl ObjectWithOkExtra {
     pub fn builder() -> builder::ObjectWithOkExtra {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`ObjectWithStringExtra`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 pub struct ObjectWithStringExtra {
     pub foo: ::std::string::String,
     #[serde(flatten)]
@@ -29,11 +49,11 @@ pub struct ObjectWithStringExtra {
 }
 impl ObjectWithStringExtra {
     pub fn builder() -> builder::ObjectWithStringExtra {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`ObjectWithWhichExtra`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 pub struct ObjectWithWhichExtra {
     pub foo: ::std::string::String,
     #[serde(flatten)]
@@ -41,17 +61,27 @@ pub struct ObjectWithWhichExtra {
 }
 impl ObjectWithWhichExtra {
     pub fn builder() -> builder::ObjectWithWhichExtra {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`ObjectWithYesExtra`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct ObjectWithYesExtra {
     pub foo: ::std::string::String,
 }
 impl ObjectWithYesExtra {
     pub fn builder() -> builder::ObjectWithYesExtra {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = " Types for composing complex structures."]

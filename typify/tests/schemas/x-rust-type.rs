@@ -17,7 +17,7 @@ pub struct AllTheThings {
 }
 impl AllTheThings {
     pub fn builder() -> builder::AllTheThings {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`Marker`"]
@@ -51,8 +51,8 @@ pub mod builder {
     impl ::std::default::Default for AllTheThings {
         fn default() -> Self {
             Self {
-                option_marker: Ok(Default::default()),
-                path: Ok(Default::default()),
+                option_marker: Ok(::std::default::Default::default()),
+                path: Ok(::std::default::Default::default()),
             }
         }
     }
