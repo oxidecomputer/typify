@@ -15,7 +15,54 @@ use typespace::{TypespaceTrait, TypespaceTraitSet};
 
 use crate::util::get_type_name;
 
-use crate::{Error, Name, Result, TypeSpace};
+use crate::{DateLibrary, Error, Name, Result, TypeSpace};
+
+/// The crate a date library's types come from, or `None` when dates are plain
+/// strings.
+fn date_crate(library: DateLibrary) -> Option<&'static str> {
+    match library {
+        DateLibrary::Chrono => Some("chrono"),
+        DateLibrary::Jiff => Some("jiff"),
+        DateLibrary::String => None,
+    }
+}
+
+fn type_entry_from_library(format: &str, library: DateLibrary) -> TypeEntry {
+    // The Rust path a `date` or `date-time` string maps to under `library`.
+    let date_path = match (format, library) {
+        // ::chrono::naive::NaiveDate implements Default, but there's
+        // no useful value. We assume the chrono feature in schemars.
+        ("date", DateLibrary::Chrono) => "::chrono::naive::NaiveDate",
+        ("date", DateLibrary::Jiff) => "::jiff::civil::Date",
+        (_, DateLibrary::Chrono) => "::chrono::DateTime<::chrono::offset::Utc>",
+        (_, DateLibrary::Jiff) => "::jiff::Timestamp",
+        (_, DateLibrary::String) => unreachable!("string dates have no native path"),
+    };
+    // The traits a date native declares. jiff types have no schemars 0.8 impl,
+    // so they omit both `JsonSchema` traits.
+    const TRAITS: [TypespaceTrait; 11] = [
+        TypespaceTrait::Clone,
+        TypespaceTrait::Debug,
+        TypespaceTrait::Serialize,
+        TypespaceTrait::Deserialize,
+        TypespaceTrait::Display,
+        TypespaceTrait::FromStr,
+        TypespaceTrait::Eq,
+        TypespaceTrait::PartialEq,
+        TypespaceTrait::Ord,
+        TypespaceTrait::PartialOrd,
+        TypespaceTrait::Hash,
+    ];
+    let date_traits = match library {
+        DateLibrary::Chrono => TRAITS
+            .into_iter()
+            .chain([TypespaceTrait::JsonSchema08, TypespaceTrait::JsonSchema])
+            .collect(),
+        DateLibrary::Jiff => TRAITS.into_iter().collect(),
+        DateLibrary::String => unreachable!("string dates have no native traits"),
+    };
+    TypeEntry::new_native(date_path, date_traits)
+}
 
 impl TypeSpace {
     pub(crate) fn convert_schema<'a>(
@@ -160,7 +207,7 @@ impl TypeSpace {
                 type_name,
                 original_schema,
                 metadata,
-                format,
+                format.as_deref(),
                 string.as_ref().map(Box::as_ref),
             ),
 
@@ -182,7 +229,7 @@ impl TypeSpace {
                 type_name,
                 original_schema,
                 metadata,
-                format,
+                format.as_deref(),
                 string.as_ref().map(Box::as_ref),
             ),
 
@@ -807,11 +854,16 @@ impl TypeSpace {
         type_name: Name,
         original_schema: &'a Schema,
         metadata: &'a Option<Box<Metadata>>,
-        format: &Option<String>,
+        format: Option<&str>,
         validation: Option<&StringValidation>,
     ) -> Result<(TypeEntry, &'a Option<Box<Metadata>>)> {
-        match format.as_ref().map(String::as_str) {
-            Some("uuid") => {
+        let library = self.settings.date_library;
+        match (format, date_crate(library)) {
+            (Some(format @ ("date" | "date-time")), Some(date_crate)) => {
+                self.add_dependency(typespace::codespace::Dependency::new(date_crate));
+                Ok((type_entry_from_library(format, library), metadata))
+            }
+            (Some("uuid"), _) => {
                 self.add_dependency(typespace::codespace::Dependency::new("uuid"));
                 // ::uuid::Uuid Default, but we ignore it because there's no
                 // useful value. We assume the uuid feature in schemars.
@@ -840,65 +892,8 @@ impl TypeSpace {
                 ))
             }
 
-            Some("date") => {
-                self.add_dependency(typespace::codespace::Dependency::new("chrono"));
-                // ::chrono::naive::NaiveDate implements Default, but there's
-                // no useful value. We assume the chrono feaeture in schemars.
-                Ok((
-                    TypeEntry::new_native(
-                        "::chrono::naive::NaiveDate",
-                        [
-                            TypespaceTrait::Clone,
-                            TypespaceTrait::Debug,
-                            TypespaceTrait::Serialize,
-                            TypespaceTrait::Deserialize,
-                            TypespaceTrait::Display,
-                            TypespaceTrait::FromStr,
-                            TypespaceTrait::Eq,
-                            TypespaceTrait::PartialEq,
-                            TypespaceTrait::Ord,
-                            TypespaceTrait::PartialOrd,
-                            TypespaceTrait::Hash,
-                            TypespaceTrait::JsonSchema08,
-                            TypespaceTrait::JsonSchema,
-                        ]
-                        .into_iter()
-                        .collect::<TypespaceTraitSet>(),
-                    ),
-                    metadata,
-                ))
-            }
-            Some("date-time") => {
-                self.add_dependency(typespace::codespace::Dependency::new("chrono"));
-                // ::chrono::DateTime implements Default, but not usefully.
-                // We assume the chrono feaeture in schemars.
-                Ok((
-                    TypeEntry::new_native(
-                        "::chrono::DateTime<::chrono::offset::Utc>",
-                        [
-                            TypespaceTrait::Clone,
-                            TypespaceTrait::Debug,
-                            TypespaceTrait::Serialize,
-                            TypespaceTrait::Deserialize,
-                            TypespaceTrait::Display,
-                            TypespaceTrait::FromStr,
-                            TypespaceTrait::Eq,
-                            TypespaceTrait::PartialEq,
-                            TypespaceTrait::Ord,
-                            TypespaceTrait::PartialOrd,
-                            TypespaceTrait::Hash,
-                            TypespaceTrait::JsonSchema08,
-                            TypespaceTrait::JsonSchema,
-                        ]
-                        .into_iter()
-                        .collect::<TypespaceTraitSet>(),
-                    ),
-                    metadata,
-                ))
-            }
-
             // ::std::net::IpAddr has no Default impl.
-            Some("ip") => Ok((
+            (Some("ip"), _) => Ok((
                 TypeEntry::new_native(
                     "::std::net::IpAddr",
                     [
@@ -922,7 +917,7 @@ impl TypeSpace {
                 metadata,
             )),
             // ::std::net::Ipv4Addr has no Default impl.
-            Some("ipv4") => Ok((
+            (Some("ipv4"), _) => Ok((
                 TypeEntry::new_native(
                     "::std::net::Ipv4Addr",
                     [
@@ -946,7 +941,7 @@ impl TypeSpace {
                 metadata,
             )),
             // ::std::net::Ipv6Addr has not Default impl.
-            Some("ipv6") => Ok((
+            (Some("ipv6"), _) => Ok((
                 TypeEntry::new_native(
                     "::std::net::Ipv6Addr",
                     [
@@ -972,7 +967,7 @@ impl TypeSpace {
 
             // Apply constaints when there is no format or the format isn't
             // one of the recognized values above.
-            other => {
+            (other, _) => {
                 if let Some(unhandled) = other {
                     debug!("treating a string format '{}' as a String", unhandled);
                 }

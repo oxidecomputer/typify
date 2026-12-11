@@ -35,6 +35,12 @@ Options:
           
           [possible values: generate, allow, deny]
 
+      --date-library <library>
+          Specify the library used to represent `date` and `date-time` formats
+          
+          [default: chrono]
+          [possible values: chrono, jiff, string]
+
   -h, --help
           Print help (see a summary with '-h')
 
