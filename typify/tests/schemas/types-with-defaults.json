@@ -86,6 +86,39 @@
         }
       }
     },
+    "NullDefaults": {
+      "type": "object",
+      "properties": {
+        "nullable_int": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "default": null
+        },
+        "nullable_bounded_int": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 10,
+          "default": null
+        },
+        "nullable_object": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "a": {
+              "type": "integer"
+            }
+          },
+          "default": null
+        }
+      }
+    },
     "UInt": {
       "type": "integer"
     },
