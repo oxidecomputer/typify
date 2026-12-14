@@ -126,10 +126,11 @@ pub struct TypeSpace {
     name_to_id: BTreeMap<String, TypeId>,
     ref_to_id: BTreeMap<RefKey, TypeId>,
 
-    /// The crates needed for native types: `chrono` and `uuid` for the string
-    /// formats it maps to them, and each crate an `x-rust-type` extension
-    /// names, at the version [`TypeSpaceSettings::with_crate`] declared for
-    /// it. Recorded on the `TypespaceBuilder` so the finalized typespace
+    /// The crates needed for native types: `uuid` and the date library
+    /// (`chrono` or `jiff`) for the string formats they map to, and each
+    /// crate an `x-rust-type` extension names, at the version
+    /// [`TypeSpaceSettings::with_crate`] declared for it.
+    /// Recorded on the `TypespaceBuilder` so the finalized typespace
     /// reports them with the crates of what typespace renders itself.
     dependencies: Vec<typespace::codespace::Dependency>,
 
@@ -158,6 +159,7 @@ impl Default for TypeSpace {
 pub struct TypeSpaceSettings {
     typespace: typespace::settings::Settings,
 
+    date_library: DateLibrary,
     unknown_crates: UnknownPolicy,
     crates: BTreeMap<String, CrateSpec>,
 
@@ -183,6 +185,7 @@ impl TypeSpaceSettings {
     pub fn new() -> Self {
         Self {
             typespace: baseline_typespace_settings(),
+            date_library: Default::default(),
             unknown_crates: Default::default(),
             crates: Default::default(),
             patch: Default::default(),
@@ -240,6 +243,20 @@ fn baseline_typespace_settings() -> typespace::settings::Settings {
 struct CrateSpec {
     version: CrateVers,
     rename: Option<String>,
+}
+
+/// The library a `date` or `date-time` string format is represented with.
+#[derive(Default, Debug, Clone, Copy, Eq, PartialEq, serde::Deserialize)]
+pub enum DateLibrary {
+    /// `chrono::naive::NaiveDate` and `chrono::DateTime<chrono::offset::Utc>`.
+    #[default]
+    Chrono,
+    /// `jiff::civil::Date` and `jiff::Timestamp`. Type generation is compatible
+    /// with versions 0.2 and 1.0; note that JsonSchema is only supported for 0.2
+    /// at present.
+    Jiff,
+    /// `String`s with no date format validation.
+    String,
 }
 
 /// Policy to apply to external types described by schema extensions whose
@@ -452,6 +469,13 @@ impl TypeSpaceSettings {
     /// [`Self::with_crate`]. The default value is `false`.
     pub fn with_unknown_crates(&mut self, policy: UnknownPolicy) -> &mut Self {
         self.unknown_crates = policy;
+        self
+    }
+
+    /// The library `date` and `date-time` string formats are represented
+    /// with. The default is [`DateLibrary::Chrono`].
+    pub fn with_date_library(&mut self, library: DateLibrary) -> &mut Self {
+        self.date_library = library;
         self
     }
 
