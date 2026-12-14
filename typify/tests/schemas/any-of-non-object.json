@@ -1,0 +1,144 @@
+{
+  "$comment": "anyOf subschemas that aren't mutually exclusive, where at most one subschema can be an object. The shapes follow ty, ruff and uv configuration schemas.",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "PythonPlatform": {
+      "description": "A free-form platform name, or one of the well-known ones.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "description": "Do not make any assumptions about the target platform.",
+          "const": "all"
+        },
+        {
+          "const": "linux"
+        }
+      ]
+    },
+    "LineWidth": {
+      "type": "integer",
+      "format": "uint16",
+      "minimum": 1
+    },
+    "DocstringCodeLineWidth": {
+      "anyOf": [
+        {
+          "description": "Wrap docstring code examples at a fixed line width.",
+          "oneOf": [
+            {
+              "$ref": "#/definitions/LineWidth"
+            }
+          ]
+        },
+        {
+          "description": "Respect the line length limit of the surrounding code.",
+          "const": "dynamic"
+        }
+      ]
+    },
+    "Requirement": {
+      "type": "string"
+    },
+    "BuildConstraint": {
+      "description": "A requirement, optionally accompanied by archive hashes.",
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Requirement"
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "hashes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "requirement": {
+              "$ref": "#/definitions/Requirement"
+            }
+          },
+          "required": [
+            "requirement",
+            "hashes"
+          ]
+        }
+      ]
+    },
+    "EnvKey": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "$schema"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^[A-Z_]+$"
+        }
+      ]
+    },
+    "Env": {
+      "description": "Map keys constrained by an anyOf, directly and through a reference.",
+      "type": "object",
+      "properties": {
+        "direct": {
+          "type": "object",
+          "propertyNames": {
+            "anyOf": [
+              {
+                "pattern": "^[^$]"
+              },
+              {
+                "enum": [
+                  "$schema",
+                  "$comment"
+                ]
+              }
+            ]
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "referenced": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/definitions/EnvKey"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "TwoObjects": {
+      "description": "Two subschemas can be objects, so this stays a struct of flattened members.",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "b": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
