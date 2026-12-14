@@ -569,6 +569,35 @@
           "pattern": ".+[a-z]$"
         }
       ]
+    },
+    "enum-with-incompatible-subschema": {
+      "$comment": "only the string subschema admits any of the enum values",
+      "enum": [
+        "north",
+        "south"
+      ],
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "enum-with-incompatible-type": {
+      "$comment": "none of the enum values is an integer so this is unsatisfiable",
+      "allOf": [
+        {
+          "enum": [
+            "north",
+            "south"
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
     }
   }
 }
