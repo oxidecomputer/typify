@@ -41,7 +41,9 @@ impl TypeSpace {
 
         let non_null = non_nulls.into_iter().next()?;
 
-        let (type_entry, _) = self.convert_option(type_name, metadata, non_null).ok()?;
+        let (type_entry, _) = self
+            .convert_option(type_name.option_inner(), metadata, non_null)
+            .ok()?;
 
         Some(type_entry)
     }
