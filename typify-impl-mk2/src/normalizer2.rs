@@ -181,6 +181,14 @@ impl Normalizer2 {
             .cloned()
             .collect::<Vec<_>>();
 
+        // If every subschema is unsatisfiable, so is this node.
+        if new_subs.is_empty() {
+            return Simplify2State::Progress {
+                node: Schemalet::new(SchemaletDetails::Nothing, metadata.clone()),
+                referenced: Vec::new(),
+            };
+        }
+
         // If we filtered out one or more subschemas as not satisfiable, then
         // we can simplify this node a bit.
         if new_subs.len() < subs.len() {
