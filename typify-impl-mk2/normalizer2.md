@@ -148,6 +148,38 @@ this metadata". It is a new `SchemaletDetails` variant, distinct from
 `ResolvedRef` so the policy pass can tell an author's indirection from
 ours. The old canonical form called these `Reference` and `Note`.
 
+### Constants fold (deferred 2026-12-16)
+
+A node with one instance is a `Constant`. That is the motivation, not
+the invariant: a string pinned by a pattern has one instance and no rule
+sees it. The promise is the list. These fold:
+
+- an exclusive `oneOf` of one constant;
+- `Value::Null`;
+- an array with `minItems` equal to `maxItems` and a constant in every
+  position;
+- an object with every property required, every property a constant,
+  and no additional properties allowed;
+- an integer or number whose inclusive `minimum` equals its `maximum`;
+- a string with `minLength` and `maxLength` both zero.
+
+So `{type: array, minItems: 1, maxItems: 1, items: {const: 42}}` is
+`const: [42]`. The 0..=1 version is not: it has two instances, and
+producing a `oneOf` of them means enumerating, which is not a rule and
+does not stay linear. Folding stops at one constant.
+
+Folding is its own pass after the fixpoint, not a simplify function. It
+reads final child form, and simplify functions never wait for a child.
+It walks bottom up. A node on a cycle is never a constant, since a
+constant has finite depth, so members of a non-trivial strongly
+connected component are skipped. The pass runs inside
+`to_normalized_graph`; normalized means folded.
+
+A sameness test to write with it: an `anyOf` of a fixed array of
+constants and a constant goes through type grouping as two arrays and
+folds afterwards. It must produce the same exclusive `oneOf` of
+constants as the enum spelled directly.
+
 Equivalent forms and the choice made for each. These are the decisions
 the sameness tests protect:
 
@@ -355,6 +387,8 @@ function or a rejection, not a quiet drop. Tracked in TASKS.md.
   (sound only after expansion is exhausted, so it adds an ordering
   constraint), or report an error naming the node. The error is simpler
   and the schema is almost certainly a mistake.
+- **Constant folding.** Deferred by ahl 2026-12-16. Listed under
+  "Constants fold"; nothing in the code yet.
 - **Dynamic reference targets.** The `RawDynamicRef` branch of
   `add_nodes` does not queue its target document the way the `RawRef`
   branch does. The end-of-`add_nodes` assertion catches the dangling case
