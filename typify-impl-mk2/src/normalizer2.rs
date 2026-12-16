@@ -7,8 +7,7 @@ use crate::{
     normalizer::SchemaletGraph,
     schemalet::{
         SchemaRef, Schemalet, SchemaletDetails, SchemaletMetadata, SchemaletValue,
-        SchemaletValueArray, SchemaletValueInteger, SchemaletValueNumber, SchemaletValueObject,
-        SchemaletValueString,
+        SchemaletValueArray, SchemaletValueObject,
     },
     typify::Result,
 };
@@ -31,10 +30,13 @@ impl Normalizer2 {
 
     pub(crate) fn to_normalized_graph(&mut self) {
         let mut pass = 0;
+        let mut next = self.graph.nodes.keys().cloned().collect::<Vec<_>>();
         loop {
             let mut changed = false;
             pass += 1;
-            debug!("simplifying... pass {pass}");
+            println!();
+            println!("simplifying... pass {pass}");
+            println!();
 
             // TODO 6/16/2026
             // As with the first version, we're just going to look at every
@@ -43,8 +45,8 @@ impl Normalizer2 {
             // We'll be able to get smarter here. As we modify a node, we can
             // update incoming edges to notify them that they might be able
             // to simplify.
-
-            let mut wip = self.graph.nodes.keys().cloned().collect::<Vec<_>>();
+            let mut wip = next;
+            next = Vec::new();
 
             for schema_ref in wip.drain(..) {
                 let schemalet = self.graph.get(&schema_ref);
@@ -53,28 +55,53 @@ impl Normalizer2 {
                 let result = self.simplify2(&schema_ref, schemalet);
                 println!("  result: {:?}", result);
                 match result {
-                    Simplify2State::Stuck => {}
+                    Simplify2State::Stuck => {
+                        next.push(schema_ref.clone());
+                    }
                     Simplify2State::Progress { node, referenced } => {
+                        next.push(schema_ref.clone());
+                        next.extend(referenced.iter().map(|(r, _)| r.clone()));
+
                         changed = true;
                         self.graph.nodes.insert(schema_ref.clone(), node);
                         self.graph.nodes.extend(referenced);
                     }
-                    Simplify2State::Done => {}
-                    Simplify2State::Observation { observations } => todo!(),
+                    Simplify2State::Done => {
+                        // Done implies Satisfiable
+                        let entry = self.observations.entry(schema_ref.clone()).or_default();
+                        if !entry.contains(&Observation::Satisfiable) {
+                            entry.push(Observation::Satisfiable);
+                            changed = true;
+                        }
+                    }
+                    Simplify2State::Observation { observations } => {
+                        let entry = self.observations.entry(schema_ref.clone()).or_default();
+                        for obs in observations {
+                            if !entry.contains(&obs) {
+                                entry.push(obs);
+                                changed = true;
+                            }
+                        }
+
+                        next.push(schema_ref.clone());
+                    }
                 }
             }
             if !changed {
                 break;
             }
         }
+
+        println!("next: {:?}", next);
         todo!()
     }
 
     fn simplify2(&self, schema_ref: &SchemaRef, schemalet: &Schemalet) -> Simplify2State {
         let metadata = &schemalet.metadata;
         match &schemalet.details {
-            SchemaletDetails::Anything => self.simplify2_anything(schema_ref, metadata),
-            SchemaletDetails::Nothing => self.simplify2_nothing(schema_ref, metadata),
+            SchemaletDetails::Anything => Simplify2State::Done,
+            SchemaletDetails::Nothing => Simplify2State::Done,
+
             SchemaletDetails::OneOf(subs) => self.simplify2_one_of(schema_ref, metadata, subs),
             SchemaletDetails::AnyOf(subs) => self.simplify2_any_of(schema_ref, metadata, subs),
             SchemaletDetails::AllOf(subs) => self.simplify2_all_of(schema_ref, metadata, subs),
@@ -144,7 +171,32 @@ impl Normalizer2 {
         metadata: &SchemaletMetadata,
         subs: &[SchemaRef],
     ) -> Simplify2State {
-        todo!()
+        if subs.is_empty() {
+            todo!("nothing");
+        }
+
+        let new_subs = subs
+            .iter()
+            .filter(|sub| !self.get_satisfiable(sub).is_no())
+            .cloned()
+            .collect::<Vec<_>>();
+
+        // If we filtered out one or more subschemas as not satisfiable, then
+        // we can simplify this node a bit.
+        if new_subs.len() < subs.len() {
+            return Simplify2State::Progress {
+                node: Schemalet::new(SchemaletDetails::AnyOf(new_subs), metadata.clone()),
+                referenced: Vec::new(),
+            };
+        }
+
+        // If there's only a single subschema, we can simplify to a wrapper.
+        if subs.len() == 1 {
+            todo!("need a note");
+        }
+
+        println!("anyOf stuck");
+        Simplify2State::Stuck
     }
 
     fn simplify2_all_of(
@@ -153,7 +205,45 @@ impl Normalizer2 {
         metadata: &SchemaletMetadata,
         subs: &[SchemaRef],
     ) -> Simplify2State {
-        todo!()
+        // If any subschema is unsatisfiable, then the entire allOf is
+        // unsatisfiable.
+        if subs.iter().any(|sub| self.get_satisfiable(sub).is_no()) {
+            return Simplify2State::Progress {
+                node: Schemalet::new(SchemaletDetails::Nothing, metadata.clone()),
+                referenced: Vec::new(),
+            };
+        }
+
+        // TODO 12/16/2026
+        // This should resolve the type through indirection rather than just
+        // checking the node itself.
+        let new_subs = subs
+            .iter()
+            .filter(|sub| !matches!(self.graph.get(sub).details, SchemaletDetails::Anything))
+            .cloned()
+            .collect::<Vec<_>>();
+
+        // If everything was Anything that this node becomes Anything.
+        if new_subs.is_empty() {
+            return Simplify2State::Progress {
+                node: Schemalet::new(SchemaletDetails::Anything, metadata.clone()),
+                referenced: Vec::new(),
+            };
+        }
+
+        // Filter out any subschemas that are "Anything" since they don't
+        // contribute to the allOf.
+        if new_subs.len() < subs.len() {
+            return Simplify2State::Progress {
+                node: Schemalet::new(SchemaletDetails::AllOf(new_subs), metadata.clone()),
+                referenced: Vec::new(),
+            };
+        }
+
+        println!("allOf stuck");
+        println!("  subschemas: {:?}", subs);
+        println!();
+        Simplify2State::Stuck
     }
 
     fn simplify2_not(
@@ -210,7 +300,11 @@ impl Normalizer2 {
         metadata: &SchemaletMetadata,
         value: &serde_json::Value,
     ) -> Simplify2State {
-        todo!()
+        println!(
+            "simplifying constant: {}",
+            serde_json::to_string_pretty(value).unwrap()
+        );
+        Simplify2State::Done
     }
 
     fn simplify2_exclusive_one_of(
@@ -281,24 +375,17 @@ impl Normalizer2 {
         schemalet_value: &SchemaletValue,
     ) -> Simplify2State {
         match schemalet_value {
-            SchemaletValue::Boolean => self.simplify2_boolean(schema_ref, metadata),
             SchemaletValue::Array(array) => self.simplify2_array(schema_ref, metadata, array),
             SchemaletValue::Object(object) => self.simplify2_object(schema_ref, metadata, object),
-            SchemaletValue::String(string) => self.simplify2_string(schema_ref, metadata, string),
-            SchemaletValue::Integer(integer) => {
-                self.simplify2_integer(schema_ref, metadata, integer)
-            }
-            SchemaletValue::Number(number) => self.simplify2_number(schema_ref, metadata, number),
-            SchemaletValue::Null => self.simplify2_null(schema_ref, metadata),
-        }
-    }
 
-    fn simplify2_boolean(
-        &self,
-        schema_ref: &SchemaRef,
-        metadata: &SchemaletMetadata,
-    ) -> Simplify2State {
-        todo!()
+            // TODO 12/16/2026
+            // Need to look for contraditions = Never
+            SchemaletValue::Boolean
+            | SchemaletValue::String(_)
+            | SchemaletValue::Integer(_)
+            | SchemaletValue::Number(_)
+            | SchemaletValue::Null => Simplify2State::Done,
+        }
     }
 
     /// An array in its normalized form should contain no (reachable)
@@ -490,6 +577,8 @@ impl Normalizer2 {
             })
             .collect::<Vec<_>>();
 
+        // If any required property is unsatisfiable, the object is
+        // unsatisfiable.
         if required.iter().any(Satisfiable::is_no) {
             return Simplify2State::Progress {
                 node: Schemalet::new(SchemaletDetails::Nothing, metadata.clone()),
@@ -502,41 +591,6 @@ impl Normalizer2 {
         } else {
             Simplify2State::Stuck
         }
-    }
-
-    fn simplify2_string(
-        &self,
-        schema_ref: &SchemaRef,
-        metadata: &SchemaletMetadata,
-        string: &SchemaletValueString,
-    ) -> Simplify2State {
-        todo!()
-    }
-
-    fn simplify2_integer(
-        &self,
-        schema_ref: &SchemaRef,
-        metadata: &SchemaletMetadata,
-        integer: &SchemaletValueInteger,
-    ) -> Simplify2State {
-        todo!()
-    }
-
-    fn simplify2_number(
-        &self,
-        schema_ref: &SchemaRef,
-        metadata: &SchemaletMetadata,
-        number: &SchemaletValueNumber,
-    ) -> Simplify2State {
-        todo!()
-    }
-
-    fn simplify2_null(
-        &self,
-        schema_ref: &SchemaRef,
-        metadata: &SchemaletMetadata,
-    ) -> Simplify2State {
-        todo!()
     }
 
     fn get_satisfiable(&self, schema_ref: &SchemaRef) -> Satisfiable {
