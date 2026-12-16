@@ -187,6 +187,11 @@ the sameness tests protect:
 - `prefixItems` absent versus empty: undecided.
 - a one-element prefix with `maxItems: 1` versus `items` with
   `maxItems: 1`: undecided.
+- a prefix array whose length range starts below the prefix length
+  stays one node with its range. typespace models it directly (a tuple
+  struct with optional trailing positions, 2026-12-16), so the
+  normalizer does not split it into a `oneOf` of fixed-length arrays,
+  and sameness with that hand-spelled `oneOf` is not promised.
 - exclusive versus inclusive bounds on integers: undecided.
 
 ## The variants
