@@ -146,6 +146,7 @@ impl Normalizer2 {
                 self.simplify2_yes_no(schema_ref, metadata, yes, no)
             }
             SchemaletDetails::StringOf(sub) => self.simplify2_string_of(schema_ref, metadata, sub),
+            SchemaletDetails::Wrapper(schema_ref) => todo!(),
         }
     }
 

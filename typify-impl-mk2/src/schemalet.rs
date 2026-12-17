@@ -145,6 +145,7 @@ pub enum SchemaletDetails {
     ResolvedDynamicRef(SchemaRef),
     YesNo { yes: SchemaRef, no: Vec<SchemaRef> },
     StringOf(SchemaRef),
+    Wrapper(SchemaRef),
 }
 
 #[derive(Debug, Clone, Serialize, Default)]
@@ -562,6 +563,7 @@ impl Schemalet {
             SchemaletDetails::StringOf(schema_ref) => {
                 simplify_string_of(metadata, done, schema_ref)
             }
+            SchemaletDetails::Wrapper(schema_ref) => todo!(),
         }
     }
 
@@ -615,6 +617,7 @@ impl Schemalet {
                 result
             }
             SchemaletDetails::StringOf(schema_ref) => vec![schema_ref.clone()],
+            SchemaletDetails::Wrapper(schema_ref) => vec![schema_ref.clone()],
         }
     }
 }
