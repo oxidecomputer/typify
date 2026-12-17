@@ -97,7 +97,11 @@ impl Normalizer2 {
             }
         }
 
-        println!("next: {:?}", next);
+        println!("done with");
+        for schema_ref in next {
+            let schemalet = self.graph.get(&schema_ref);
+            println!("  {}: {:?}", schema_ref, schemalet.details);
+        }
         todo!()
     }
 
