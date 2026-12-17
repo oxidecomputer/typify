@@ -1,7 +1,7 @@
 # Normalizer2
 
 Draft, 2026-12-12. This describes the design we're converging on for the
-second normalizer. The code in `src/normalizer2.rs` is behind it in
+second normalizer. The code in this directory is behind it in
 places; this doc should move with the code.
 
 The normalizer takes the schemalet graph that the bundler and schema layer

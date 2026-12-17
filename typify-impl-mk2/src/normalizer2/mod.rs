@@ -1,3 +1,5 @@
+//! The second normalizer. The design is in README.md beside this file.
+
 mod all_of;
 mod any_of;
 mod array;
@@ -141,22 +143,6 @@ impl Normalizer2 {
             }
             SchemaletDetails::StringOf(sub) => self.simplify2_string_of(schema_ref, metadata, sub),
         }
-    }
-
-    fn simplify2_anything(
-        &self,
-        schema_ref: &SchemaRef,
-        metadata: &SchemaletMetadata,
-    ) -> Simplify2State {
-        todo!()
-    }
-
-    fn simplify2_nothing(
-        &self,
-        schema_ref: &SchemaRef,
-        metadata: &SchemaletMetadata,
-    ) -> Simplify2State {
-        todo!()
     }
 
     fn simplify2_not(
