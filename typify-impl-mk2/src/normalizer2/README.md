@@ -394,6 +394,39 @@ function or a rejection, not a quiet drop. Tracked in TASKS.md.
   and the schema is almost certainly a mistake.
 - **Constant folding.** Deferred by ahl 2026-12-16. Listed under
   "Constants fold"; nothing in the code yet.
+- **Easy, then hard.** Idea from 2026-12-16, not adopted yet. The
+  phases are not "narrow" and "expand" but effort levels. The reason
+  expansion waits for quiescence is that its output size depends on
+  how far the cheap rules have already shrunk its inputs, and that
+  holds for anything expensive or growing: the `anyOf`/`oneOf`
+  permutation, `allOf` distribution over an exclusive `oneOf`, and
+  whatever negation becomes. One function per variant with an effort
+  argument instead of separate expand functions, and an outcome
+  distinct from `Stuck` meaning "I could proceed at a higher effort",
+  so the loop knows whether a hard pass is worth running and the
+  fixpoint check can tell a waiting node from a deferring one.
+- **Bounds instead of type sets.** Idea from 2026-12-16, not adopted
+  yet; pause until a simplify function needs it. `bound(node, depth)`
+  returns a conservative over-approximation of a node as a `Schemalet`,
+  computed on demand from current form and never stored. Depth is the
+  cycle guard and the effort knob: depth 0 is `Anything`; each step
+  through a reference or into a child spends one. Rules: `Anything`,
+  `Nothing`, `Constant` are themselves; a `Value` is itself with each
+  child replaced by its bound at depth minus one; `anyOf`, `oneOf`,
+  and the exclusive form are the union; `allOf` the conjunction;
+  `YesNo` its `yes`; `Not` is `Anything`; references and the wrapper
+  are the target's bound at depth minus one. Because rewrites preserve
+  meaning, a bound from any pass stays valid later. It replaces the
+  Types fact (`Satisfiable` stays a fact: it needs a witness, not a
+  bound) and lets a disjointness function on two bounds see
+  discriminators: objects requiring the same name with different
+  constants, a name required here and forbidden there, differing
+  constant prefixes. Unsure means not disjoint, and the hard phase
+  permutes. Example: in the 2019-09 meta-schema, `dependencies` is an
+  `anyOf` of `$recursiveRef: "#"` and `stringArray`; the root is an
+  `allOf` with `type: [object, boolean]` on one member, so depth 1 is
+  `Anything` and depth 2 is "object or boolean", disjoint from
+  `{array}` with no permutation.
 - **Negation.** Discussed 2026-12-16, no decision. The pieces on the
   table:
   - Pushing `not` through structure is free and meaning-preserving at
