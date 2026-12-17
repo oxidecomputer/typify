@@ -394,6 +394,33 @@ function or a rejection, not a quiet drop. Tracked in TASKS.md.
   and the schema is almost certainly a mistake.
 - **Constant folding.** Deferred by ahl 2026-12-16. Listed under
   "Constants fold"; nothing in the code yet.
+- **Negation.** Discussed 2026-12-16, no decision. The pieces on the
+  table:
+  - Pushing `not` through structure is free and meaning-preserving at
+    any point, not only on a finished child: De Morgan over `anyOf`,
+    `allOf`, `oneOf` (none, or two at once), the exclusive form (just
+    `allOf` of negations), `if`/`then`/`else`, and double negation.
+    A reference needs a memo from target to its negation node, or a
+    recursive target unrolls forever.
+  - Pushing `not` into a `Value`'s keywords is possible for bounds
+    (they flip), `required` (the property made forbidden), and
+    `properties`/`prefixItems` (the negation moves to the child), but
+    `const`/`enum`, `pattern`, `format`, `multipleOf`, `items`, and
+    `additionalProperties` have no positive form and would need new
+    negative keywords or a refusal.
+  - The alternative is to stop at a `Value` or `Constant` and keep the
+    negation as a leaf: `Not(X)` is `YesNo{yes: Anything, no: [X]}`,
+    and a `YesNo` that subtraction cannot reduce stays in normalized
+    form. It renders as a newtype over `yes` whose `Deserialize` fails
+    when any `no` deserializes from the same value; `yes: Anything` is
+    `serde_json::Value`. `allOf[{type: string}, {not: {enum: [..]}}]`
+    merges to `YesNo{yes: String, no: [enum]}`. This changes the
+    `YesNo` entry above from eliminated to allowed, and makes a
+    `YesNo` with `yes: Anything` overlap every other `anyOf` member.
+  - Not settled: whether `Not` is pushed early or waits for a finished
+    child; whether negation ever enters keywords; whether `YesNo` is a
+    normalized form. `not`/`if`/`then`/`else` are still dropped at the
+    schema layer.
 - **Dynamic reference targets.** The `RawDynamicRef` branch of
   `add_nodes` does not queue its target document the way the `RawRef`
   branch does. The end-of-`add_nodes` assertion catches the dangling case
