@@ -38,69 +38,21 @@ impl Normalizer2 {
     }
 
     pub(crate) fn to_normalized_graph(&mut self) {
-        let mut pass = 0;
         let mut next = self.graph.nodes.keys().cloned().collect::<Vec<_>>();
         loop {
-            let mut changed = false;
-            pass += 1;
-            println!();
-            println!("simplifying... pass {pass}");
-            println!();
+            // Make simplifying passes until nothing changes. The result is
+            // the set of nodes that are not yet fully simplified.
+            next = self.easy_passes(next);
 
-            // TODO 6/16/2026
-            // As with the first version, we're just going to look at every
-            // node every time. I need to think through termination conditions.
-            // TODO 12/11/2026
-            // We'll be able to get smarter here. As we modify a node, we can
-            // update incoming edges to notify them that they might be able
-            // to simplify.
-            let mut wip = next;
-            next = Vec::new();
-
-            for schema_ref in wip.drain(..) {
-                let schemalet = self.graph.get(&schema_ref);
-
-                println!("simplifying {}", schema_ref);
-                let result = self.simplify2(&schema_ref, schemalet);
-                println!("  result: {:?}", result);
-                match result {
-                    Simplify2State::Stuck => {
-                        next.push(schema_ref.clone());
-                    }
-                    Simplify2State::Progress { node, referenced } => {
-                        next.push(schema_ref.clone());
-                        next.extend(referenced.iter().map(|(r, _)| r.clone()));
-
-                        changed = true;
-                        self.graph.nodes.insert(schema_ref.clone(), node);
-                        self.graph.nodes.extend(referenced);
-                    }
-                    Simplify2State::Done => {
-                        // Done implies Satisfiable, except for Nothing, whose
-                        // form already says the opposite.
-                        if matches!(schemalet.details, SchemaletDetails::Nothing) {
-                            continue;
-                        }
-                        let entry = self.observations.entry(schema_ref.clone()).or_default();
-                        if !entry.contains(&Observation::Satisfiable) {
-                            entry.push(Observation::Satisfiable);
-                            changed = true;
-                        }
-                    }
-                    Simplify2State::Observation { observations } => {
-                        let entry = self.observations.entry(schema_ref.clone()).or_default();
-                        for obs in observations {
-                            if !entry.contains(&obs) {
-                                entry.push(obs);
-                                changed = true;
-                            }
-                        }
-
-                        next.push(schema_ref.clone());
-                    }
-                }
+            // If there's nothing left, then we're done.
+            if next.is_empty() {
+                return;
             }
-            if !changed {
+
+            // Take the first "hard" transformation of the graph that can be
+            // applied. If none can, then we've failed to make the graph
+            // conform to the termination criteria.
+            if !self.hard_step(&mut next) {
                 break;
             }
         }
@@ -124,6 +76,156 @@ impl Normalizer2 {
             );
         }
         todo!()
+    }
+
+    /// Easy passes over `wip` until a pass changes nothing. Returns the
+    /// nodes that are not done.
+    fn easy_passes(&mut self, mut next: Vec<SchemaRef>) -> Vec<SchemaRef> {
+        let mut pass = 0;
+        loop {
+            let mut changed = false;
+            pass += 1;
+            println!();
+            println!("simplifying... pass {pass}");
+            println!();
+
+            // TODO 6/16/2026
+            // As with the first version, we're just going to look at every
+            // node every time. I need to think through termination conditions.
+            // TODO 12/11/2026
+            // We'll be able to get smarter here. As we modify a node, we can
+            // update incoming edges to notify them that they might be able
+            // to simplify.
+            let mut wip = next;
+            next = Vec::new();
+
+            for schema_ref in wip.drain(..) {
+                let schemalet = self.graph.get(&schema_ref);
+
+                println!("simplifying {}", schema_ref);
+                let result = self.simplify2(&schema_ref, schemalet);
+                println!("  result: {:?}", result);
+                changed |= self.apply(schema_ref, result, &mut next);
+            }
+            if !changed {
+                return next;
+            }
+        }
+    }
+
+    /// Applies the hard outcome of the first node in `next` that has one.
+    /// Returns whether any node did.
+    fn hard_step(&mut self, next: &mut Vec<SchemaRef>) -> bool {
+        let Some(index) = next.iter().position(|schema_ref| {
+            !matches!(
+                self.simplify2_hard(schema_ref, self.graph.get(schema_ref)),
+                Simplify2State::Stuck
+            )
+        }) else {
+            return false;
+        };
+        let schema_ref = next.remove(index);
+        println!("hard step on {}", schema_ref);
+        let result = self.simplify2_hard(&schema_ref, self.graph.get(&schema_ref));
+        println!("  result: {:?}", result);
+        self.apply(schema_ref, result, next);
+        true
+    }
+
+    /// The hard rewrites: the ones whose output size depends on how far the
+    /// easy rewrites have already shrunk the graph. Only the combinators
+    /// have one. Forms that finish on their first easy visit never reach a
+    /// hard step, and forms the schema layer and `add_nodes` eliminate are
+    /// never in the graph.
+    fn simplify2_hard(&self, schema_ref: &SchemaRef, schemalet: &Schemalet) -> Simplify2State {
+        let metadata = &schemalet.metadata;
+        match &schemalet.details {
+            // TODO the permutation
+            SchemaletDetails::AnyOf(_) => Simplify2State::Stuck,
+            SchemaletDetails::OneOf(_) => Simplify2State::Stuck,
+            // TODO distribution and merging move here when they prove costly
+            SchemaletDetails::AllOf { .. } => Simplify2State::Stuck,
+
+            // Waiting on another node's fact; nothing about them is costly.
+            SchemaletDetails::Value(_)
+            | SchemaletDetails::ExclusiveOneOf(_)
+            | SchemaletDetails::YesNo { .. }
+            | SchemaletDetails::StringOf(_)
+            | SchemaletDetails::ResolvedRef(_)
+            | SchemaletDetails::ResolvedDynamicRef(_)
+            | SchemaletDetails::Wrapper(_) => Simplify2State::Stuck,
+
+            // Done on the first easy visit.
+            SchemaletDetails::Anything
+            | SchemaletDetails::Nothing
+            | SchemaletDetails::Constant(_) => {
+                unreachable!("{schema_ref} is done after its first easy visit: {metadata:?}")
+            }
+
+            // Resolved by add_nodes or dropped by the schema layer.
+            SchemaletDetails::RawRef(_)
+            | SchemaletDetails::RawDynamicRef(_)
+            | SchemaletDetails::Not(_)
+            | SchemaletDetails::IfThen(..)
+            | SchemaletDetails::IfThenElse(..) => {
+                unreachable!("{schema_ref} is never in the graph: {metadata:?}")
+            }
+        }
+    }
+
+    /// Applies one node's outcome to the graph and the facts table. Returns
+    /// whether anything changed. The node goes back onto `next` unless it
+    /// is done; new nodes go there too.
+    fn apply(
+        &mut self,
+        schema_ref: SchemaRef,
+        result: Simplify2State,
+        next: &mut Vec<SchemaRef>,
+    ) -> bool {
+        match result {
+            Simplify2State::Stuck => {
+                next.push(schema_ref);
+                false
+            }
+            Simplify2State::Progress { node, referenced } => {
+                next.push(schema_ref.clone());
+                next.extend(referenced.iter().map(|(r, _)| r.clone()));
+
+                self.graph.nodes.insert(schema_ref, node);
+                self.graph.nodes.extend(referenced);
+                true
+            }
+            Simplify2State::Done => {
+                // Done implies Satisfiable, except for Nothing, whose form
+                // already says the opposite.
+                if matches!(
+                    self.graph.get(&schema_ref).details,
+                    SchemaletDetails::Nothing
+                ) {
+                    return false;
+                }
+                self.observe(schema_ref, Observation::Satisfiable)
+            }
+            Simplify2State::Observation { observations } => {
+                let mut changed = false;
+                for observation in observations {
+                    changed |= self.observe(schema_ref.clone(), observation);
+                }
+                next.push(schema_ref);
+                changed
+            }
+        }
+    }
+
+    /// Records a fact about a node. Returns whether it is new.
+    fn observe(&mut self, schema_ref: SchemaRef, observation: Observation) -> bool {
+        let entry = self.observations.entry(schema_ref).or_default();
+        if entry.contains(&observation) {
+            false
+        } else {
+            entry.push(observation);
+            true
+        }
     }
 
     fn simplify2(&self, schema_ref: &SchemaRef, schemalet: &Schemalet) -> Simplify2State {
