@@ -211,24 +211,56 @@ impl Normalizer2 {
         Simplify2State::Done
     }
 
+    /// We already know that each subschema is independent. The only situation
+    /// in which we can simplify is if there are "Nothing" schemas embedded in
+    /// there. Or if we're able to winnow it down to a single case.
+    ///
+    /// We'll know that there is no possible additional simplification that
+    /// could be performed on this node once all its children report that they
+    /// affirmatively are satisfiable.
     fn simplify2_exclusive_one_of(
         &self,
         schema_ref: &SchemaRef,
         metadata: &SchemaletMetadata,
         subs: &[SchemaRef],
     ) -> Simplify2State {
-        // TODO 6/16/2026
-        // We already know that each subschema is independent. The only
-        // thing we could conceivably simplify is if there are
-        // "Nothing" schemas embedded in there. Or if we're able to
-        // winnow it down to a single case.
-        //
-        // We'll know that there is no possible additional
-        // simplification that could be performed on this node once all
-        // its children report that they affirmatively cannot Nothing
-        // (i.e. unsatisfiable).
+        // Eliminate unsatisfiable members.
+        let members = subs
+            .iter()
+            .filter(|sub| !self.get_satisfiable(sub).is_no())
+            .cloned()
+            .collect::<Vec<_>>();
 
-        Simplify2State::Stuck
+        // Every member is unsatisfiable.
+        if members.is_empty() {
+            return Simplify2State::Progress {
+                node: Schemalet::new(SchemaletDetails::Nothing, metadata.clone()),
+                referenced: Vec::new(),
+            };
+        }
+
+        // Drop the members that are unsatisfiable.
+        if members.len() < subs.len() {
+            return Simplify2State::Progress {
+                node: Schemalet::new(SchemaletDetails::ExclusiveOneOf(members), metadata.clone()),
+                referenced: Vec::new(),
+            };
+        }
+
+        if members.iter().all(|sub| self.get_satisfiable(sub).is_yes()) {
+            // If every member is satisfiable, we're done.
+            Simplify2State::Done
+        } else if members.iter().any(|sub| self.get_satisfiable(sub).is_yes())
+            && self.get_satisfiable(schema_ref).is_unknown()
+        {
+            // If *any* member is satisfiable then we know that this node
+            // is satisfiable (which we only state if we haven't already).
+            Simplify2State::Observation {
+                observations: vec![Observation::Satisfiable],
+            }
+        } else {
+            Simplify2State::Stuck
+        }
     }
 
     fn simplify2_resolved_ref(
