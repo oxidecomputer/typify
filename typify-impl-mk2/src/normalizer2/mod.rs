@@ -6,6 +6,8 @@ mod array;
 mod exclusive_one_of;
 mod object;
 mod one_of;
+#[cfg(test)]
+mod test_util;
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -330,32 +332,6 @@ impl Normalizer2 {
     }
 }
 
-#[cfg(test)]
-impl Normalizer2 {
-    /// A graph of named nodes with the given ones already known to be
-    /// satisfiable. Nodes that are `Nothing` need no entry: their form
-    /// says so.
-    fn test_graph<'a>(
-        nodes: impl IntoIterator<Item = (&'a str, SchemaletDetails)>,
-        satisfiable: &[&str],
-    ) -> Self {
-        let mut normalizer = Self::default();
-        for (name, details) in nodes {
-            normalizer.graph.nodes.insert(
-                SchemaRef::Id(name.to_string()),
-                Schemalet::from_details(details),
-            );
-        }
-        for name in satisfiable {
-            normalizer.observations.insert(
-                SchemaRef::Id(name.to_string()),
-                vec![Observation::Satisfiable],
-            );
-        }
-        normalizer
-    }
-}
-
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 enum Satisfiable {
     Yes,
@@ -399,21 +375,17 @@ enum Observation {
 
 #[cfg(test)]
 mod tests {
-    use super::Normalizer2;
-    use crate::schemalet::{SchemaRef, SchemaletDetails};
-
-    fn id(name: &str) -> SchemaRef {
-        SchemaRef::Id(name.to_string())
-    }
+    use super::test_util::{anything, dynamic_reference, graph, id, reference, wrapper};
+    use crate::schemalet::SchemaletDetails;
 
     #[test]
     fn resolve_follows_references_and_wrappers() {
-        let normalizer = Normalizer2::test_graph(
+        let normalizer = graph(
             [
-                ("a", SchemaletDetails::ResolvedRef(id("b"))),
-                ("b", SchemaletDetails::Wrapper(id("c"))),
-                ("c", SchemaletDetails::ResolvedDynamicRef(id("d"))),
-                ("d", SchemaletDetails::Anything),
+                ("a", reference("b")),
+                ("b", wrapper("c")),
+                ("c", dynamic_reference("d")),
+                ("d", anything()),
             ],
             &[],
         );
@@ -425,13 +397,7 @@ mod tests {
 
     #[test]
     fn resolve_stops_where_a_cycle_repeats() {
-        let normalizer = Normalizer2::test_graph(
-            [
-                ("a", SchemaletDetails::ResolvedRef(id("b"))),
-                ("b", SchemaletDetails::ResolvedRef(id("a"))),
-            ],
-            &[],
-        );
+        let normalizer = graph([("a", reference("b")), ("b", reference("a"))], &[]);
         let a = id("a");
         let (schema_ref, schemalet) = normalizer.resolve(&a);
         assert_eq!(*schema_ref, a);

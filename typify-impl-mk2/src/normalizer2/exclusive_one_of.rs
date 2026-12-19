@@ -60,22 +60,24 @@ impl Normalizer2 {
 #[cfg(test)]
 mod tests {
     use crate::{
-        normalizer2::{Normalizer2, Observation, Simplify2State},
-        schemalet::{SchemaRef, SchemaletDetails, SchemaletMetadata},
+        normalizer2::{
+            test_util::{anything, graph, id, nothing, xor},
+            Normalizer2, Observation, Simplify2State,
+        },
+        schemalet::{SchemaletDetails, SchemaletMetadata},
     };
 
-    fn id(name: &str) -> SchemaRef {
-        SchemaRef::Id(name.to_string())
-    }
-
     /// A graph with the named members and an `xor` node over all of them.
-    fn graph<'a>(
+    fn xor_graph<'a>(
         members: impl IntoIterator<Item = (&'a str, SchemaletDetails)>,
         satisfiable: &[&str],
     ) -> Normalizer2 {
         let members = members.into_iter().collect::<Vec<_>>();
-        let xor = SchemaletDetails::ExclusiveOneOf(members.iter().map(|(m, _)| id(m)).collect());
-        Normalizer2::test_graph(members.into_iter().chain([("xor", xor)]), satisfiable)
+        let names = members.iter().map(|(m, _)| *m).collect::<Vec<_>>();
+        graph(
+            members.into_iter().chain([("xor", xor(&names))]),
+            satisfiable,
+        )
     }
 
     fn simplify(normalizer: &Normalizer2, members: &[&str]) -> Simplify2State {
@@ -85,13 +87,7 @@ mod tests {
 
     #[test]
     fn unsatisfiable_member_is_removed() {
-        let normalizer = graph(
-            [
-                ("a", SchemaletDetails::Anything),
-                ("b", SchemaletDetails::Nothing),
-            ],
-            &["a"],
-        );
+        let normalizer = xor_graph([("a", anything()), ("b", nothing())], &["a"]);
         let Simplify2State::Progress { node, referenced } = simplify(&normalizer, &["a", "b"])
         else {
             panic!("expected progress");
@@ -105,13 +101,7 @@ mod tests {
 
     #[test]
     fn no_satisfiable_member_is_nothing() {
-        let normalizer = graph(
-            [
-                ("a", SchemaletDetails::Nothing),
-                ("b", SchemaletDetails::Nothing),
-            ],
-            &[],
-        );
+        let normalizer = xor_graph([("a", nothing()), ("b", nothing())], &[]);
         let Simplify2State::Progress { node, .. } = simplify(&normalizer, &["a", "b"]) else {
             panic!("expected progress");
         };
@@ -120,13 +110,7 @@ mod tests {
 
     #[test]
     fn all_members_satisfiable_is_done() {
-        let normalizer = graph(
-            [
-                ("a", SchemaletDetails::Anything),
-                ("b", SchemaletDetails::Anything),
-            ],
-            &["a", "b"],
-        );
+        let normalizer = xor_graph([("a", anything()), ("b", anything())], &["a", "b"]);
         assert!(matches!(
             simplify(&normalizer, &["a", "b"]),
             Simplify2State::Done
@@ -135,13 +119,7 @@ mod tests {
 
     #[test]
     fn one_satisfiable_member_makes_the_xor_satisfiable() {
-        let normalizer = graph(
-            [
-                ("a", SchemaletDetails::Anything),
-                ("b", SchemaletDetails::Anything),
-            ],
-            &["a"],
-        );
+        let normalizer = xor_graph([("a", anything()), ("b", anything())], &["a"]);
         assert!(matches!(
             simplify(&normalizer, &["a", "b"]),
             Simplify2State::Observation { observations } if observations == [Observation::Satisfiable]
@@ -150,13 +128,7 @@ mod tests {
 
     #[test]
     fn a_recorded_fact_is_not_emitted_again() {
-        let normalizer = graph(
-            [
-                ("a", SchemaletDetails::Anything),
-                ("b", SchemaletDetails::Anything),
-            ],
-            &["a", "xor"],
-        );
+        let normalizer = xor_graph([("a", anything()), ("b", anything())], &["a", "xor"]);
         assert!(matches!(
             simplify(&normalizer, &["a", "b"]),
             Simplify2State::Stuck
@@ -165,13 +137,7 @@ mod tests {
 
     #[test]
     fn unknown_members_are_stuck() {
-        let normalizer = graph(
-            [
-                ("a", SchemaletDetails::Anything),
-                ("b", SchemaletDetails::Anything),
-            ],
-            &[],
-        );
+        let normalizer = xor_graph([("a", anything()), ("b", anything())], &[]);
         assert!(matches!(
             simplify(&normalizer, &["a", "b"]),
             Simplify2State::Stuck

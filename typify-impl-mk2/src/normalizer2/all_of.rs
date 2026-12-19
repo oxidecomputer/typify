@@ -622,45 +622,20 @@ fn merge_arrays(
 
 #[cfg(test)]
 mod tests {
-    use std::collections::BTreeMap;
-
     use serde_json::json;
 
     use crate::{
-        normalizer2::{Normalizer2, Simplify2State},
+        normalizer2::{
+            test_util::{
+                any_of, anything, constant, graph, id, integer, number, object, string, xor,
+            },
+            Normalizer2, Simplify2State,
+        },
         schemalet::{
             SchemaRef, SchemaletDetails, SchemaletMetadata, SchemaletValue, SchemaletValueInteger,
-            SchemaletValueNumber, SchemaletValueObject, SchemaletValueString,
+            SchemaletValueObject, SchemaletValueString,
         },
     };
-
-    fn id(name: &str) -> SchemaRef {
-        SchemaRef::Id(name.to_string())
-    }
-
-    fn object(
-        properties: &[(&str, &str)],
-        required: &[&str],
-        additional: Option<&str>,
-    ) -> SchemaletDetails {
-        SchemaletDetails::Value(SchemaletValue::Object(SchemaletValueObject {
-            properties: properties
-                .iter()
-                .map(|(name, target)| (name.to_string(), id(target)))
-                .collect::<BTreeMap<_, _>>(),
-            required: required.iter().map(|r| r.to_string()).collect(),
-            additional_properties: additional.map(id),
-            ..Default::default()
-        }))
-    }
-
-    fn string(pattern: &[&str], min_length: Option<u64>) -> SchemaletDetails {
-        SchemaletDetails::Value(SchemaletValue::String(SchemaletValueString {
-            pattern: pattern.iter().map(|p| p.to_string()).collect(),
-            min_length,
-            ..Default::default()
-        }))
-    }
 
     fn simplify(
         normalizer: &Normalizer2,
@@ -699,12 +674,12 @@ mod tests {
 
     #[test]
     fn compatible_objects_merge() {
-        let normalizer = Normalizer2::test_graph(
+        let normalizer = graph(
             [
-                ("a", object(&[("x", "X")], &["x"], None)),
-                ("b", object(&[("y", "Y")], &[], None)),
-                ("X", SchemaletDetails::Anything),
-                ("Y", SchemaletDetails::Anything),
+                ("a", object().property("x", "X").required("x")),
+                ("b", object().property("y", "Y")),
+                ("X", anything()),
+                ("Y", anything()),
             ],
             &[],
         );
@@ -719,12 +694,12 @@ mod tests {
 
     #[test]
     fn a_shared_property_becomes_a_new_all_of() {
-        let normalizer = Normalizer2::test_graph(
+        let normalizer = graph(
             [
-                ("a", object(&[("x", "X1")], &[], None)),
-                ("b", object(&[("x", "X2")], &[], None)),
-                ("X1", SchemaletDetails::Anything),
-                ("X2", SchemaletDetails::Anything),
+                ("a", object().property("x", "X1")),
+                ("b", object().property("x", "X2")),
+                ("X1", anything()),
+                ("X2", anything()),
             ],
             &[],
         );
@@ -742,12 +717,12 @@ mod tests {
 
     #[test]
     fn a_property_meets_the_other_side_additional_properties() {
-        let normalizer = Normalizer2::test_graph(
+        let normalizer = graph(
             [
-                ("a", object(&[("x", "X")], &[], None)),
-                ("b", object(&[], &[], Some("Y"))),
-                ("X", SchemaletDetails::Anything),
-                ("Y", SchemaletDetails::Anything),
+                ("a", object().property("x", "X")),
+                ("b", object().additional("Y")),
+                ("X", anything()),
+                ("Y", anything()),
             ],
             &[],
         );
@@ -763,10 +738,10 @@ mod tests {
 
     #[test]
     fn strings_keep_both_patterns() {
-        let normalizer = Normalizer2::test_graph(
+        let normalizer = graph(
             [
-                ("a", string(&["^a"], Some(1))),
-                ("b", string(&["b$"], Some(3))),
+                ("a", string().pattern("^a").min_length(1)),
+                ("b", string().pattern("b$").min_length(3)),
             ],
             &[],
         );
@@ -781,33 +756,15 @@ mod tests {
 
     #[test]
     fn different_types_are_nothing() {
-        let normalizer = Normalizer2::test_graph(
-            [("a", object(&[], &[], None)), ("b", string(&[], None))],
-            &[],
-        );
+        let normalizer = graph([("a", object()), ("b", string())], &[]);
         let (details, _) = progress(simplify(&normalizer, &["a", "b"], None));
         assert!(matches!(details, SchemaletDetails::Nothing));
     }
 
     #[test]
     fn integer_and_number_merge_as_integer() {
-        let normalizer = Normalizer2::test_graph(
-            [
-                (
-                    "a",
-                    SchemaletDetails::Value(SchemaletValue::Integer(SchemaletValueInteger {
-                        minimum: Some(1.into()),
-                        ..Default::default()
-                    })),
-                ),
-                (
-                    "b",
-                    SchemaletDetails::Value(SchemaletValue::Number(SchemaletValueNumber {
-                        minimum: Some(5.0),
-                        ..Default::default()
-                    })),
-                ),
-            ],
+        let normalizer = graph(
+            [("a", integer().minimum(1)), ("b", number().minimum(5.0))],
             &[],
         );
         let (details, _) = progress(simplify(&normalizer, &["a", "b"], None));
@@ -821,10 +778,10 @@ mod tests {
 
     #[test]
     fn a_constant_that_satisfies_the_value_is_the_constant() {
-        let normalizer = Normalizer2::test_graph(
+        let normalizer = graph(
             [
-                ("c", SchemaletDetails::Constant(json!("abc"))),
-                ("s", string(&["^a"], Some(2))),
+                ("c", constant(json!("abc"))),
+                ("s", string().pattern("^a").min_length(2)),
             ],
             &[],
         );
@@ -834,11 +791,8 @@ mod tests {
 
     #[test]
     fn a_constant_that_fails_the_value_is_nothing() {
-        let normalizer = Normalizer2::test_graph(
-            [
-                ("c", SchemaletDetails::Constant(json!("a"))),
-                ("s", string(&[], Some(2))),
-            ],
+        let normalizer = graph(
+            [("c", constant(json!("a"))), ("s", string().min_length(2))],
             &[],
         );
         let (details, _) = progress(simplify(&normalizer, &["c", "s"], None));
@@ -847,15 +801,12 @@ mod tests {
 
     #[test]
     fn a_xor_member_distributes() {
-        let normalizer = Normalizer2::test_graph(
+        let normalizer = graph(
             [
-                ("a", string(&[], None)),
-                (
-                    "x",
-                    SchemaletDetails::ExclusiveOneOf(vec![id("s1"), id("s2")]),
-                ),
-                ("s1", string(&["1"], None)),
-                ("s2", string(&["2"], None)),
+                ("a", string()),
+                ("x", xor(&["s1", "s2"])),
+                ("s1", string().pattern("1")),
+                ("s2", string().pattern("2")),
             ],
             &[],
         );
@@ -877,13 +828,7 @@ mod tests {
 
     #[test]
     fn a_member_still_any_of_is_stuck() {
-        let normalizer = Normalizer2::test_graph(
-            [
-                ("a", string(&[], None)),
-                ("b", SchemaletDetails::AnyOf(vec![id("a")])),
-            ],
-            &[],
-        );
+        let normalizer = graph([("a", string()), ("b", any_of(&["a"]))], &[]);
         assert!(matches!(
             simplify(&normalizer, &["a", "b"], None),
             Simplify2State::Stuck
@@ -892,19 +837,19 @@ mod tests {
 
     #[test]
     fn one_member_becomes_a_wrapper() {
-        let normalizer = Normalizer2::test_graph([("a", string(&[], None))], &[]);
+        let normalizer = graph([("a", string())], &[]);
         let (details, _) = progress(simplify(&normalizer, &["a"], None));
         assert!(matches!(details, SchemaletDetails::Wrapper(r) if r == id("a")));
     }
 
     #[test]
     fn unevaluated_properties_fills_a_missing_additional_properties() {
-        let normalizer = Normalizer2::test_graph(
+        let normalizer = graph(
             [
-                ("a", object(&[("x", "X")], &[], None)),
-                ("b", object(&[("y", "Y")], &[], None)),
-                ("X", SchemaletDetails::Anything),
-                ("Y", SchemaletDetails::Anything),
+                ("a", object().property("x", "X")),
+                ("b", object().property("y", "Y")),
+                ("X", anything()),
+                ("Y", anything()),
             ],
             &[],
         );
@@ -914,12 +859,12 @@ mod tests {
 
     #[test]
     fn unevaluated_properties_yields_to_a_member_additional_properties() {
-        let normalizer = Normalizer2::test_graph(
+        let normalizer = graph(
             [
-                ("a", object(&[("x", "X")], &[], None)),
-                ("b", object(&[], &[], Some("Y"))),
-                ("X", SchemaletDetails::Anything),
-                ("Y", SchemaletDetails::Anything),
+                ("a", object().property("x", "X")),
+                ("b", object().additional("Y")),
+                ("X", anything()),
+                ("Y", anything()),
             ],
             &[],
         );
