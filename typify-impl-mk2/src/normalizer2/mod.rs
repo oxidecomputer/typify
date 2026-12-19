@@ -7,7 +7,7 @@ mod exclusive_one_of;
 mod object;
 mod one_of;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use log::debug;
 
@@ -273,6 +273,31 @@ impl Normalizer2 {
         }
     }
 
+    /// The node at the end of a chain of indirections, with its ref. Follows
+    /// `ResolvedRef`, `ResolvedDynamicRef`, and `Wrapper`. The result is one
+    /// of those only when the chain is a cycle, in which case it is the node
+    /// where the chain first repeats; a caller reading form treats that as
+    /// unknown. The metadata on the nodes passed over is dropped by design: a
+    /// caller reading form wants the target's keywords, and the policy pass
+    /// reads metadata from the graph.
+    fn resolve<'a>(&'a self, schema_ref: &'a SchemaRef) -> (&'a SchemaRef, &'a Schemalet) {
+        let mut seen = BTreeSet::new();
+        let mut current = schema_ref;
+        loop {
+            let schemalet = self.graph.get(current);
+            let target = match &schemalet.details {
+                SchemaletDetails::ResolvedRef(target)
+                | SchemaletDetails::ResolvedDynamicRef(target)
+                | SchemaletDetails::Wrapper(target) => target,
+                _ => return (current, schemalet),
+            };
+            if !seen.insert(current) {
+                return (current, schemalet);
+            }
+            current = target;
+        }
+    }
+
     fn get_satisfiable(&self, schema_ref: &SchemaRef) -> Satisfiable {
         if let Schemalet {
             details: SchemaletDetails::Nothing,
@@ -360,4 +385,49 @@ enum Simplify2State {
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 enum Observation {
     Satisfiable,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Normalizer2;
+    use crate::schemalet::{SchemaRef, SchemaletDetails};
+
+    fn id(name: &str) -> SchemaRef {
+        SchemaRef::Id(name.to_string())
+    }
+
+    #[test]
+    fn resolve_follows_references_and_wrappers() {
+        let normalizer = Normalizer2::test_graph(
+            [
+                ("a", SchemaletDetails::ResolvedRef(id("b"))),
+                ("b", SchemaletDetails::Wrapper(id("c"))),
+                ("c", SchemaletDetails::ResolvedDynamicRef(id("d"))),
+                ("d", SchemaletDetails::Anything),
+            ],
+            &[],
+        );
+        let a = id("a");
+        let (schema_ref, schemalet) = normalizer.resolve(&a);
+        assert_eq!(*schema_ref, id("d"));
+        assert!(matches!(schemalet.details, SchemaletDetails::Anything));
+    }
+
+    #[test]
+    fn resolve_stops_where_a_cycle_repeats() {
+        let normalizer = Normalizer2::test_graph(
+            [
+                ("a", SchemaletDetails::ResolvedRef(id("b"))),
+                ("b", SchemaletDetails::ResolvedRef(id("a"))),
+            ],
+            &[],
+        );
+        let a = id("a");
+        let (schema_ref, schemalet) = normalizer.resolve(&a);
+        assert_eq!(*schema_ref, a);
+        assert!(matches!(
+            schemalet.details,
+            SchemaletDetails::ResolvedRef(_)
+        ));
+    }
 }
