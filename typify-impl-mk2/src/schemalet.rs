@@ -126,7 +126,17 @@ pub enum SchemaletDetails {
     // Subschemas
     OneOf(Vec<SchemaRef>),
     AnyOf(Vec<SchemaRef>),
-    AllOf(Vec<SchemaRef>),
+    /// The members of an `allOf`, or the component groups of one schema
+    /// object (its own keywords, its `allOf`, its `anyOf`, its reference,
+    /// its enum), merged. `unevaluatedProperties` and `unevaluatedItems`
+    /// apply after the members are merged, to whatever no member
+    /// evaluated; they stay here until then because the object's own
+    /// `Value` cannot apply them while it is waiting on its siblings.
+    AllOf {
+        subs: Vec<SchemaRef>,
+        unevaluated_properties: Option<SchemaRef>,
+        unevaluated_items: Option<SchemaRef>,
+    },
     Not(SchemaRef),
     IfThen(SchemaRef, SchemaRef),
     IfThenElse(SchemaRef, SchemaRef, SchemaRef),
@@ -143,9 +153,23 @@ pub enum SchemaletDetails {
     ExclusiveOneOf(Vec<SchemaRef>),
     ResolvedRef(SchemaRef),
     ResolvedDynamicRef(SchemaRef),
-    YesNo { yes: SchemaRef, no: Vec<SchemaRef> },
+    YesNo {
+        yes: SchemaRef,
+        no: Vec<SchemaRef>,
+    },
     StringOf(SchemaRef),
     Wrapper(SchemaRef),
+}
+
+impl SchemaletDetails {
+    /// An `allOf` with no `unevaluatedProperties` or `unevaluatedItems`.
+    pub fn all_of(subs: Vec<SchemaRef>) -> Self {
+        Self::AllOf {
+            subs,
+            unevaluated_properties: None,
+            unevaluated_items: None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Default)]
@@ -409,7 +433,11 @@ impl Schemalet {
             SchemaletDetails::IfThenElse(..) => todo!(),
             SchemaletDetails::RawRef(_) => todo!(),
             SchemaletDetails::RawDynamicRef(_) => todo!(),
-            SchemaletDetails::AllOf(schema_refs) => {
+            SchemaletDetails::AllOf {
+                subs: schema_refs,
+                unevaluated_properties,
+                unevaluated_items,
+            } => {
                 if let Some(subschemas) = resolve_all(done, &schema_refs) {
                     println!("{}", serde_json::to_string_pretty(&subschemas).unwrap());
                     merge_all(metadata, subschemas, done)
@@ -434,7 +462,11 @@ impl Schemalet {
                     }
                     State::Stuck(Schemalet {
                         metadata,
-                        details: SchemaletDetails::AllOf(schema_refs),
+                        details: SchemaletDetails::AllOf {
+                            subs: schema_refs,
+                            unevaluated_properties,
+                            unevaluated_items,
+                        },
                     })
                 }
             }
@@ -571,9 +603,19 @@ impl Schemalet {
         match &self.details {
             SchemaletDetails::Anything => Vec::new(),
             SchemaletDetails::Nothing => Vec::new(),
-            SchemaletDetails::OneOf(schema_refs)
-            | SchemaletDetails::AnyOf(schema_refs)
-            | SchemaletDetails::AllOf(schema_refs) => schema_refs.clone(),
+            SchemaletDetails::OneOf(schema_refs) | SchemaletDetails::AnyOf(schema_refs) => {
+                schema_refs.clone()
+            }
+            SchemaletDetails::AllOf {
+                subs,
+                unevaluated_properties,
+                unevaluated_items,
+            } => subs
+                .iter()
+                .chain(unevaluated_properties)
+                .chain(unevaluated_items)
+                .cloned()
+                .collect(),
 
             SchemaletDetails::Not(schema_ref) => vec![schema_ref.clone()],
 
@@ -1193,7 +1235,7 @@ fn expand_any_of(
                 let merge_ref = SchemaRef::Merge(schema_refs.clone());
                 let merge = Schemalet {
                     metadata: Default::default(),
-                    details: SchemaletDetails::AllOf(schema_refs),
+                    details: SchemaletDetails::all_of(schema_refs),
                 };
 
                 new_work.push((merge_ref.clone(), merge));
@@ -1354,7 +1396,7 @@ fn merge_all(
             let new_schemaref = SchemaRef::Merge(refs.clone());
             let new_schemalet = Schemalet {
                 metadata: Default::default(),
-                details: SchemaletDetails::AllOf(refs.clone()),
+                details: SchemaletDetails::all_of(refs.clone()),
             };
 
             new_work.push((new_schemaref.clone(), new_schemalet));

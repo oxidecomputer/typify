@@ -9,6 +9,8 @@ impl Normalizer2 {
         schema_ref: &SchemaRef,
         metadata: &SchemaletMetadata,
         subs: &[SchemaRef],
+        unevaluated_properties: Option<&SchemaRef>,
+        unevaluated_items: Option<&SchemaRef>,
     ) -> Simplify2State {
         // If any subschema is unsatisfiable, then the entire allOf is
         // unsatisfiable.
@@ -40,7 +42,14 @@ impl Normalizer2 {
         // contribute to the allOf.
         if new_subs.len() < subs.len() {
             return Simplify2State::Progress {
-                node: Schemalet::new(SchemaletDetails::AllOf(new_subs), metadata.clone()),
+                node: Schemalet::new(
+                    SchemaletDetails::AllOf {
+                        subs: new_subs,
+                        unevaluated_properties: unevaluated_properties.cloned(),
+                        unevaluated_items: unevaluated_items.cloned(),
+                    },
+                    metadata.clone(),
+                ),
                 referenced: Vec::new(),
             };
         }

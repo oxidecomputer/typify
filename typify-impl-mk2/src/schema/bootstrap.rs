@@ -788,7 +788,7 @@ impl Schema {
             work,
             &id,
             "allOf",
-            schemalet::SchemaletDetails::AllOf,
+            schemalet::SchemaletDetails::all_of,
             all_of.as_ref(),
         );
         let any_of = Self::to_schemalet_subschemas(
@@ -865,7 +865,7 @@ impl Schema {
                 for (sref, details) in everything {
                     work.done(sref, schemalet::Schemalet::from_details(details));
                 }
-                schemalet::SchemaletDetails::AllOf(subs)
+                schemalet::SchemaletDetails::all_of(subs)
             }
         };
         let value = schemalet::Schemalet::new(details, metadata);

@@ -114,7 +114,17 @@ impl Normalizer2 {
 
             SchemaletDetails::OneOf(subs) => self.simplify2_one_of(schema_ref, metadata, subs),
             SchemaletDetails::AnyOf(subs) => self.simplify2_any_of(schema_ref, metadata, subs),
-            SchemaletDetails::AllOf(subs) => self.simplify2_all_of(schema_ref, metadata, subs),
+            SchemaletDetails::AllOf {
+                subs,
+                unevaluated_properties,
+                unevaluated_items,
+            } => self.simplify2_all_of(
+                schema_ref,
+                metadata,
+                subs,
+                unevaluated_properties.as_ref(),
+                unevaluated_items.as_ref(),
+            ),
             SchemaletDetails::Not(sub) => self.simplify2_not(schema_ref, metadata, sub),
             SchemaletDetails::IfThen(if_sub, then_sub) => {
                 self.simplify2_if_then(schema_ref, metadata, if_sub, then_sub)

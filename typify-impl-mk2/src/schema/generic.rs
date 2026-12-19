@@ -398,7 +398,7 @@ impl GenericSchema {
             work,
             &id,
             "allOf",
-            SchemaletDetails::AllOf,
+            SchemaletDetails::all_of,
             all_of.as_ref(),
         );
         let any_of = Self::to_schemalet_subschemas(
@@ -485,7 +485,7 @@ impl GenericSchema {
                 // This isn't quite right. We need to treat this kind of merge
                 // differently than a general allOf merge because here we need
                 // to consider unevaluatedItems and unevaluatedProperties.
-                SchemaletDetails::AllOf(subs)
+                SchemaletDetails::all_of(subs)
             }
         };
         let value = Schemalet::new(details, metadata);
