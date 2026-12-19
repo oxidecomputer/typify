@@ -454,6 +454,12 @@ function or a rejection, not a quiet drop. Tracked in TASKS.md.
     child; whether negation ever enters keywords; whether `YesNo` is a
     normalized form. `not`/`if`/`then`/`else` are still dropped at the
     schema layer.
+- **Exclusive allOf.** Future direction from ahl, 2026-12-19: an
+  `allOf` whose members are known to be independent (no shared
+  property names, no overlapping positions), so merging is a plain
+  union with no new `AllOf` nodes. The converter could render it as a
+  struct that flattens its member structs. Nothing in the loop needs
+  it yet.
 - **Dynamic reference targets.** The `RawDynamicRef` branch of
   `add_nodes` does not queue its target document the way the `RawRef`
   branch does. The end-of-`add_nodes` assertion catches the dangling case
