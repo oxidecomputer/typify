@@ -3,6 +3,7 @@
 mod all_of;
 mod any_of;
 mod array;
+mod debug;
 mod exclusive_one_of;
 mod object;
 mod one_of;
@@ -75,7 +76,11 @@ impl Normalizer2 {
                         self.graph.nodes.extend(referenced);
                     }
                     Simplify2State::Done => {
-                        // Done implies Satisfiable
+                        // Done implies Satisfiable, except for Nothing, whose
+                        // form already says the opposite.
+                        if matches!(schemalet.details, SchemaletDetails::Nothing) {
+                            continue;
+                        }
                         let entry = self.observations.entry(schema_ref.clone()).or_default();
                         if !entry.contains(&Observation::Satisfiable) {
                             entry.push(Observation::Satisfiable);
@@ -100,10 +105,23 @@ impl Normalizer2 {
             }
         }
 
+        println!();
         println!("done with");
+        println!();
+
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&self.to_json_schema_graph()).unwrap()
+        );
+
+        println!("next:");
         for schema_ref in next {
             let schemalet = self.graph.get(&schema_ref);
-            println!("  {}: {:?}", schema_ref, schemalet.details);
+            println!(
+                "  {}: {}",
+                schema_ref,
+                serde_json::to_string_pretty(&self.to_json_schema(&schema_ref, schemalet)).unwrap()
+            );
         }
         todo!()
     }
