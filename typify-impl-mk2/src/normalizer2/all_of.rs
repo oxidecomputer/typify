@@ -221,7 +221,7 @@ impl Normalizer2 {
 /// A new `allOf` of two schemas, appended to `referenced` under a `Merge`
 /// ref, which is what a property, position, or `items` constrained by both
 /// sides of a merge becomes.
-fn merge_pair(
+pub(super) fn merge_pair(
     a: &SchemaRef,
     b: &SchemaRef,
     referenced: &mut Vec<(SchemaRef, Schemalet)>,
