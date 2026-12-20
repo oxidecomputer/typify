@@ -217,7 +217,7 @@ pub enum SchemaletValue {
     Null,
 }
 
-#[derive(Serialize, Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Serialize, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum SchemaletType {
     Boolean,
     Array,

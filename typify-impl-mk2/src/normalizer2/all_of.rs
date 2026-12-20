@@ -1,9 +1,12 @@
 use std::collections::BTreeSet;
 
 use crate::{
-    normalizer2::{Normalizer2, Simplify2State},
+    normalizer2::{
+        form::{compatible_types, type_of},
+        Normalizer2, Simplify2State,
+    },
     schemalet::{
-        SchemaRef, Schemalet, SchemaletDetails, SchemaletMetadata, SchemaletType, SchemaletValue,
+        SchemaRef, Schemalet, SchemaletDetails, SchemaletMetadata, SchemaletValue,
         SchemaletValueArray, SchemaletValueInteger, SchemaletValueNumber, SchemaletValueObject,
         SchemaletValueString,
     },
@@ -97,7 +100,7 @@ impl Normalizer2 {
                 let mut next = Vec::new();
                 for group in groups {
                     for member in members {
-                        if self.trivially_incompatible(&group[0], member) {
+                        if self.disjoint(&group[0], member) {
                             continue;
                         }
                         let mut group = group.clone();
@@ -165,17 +168,6 @@ impl Normalizer2 {
         }
     }
 
-    /// Whether two members can be seen to be incompatible from their types
-    /// alone. An integer is a number, so those two are compatible.
-    fn trivially_incompatible(&self, a: &SchemaRef, b: &SchemaRef) -> bool {
-        let (_, a) = self.resolve(a);
-        let (_, b) = self.resolve(b);
-        match (type_of(&a.details), type_of(&b.details)) {
-            (Some(a), Some(b)) => !compatible_types(a, b),
-            _ => false,
-        }
-    }
-
     /// The intersection of two forms. A property, position, or `items`
     /// constrained by both sides becomes a new `allOf` node of the two,
     /// appended to `referenced` under a `Merge` ref.
@@ -224,182 +216,6 @@ impl Normalizer2 {
             (a, b) => unreachable!("types checked compatible above: {a:?} and {b:?}"),
         })
     }
-
-    /// Whether a constant satisfies a member's form, or `None` when a child
-    /// the check needs is still a combinator.
-    fn constant_satisfies(
-        &self,
-        constant: &serde_json::Value,
-        details: &SchemaletDetails,
-    ) -> Option<bool> {
-        let child = |constant: &serde_json::Value, schema_ref: &SchemaRef| {
-            let (_, schemalet) = self.resolve(schema_ref);
-            match &schemalet.details {
-                SchemaletDetails::Anything
-                | SchemaletDetails::Nothing
-                | SchemaletDetails::Constant(_)
-                | SchemaletDetails::Value(_)
-                | SchemaletDetails::ExclusiveOneOf(_) => {
-                    self.constant_satisfies(constant, &schemalet.details)
-                }
-                _ => None,
-            }
-        };
-
-        Some(match details {
-            SchemaletDetails::Anything => true,
-            SchemaletDetails::Nothing => false,
-            SchemaletDetails::Constant(c) => constant == c,
-
-            SchemaletDetails::ExclusiveOneOf(members) => {
-                let mut count = 0;
-                for member in members {
-                    if child(constant, member)? {
-                        count += 1;
-                    }
-                }
-                count == 1
-            }
-
-            SchemaletDetails::Value(SchemaletValue::Null) => constant.is_null(),
-            SchemaletDetails::Value(SchemaletValue::Boolean) => constant.is_boolean(),
-
-            SchemaletDetails::Value(SchemaletValue::Integer(iv)) => {
-                let Some(n) = constant.as_i64().or_else(|| {
-                    // JSON numbers that are integers but stored as f64
-                    constant
-                        .as_f64()
-                        .filter(|f| f.fract() == 0.0)
-                        .map(|f| f as i64)
-                }) else {
-                    return Some(false);
-                };
-                iv.minimum
-                    .as_ref()
-                    .is_none_or(|min| number_as_f64(min) <= n as f64)
-                    && iv
-                        .exclusive_minimum
-                        .as_ref()
-                        .is_none_or(|emin| number_as_f64(emin) < n as f64)
-            }
-
-            SchemaletDetails::Value(SchemaletValue::Number(nv)) => {
-                let Some(n) = constant.as_f64() else {
-                    return Some(false);
-                };
-                nv.minimum.is_none_or(|min| n >= min)
-                    && nv.exclusive_minimum.is_none_or(|emin| n > emin)
-                    && nv.maximum.is_none_or(|max| n <= max)
-                    && nv.exclusive_maximum.is_none_or(|emax| n < emax)
-                    && nv.multiple_of.is_none_or(|mo| (n / mo).fract() == 0.0)
-            }
-
-            SchemaletDetails::Value(SchemaletValue::String(sv)) => {
-                let Some(s) = constant.as_str() else {
-                    return Some(false);
-                };
-                let len = s.chars().count() as u64;
-                sv.min_length.is_none_or(|min| len >= min)
-                    && sv.max_length.is_none_or(|max| len <= max)
-                    && sv.pattern.iter().all(|pattern| {
-                        let re = regress::Regex::new(pattern).expect("invalid pattern in schema");
-                        re.find(s).is_some()
-                    })
-            }
-
-            SchemaletDetails::Value(SchemaletValue::Array(av)) => {
-                let Some(arr) = constant.as_array() else {
-                    return Some(false);
-                };
-                let len = arr.len() as u64;
-                if !av.min_items.is_none_or(|min| len >= min)
-                    || !av.max_items.is_none_or(|max| len <= max)
-                {
-                    return Some(false);
-                }
-                if av.unique_items == Some(true) {
-                    for i in 0..arr.len() {
-                        for j in (i + 1)..arr.len() {
-                            if arr[i] == arr[j] {
-                                return Some(false);
-                            }
-                        }
-                    }
-                }
-                // Validate prefix_items first, then items for the remainder.
-                let prefix = av.prefix_items.as_deref().unwrap_or(&[]);
-                for (item, schema_ref) in arr.iter().zip(prefix) {
-                    if !child(item, schema_ref)? {
-                        return Some(false);
-                    }
-                }
-                if let Some(items_ref) = &av.items {
-                    for item in arr.iter().skip(prefix.len()) {
-                        if !child(item, items_ref)? {
-                            return Some(false);
-                        }
-                    }
-                }
-                true
-            }
-
-            SchemaletDetails::Value(SchemaletValue::Object(ov)) => {
-                let Some(obj) = constant.as_object() else {
-                    return Some(false);
-                };
-                // Required properties must be present.
-                if ov.required.iter().any(|req| !obj.contains_key(req)) {
-                    return Some(false);
-                }
-                for (key, value) in obj {
-                    let schema_ref = match ov.properties.get(key) {
-                        Some(schema_ref) => schema_ref,
-                        None => match &ov.additional_properties {
-                            Some(schema_ref) => schema_ref,
-                            None => continue,
-                        },
-                    };
-                    if !child(value, schema_ref)? {
-                        return Some(false);
-                    }
-                }
-                true
-            }
-
-            _ => return None,
-        })
-    }
-}
-
-/// The type of a form, when it has exactly one.
-fn type_of(details: &SchemaletDetails) -> Option<SchemaletType> {
-    match details {
-        SchemaletDetails::Constant(value) => Some(match value {
-            serde_json::Value::Null => SchemaletType::Null,
-            serde_json::Value::Bool(_) => SchemaletType::Boolean,
-            serde_json::Value::Number(n) if n.is_i64() || n.is_u64() => SchemaletType::Integer,
-            serde_json::Value::Number(_) => SchemaletType::Number,
-            serde_json::Value::String(_) => SchemaletType::String,
-            serde_json::Value::Array(_) => SchemaletType::Array,
-            serde_json::Value::Object(_) => SchemaletType::Object,
-        }),
-        SchemaletDetails::Value(value) => Some(match value {
-            SchemaletValue::Boolean => SchemaletType::Boolean,
-            SchemaletValue::Array(_) => SchemaletType::Array,
-            SchemaletValue::Object(_) => SchemaletType::Object,
-            SchemaletValue::String(_) => SchemaletType::String,
-            SchemaletValue::Integer(_) => SchemaletType::Integer,
-            SchemaletValue::Number(_) => SchemaletType::Number,
-            SchemaletValue::Null => SchemaletType::Null,
-        }),
-        _ => None,
-    }
-}
-
-/// Equal types are compatible, and so are integer and number.
-fn compatible_types(a: SchemaletType, b: SchemaletType) -> bool {
-    use SchemaletType::*;
-    a == b || matches!((a, b), (Integer, Number) | (Number, Integer))
 }
 
 /// A new `allOf` of two schemas, appended to `referenced` under a `Merge`
@@ -449,7 +265,7 @@ fn tighter_max<T: PartialOrd + Copy>(a: Option<T>, b: Option<T>) -> Option<T> {
     }
 }
 
-fn number_as_f64(n: &serde_json::Number) -> f64 {
+pub(super) fn number_as_f64(n: &serde_json::Number) -> f64 {
     n.as_f64().expect("number should be representable as f64")
 }
 

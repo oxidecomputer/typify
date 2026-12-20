@@ -5,10 +5,12 @@ mod any_of;
 mod array;
 mod debug;
 mod exclusive_one_of;
+mod form;
 mod object;
 mod one_of;
 #[cfg(test)]
 mod test_util;
+mod yes_no;
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -278,7 +280,9 @@ impl Normalizer2 {
                 self.simplify2_yes_no(schema_ref, metadata, yes, no)
             }
             SchemaletDetails::StringOf(sub) => self.simplify2_string_of(schema_ref, metadata, sub),
-            SchemaletDetails::Wrapper(schema_ref) => todo!(),
+            SchemaletDetails::Wrapper(target) => {
+                self.simplify2_wrapper(schema_ref, metadata, target)
+            }
         }
     }
 
@@ -354,6 +358,25 @@ impl Normalizer2 {
         Simplify2State::Done
     }
 
+    /// A wrapper means what its target means, so it follows the target:
+    /// unsatisfiable when the target is, done once the target is known to
+    /// be satisfiable.
+    fn simplify2_wrapper(
+        &self,
+        _schema_ref: &SchemaRef,
+        metadata: &SchemaletMetadata,
+        target: &SchemaRef,
+    ) -> Simplify2State {
+        match self.get_satisfiable(target) {
+            Satisfiable::No => Simplify2State::Progress {
+                node: Schemalet::new(SchemaletDetails::Nothing, metadata.clone()),
+                referenced: Vec::new(),
+            },
+            Satisfiable::Yes => Simplify2State::Done,
+            Satisfiable::Unknown => Simplify2State::Stuck,
+        }
+    }
+
     fn simplify2_resolved_dynamic_ref(
         &self,
         schema_ref: &SchemaRef,
@@ -363,18 +386,6 @@ impl Normalizer2 {
         // TODO 12/11/2026
         // Not fully sure this is the right answer, but doing it for now.
         Simplify2State::Done
-    }
-
-    fn simplify2_yes_no(
-        &self,
-        schema_ref: &SchemaRef,
-        metadata: &SchemaletMetadata,
-        yes: &SchemaRef,
-        no: &[SchemaRef],
-    ) -> Simplify2State {
-        // TODO 12/19/2026
-        // Fill in next
-        Simplify2State::Stuck
     }
 
     fn simplify2_string_of(
