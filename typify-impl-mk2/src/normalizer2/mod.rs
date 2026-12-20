@@ -143,7 +143,7 @@ impl Normalizer2 {
         let metadata = &schemalet.metadata;
         match &schemalet.details {
             SchemaletDetails::AnyOf(subs) => self.expand2_any_of(schema_ref, metadata, subs),
-            SchemaletDetails::OneOf(_) => Simplify2State::Stuck,
+            SchemaletDetails::OneOf(subs) => self.expand2_one_of(schema_ref, metadata, subs),
             // TODO distribution and merging move here when they prove costly
             SchemaletDetails::AllOf { .. } => Simplify2State::Stuck,
 
