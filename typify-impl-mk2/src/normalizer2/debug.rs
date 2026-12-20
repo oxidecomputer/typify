@@ -1,4 +1,4 @@
-//! The graph rendered as JSON Schema, for reading the loop's state.
+//! The graph rendered as JSON Schema.
 //!
 //! Each node renders as its own schema and refers to its children by
 //! `$ref` on their ids, so the output is a `$defs`-like map with one entry
