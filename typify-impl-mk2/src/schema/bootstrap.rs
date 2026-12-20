@@ -8,7 +8,7 @@ use std::{
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    bundler::{Bundle, Context, Document, DocumentId, Error, Resolved, SchemaKind},
+    bundler::{Document, DocumentId, Error, Resolved, SchemaKind},
     schema::util::{ObjectOrBool, WorkQueue},
     schemalet::{self, SchemaletValueString},
 };
@@ -21,38 +21,91 @@ type SchemaOrBool = ObjectOrBool<Schema>;
 // per the spec.
 #[serde(deny_unknown_fields)]
 pub struct Schema {
-    #[serde(rename = "$schema", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "$schema",
+        default,
+        deserialize_with = "json_serde::deserialize_some",
+        skip_serializing_if = "Option::is_none"
+    )]
     schema: Option<String>,
-    #[serde(rename = "$id", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "$id",
+        default,
+        deserialize_with = "json_serde::deserialize_some",
+        skip_serializing_if = "Option::is_none"
+    )]
     id: Option<String>,
 
     // 2020-12 and later
-    #[serde(rename = "$dynamicAnchor", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "$dynamicAnchor",
+        default,
+        deserialize_with = "json_serde::deserialize_some",
+        skip_serializing_if = "Option::is_none"
+    )]
     dynamic_anchor: Option<String>,
-    #[serde(rename = "$dynamicRef", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "$dynamicRef",
+        default,
+        deserialize_with = "json_serde::deserialize_some",
+        skip_serializing_if = "Option::is_none"
+    )]
     dynamic_ref: Option<String>,
 
     // 2019-09 only
-    #[serde(rename = "$recursiveAnchor", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "$recursiveAnchor",
+        default,
+        deserialize_with = "json_serde::deserialize_some",
+        skip_serializing_if = "Option::is_none"
+    )]
     recursive_anchor: Option<bool>,
-    #[serde(rename = "$recursiveRef", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "$recursiveRef",
+        default,
+        deserialize_with = "json_serde::deserialize_some",
+        skip_serializing_if = "Option::is_none"
+    )]
     recursive_ref: Option<String>,
 
-    #[serde(rename = "$ref", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "$ref",
+        default,
+        deserialize_with = "json_serde::deserialize_some",
+        skip_serializing_if = "Option::is_none"
+    )]
     r#ref: Option<String>,
-    #[serde(rename = "$vocabulary", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "$vocabulary",
+        default,
+        deserialize_with = "json_serde::deserialize_some",
+        skip_serializing_if = "Option::is_none"
+    )]
     // TODO ignoring the validation of this one for now, and just using Value.
     vocabulary: Option<serde_json::Value>,
-    #[serde(rename = "$comment", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "$comment",
+        default,
+        deserialize_with = "json_serde::deserialize_some",
+        skip_serializing_if = "Option::is_none"
+    )]
     comment: Option<String>,
     // TODO I wonder if I should ignore defs since we never look at them?
     #[serde(rename = "$defs", default, skip_serializing_if = "BTreeMap::is_empty")]
     defs: BTreeMap<String, SchemaOrBool>,
 
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "json_serde::deserialize_some",
+        skip_serializing_if = "Option::is_none"
+    )]
     title: Option<String>,
 
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "json_serde::deserialize_some",
+        skip_serializing_if = "Option::is_none"
+    )]
     r#type: Option<Type>,
 
     // Objects
@@ -60,45 +113,105 @@ pub struct Schema {
     properties: BTreeMap<String, SchemaOrBool>,
     #[serde(
         rename = "additionalProperties",
+        default,
+        deserialize_with = "json_serde::deserialize_some",
         skip_serializing_if = "Option::is_none"
     )]
     additional_properties: Option<SchemaOrBool>,
-    #[serde(rename = "propertyNames", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "propertyNames",
+        default,
+        deserialize_with = "json_serde::deserialize_some",
+        skip_serializing_if = "Option::is_none"
+    )]
     property_names: Option<SchemaOrBool>,
 
     // Arrays
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "json_serde::deserialize_some",
+        skip_serializing_if = "Option::is_none"
+    )]
     items: Option<SchemaOrBool>,
-    #[serde(rename = "minItems", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "minItems",
+        default,
+        deserialize_with = "json_serde::deserialize_some",
+        skip_serializing_if = "Option::is_none"
+    )]
     min_items: Option<u64>,
-    #[serde(rename = "uniqueItems", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "uniqueItems",
+        default,
+        deserialize_with = "json_serde::deserialize_some",
+        skip_serializing_if = "Option::is_none"
+    )]
     unique_items: Option<bool>,
 
     // Subschemas
-    #[serde(rename = "allOf", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "allOf",
+        default,
+        deserialize_with = "json_serde::deserialize_some",
+        skip_serializing_if = "Option::is_none"
+    )]
     all_of: Option<NonEmpty<Vec<SchemaOrBool>>>,
-    #[serde(rename = "anyOf", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "anyOf",
+        default,
+        deserialize_with = "json_serde::deserialize_some",
+        skip_serializing_if = "Option::is_none"
+    )]
     any_of: Option<NonEmpty<Vec<SchemaOrBool>>>,
 
     // Strings
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "json_serde::deserialize_some",
+        skip_serializing_if = "Option::is_none"
+    )]
     pattern: Option<String>,
 
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "json_serde::deserialize_some",
+        skip_serializing_if = "Option::is_none"
+    )]
     format: Option<String>,
 
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "json_serde::deserialize_some",
+        skip_serializing_if = "Option::is_none"
+    )]
     deprecated: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "json_serde::deserialize_some",
+        skip_serializing_if = "Option::is_none"
+    )]
     default: Option<serde_json::Value>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "json_serde::deserialize_some",
+        skip_serializing_if = "Option::is_none"
+    )]
     r#enum: Option<Vec<serde_json::Value>>,
 
-    // In the real schema this probably needs to be something that can handle
-    // integers and floats, but a u64 here is fine for the bootstrap schema.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    // In the real schema these probably need to be something that can handle
+    // integers and floats, but an i64 here is fine for the bootstrap schema.
+    #[serde(
+        default,
+        deserialize_with = "json_serde::deserialize_some",
+        skip_serializing_if = "Option::is_none"
+    )]
     minimum: Option<i64>,
-    #[serde(rename = "exclusiveMinimum", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "exclusiveMinimum",
+        default,
+        deserialize_with = "json_serde::deserialize_some",
+        skip_serializing_if = "Option::is_none"
+    )]
     exclusive_minimum: Option<i64>,
 }
 
