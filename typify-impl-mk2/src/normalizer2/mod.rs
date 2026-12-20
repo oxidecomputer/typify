@@ -6,6 +6,7 @@ mod array;
 mod debug;
 mod exclusive_one_of;
 mod form;
+mod not;
 mod object;
 mod one_of;
 #[cfg(test)]
@@ -147,11 +148,13 @@ impl Normalizer2 {
             // TODO distribution and merging move here when they prove costly
             SchemaletDetails::AllOf { .. } => Simplify2State::Stuck,
 
-            // Waiting on another node's fact; nothing about them is costly.
+            // Waiting on another node's fact or form; nothing about them is
+            // costly.
             SchemaletDetails::Value(_)
             | SchemaletDetails::ExclusiveOneOf(_)
             | SchemaletDetails::YesNo { .. }
             | SchemaletDetails::StringOf(_)
+            | SchemaletDetails::Not(_)
             | SchemaletDetails::ResolvedRef(_)
             | SchemaletDetails::ResolvedDynamicRef(_)
             | SchemaletDetails::Wrapper(_) => Simplify2State::Stuck,
@@ -166,7 +169,6 @@ impl Normalizer2 {
             // Resolved by add_nodes or dropped by the schema layer.
             SchemaletDetails::RawRef(_)
             | SchemaletDetails::RawDynamicRef(_)
-            | SchemaletDetails::Not(_)
             | SchemaletDetails::IfThen(..)
             | SchemaletDetails::IfThenElse(..) => {
                 unreachable!("{schema_ref} is never in the graph: {metadata:?}")
@@ -284,15 +286,6 @@ impl Normalizer2 {
                 self.simplify2_wrapper(schema_ref, metadata, target)
             }
         }
-    }
-
-    fn simplify2_not(
-        &self,
-        schema_ref: &SchemaRef,
-        metadata: &SchemaletMetadata,
-        sub: &SchemaRef,
-    ) -> Simplify2State {
-        todo!()
     }
 
     fn simplify2_if_then(

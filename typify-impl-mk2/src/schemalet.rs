@@ -428,7 +428,13 @@ impl Schemalet {
                     })
                 }
             }
-            SchemaletDetails::Not(..) => todo!(),
+            // TODO 12/20/2026
+            // Added "not" support mid-way through converting to normalizer2.
+            // Do our best to ignore it here so we can make progress.
+            SchemaletDetails::Not(..) => State::Canonical(CanonicalSchemalet {
+                metadata,
+                details: CanonicalSchemaletDetails::Anything,
+            }),
             SchemaletDetails::IfThen(..) => todo!(),
             SchemaletDetails::IfThenElse(..) => todo!(),
             SchemaletDetails::RawRef(_) => todo!(),

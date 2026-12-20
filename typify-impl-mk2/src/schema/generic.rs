@@ -429,6 +429,12 @@ impl GenericSchema {
             (value_id, value)
         });
 
+        let not = not.as_ref().map(|subschema| {
+            let sub_id = id.append("not");
+            work.push(sub_id.id(), subschema);
+            (id.partial("not"), SchemaletDetails::Not(sub_id))
+        });
+
         let enum_values = enum_.as_ref().map(|values| {
             let enum_id = id.append("enum");
             let xxx = values
@@ -450,6 +456,7 @@ impl GenericSchema {
             all_of,
             any_of,
             one_of,
+            not,
             subref,
             dynref,
             enum_values,
