@@ -140,8 +140,7 @@ impl Normalizer2 {
     fn simplify2_hard(&self, schema_ref: &SchemaRef, schemalet: &Schemalet) -> Simplify2State {
         let metadata = &schemalet.metadata;
         match &schemalet.details {
-            // TODO the permutation
-            SchemaletDetails::AnyOf(_) => Simplify2State::Stuck,
+            SchemaletDetails::AnyOf(subs) => self.expand2_any_of(schema_ref, metadata, subs),
             SchemaletDetails::OneOf(_) => Simplify2State::Stuck,
             // TODO distribution and merging move here when they prove costly
             SchemaletDetails::AllOf { .. } => Simplify2State::Stuck,
@@ -373,7 +372,9 @@ impl Normalizer2 {
         yes: &SchemaRef,
         no: &[SchemaRef],
     ) -> Simplify2State {
-        todo!()
+        // TODO 12/19/2026
+        // Fill in next
+        Simplify2State::Stuck
     }
 
     fn simplify2_string_of(
