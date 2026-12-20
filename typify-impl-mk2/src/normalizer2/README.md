@@ -168,8 +168,9 @@ So `{type: array, minItems: 1, maxItems: 1, items: {const: 42}}` is
 producing a `oneOf` of them means enumerating, which is not a rule and
 does not stay linear. Folding stops at one constant.
 
-Folding is its own pass after the fixpoint, not a simplify function. It
-reads final child form, and simplify functions never wait for a child.
+Folding is its own pass, run once every node has its final form, not a
+simplify function: it reads child form, and simplify functions never
+wait for a child.
 It walks bottom up. A node on a cycle is never a constant, since a
 constant has finite depth, so members of a non-trivial strongly
 connected component are skipped. The pass runs inside
@@ -179,6 +180,20 @@ A sameness test to write with it: an `anyOf` of a fixed array of
 constants and a constant goes through type grouping as two arrays and
 folds afterwards. It must produce the same exclusive `oneOf` of
 constants as the enum spelled directly.
+
+### Synthetic nodes collapse (planned 2026-12-19)
+
+A synthetic ref (`Merge`, `YesNo`, a `Child` of either, a `Partial` type split)
+appears in the final graph only when its node is a form of its own: a merged
+object, a subtracted value, a permuted branch that did not reduce. One that
+ends as a wrapper, a one-member exclusive `oneOf`, or `Nothing` is scaffolding.
+A node under an input `Id` stays regardless of its form: consumers might
+reasonably expect to reference it.
+
+We remove these redundant nodes in a cleanup pass. Whereas the main pass (XXX
+name the pass?) modifies the node under examination, this pass modifies the
+referring node (i.e. parent nodes), the reference to the synthetic wrapper with
+the Id it references.
 
 Equivalent forms and the choice made for each. These are the decisions
 the sameness tests protect:
@@ -386,12 +401,12 @@ function or a rejection, not a quiet drop. Tracked in TASKS.md.
   `YesNo` the moment any of them reduces to one member.
 - **Equivalent forms.** The four undecided pairs under "Normalized form".
   Decide, state the choice there, write the sameness tests.
-- **Unknown satisfiability at the fixpoint.** `A: {required: [a],
-  properties: {a: A}}` has no finite witness and no simplify function can
-  prove it. Two choices: resolve every remaining unknown to `Nothing`
-  (sound only after expansion is exhausted, so it adds an ordering
-  constraint), or report an error naming the node. The error is simpler
-  and the schema is almost certainly a mistake.
+- **Satisfiability still unknown after every rewrite has run.**
+  `A: {required: [a], properties: {a: A}}` has no finite witness and no
+  simplify function can prove it. Two choices: resolve every remaining
+  unknown to `Nothing` (sound only after expansion is exhausted, so it
+  adds an ordering constraint), or report an error naming the node. The
+  error is simpler and the schema is almost certainly a mistake.
 - **Constant folding.** Deferred by ahl 2026-12-16. Listed under
   "Constants fold"; nothing in the code yet.
 - **Easy, then hard.** Idea from 2026-12-16, not adopted yet. The
@@ -403,8 +418,9 @@ function or a rejection, not a quiet drop. Tracked in TASKS.md.
   whatever negation becomes. One function per variant with an effort
   argument instead of separate expand functions, and an outcome
   distinct from `Stuck` meaning "I could proceed at a higher effort",
-  so the loop knows whether a hard pass is worth running and the
-  fixpoint check can tell a waiting node from a deferring one.
+  so the loop knows whether a hard pass is worth running, and when
+  nothing is left to try it can tell a waiting node from a deferring
+  one.
 - **Bounds instead of type sets.** Idea from 2026-12-16, not adopted
   yet; pause until a simplify function needs it. `bound(node, depth)`
   returns a conservative over-approximation of a node as a `Schemalet`,
@@ -427,33 +443,26 @@ function or a rejection, not a quiet drop. Tracked in TASKS.md.
   `allOf` with `type: [object, boolean]` on one member, so depth 1 is
   `Anything` and depth 2 is "object or boolean", disjoint from
   `{array}` with no permutation.
-- **Negation.** Discussed 2026-12-16, no decision. The pieces on the
-  table:
-  - Pushing `not` through structure is free and meaning-preserving at
-    any point, not only on a finished child: De Morgan over `anyOf`,
-    `allOf`, `oneOf` (none, or two at once), the exclusive form (just
-    `allOf` of negations), `if`/`then`/`else`, and double negation.
-    A reference needs a memo from target to its negation node, or a
-    recursive target unrolls forever.
-  - Pushing `not` into a `Value`'s keywords is possible for bounds
-    (they flip), `required` (the property made forbidden), and
-    `properties`/`prefixItems` (the negation moves to the child), but
-    `const`/`enum`, `pattern`, `format`, `multipleOf`, `items`, and
-    `additionalProperties` have no positive form and would need new
-    negative keywords or a refusal.
-  - The alternative is to stop at a `Value` or `Constant` and keep the
-    negation as a leaf: `Not(X)` is `YesNo{yes: Anything, no: [X]}`,
-    and a `YesNo` that subtraction cannot reduce stays in normalized
-    form. It renders as a newtype over `yes` whose `Deserialize` fails
-    when any `no` deserializes from the same value; `yes: Anything` is
-    `serde_json::Value`. `allOf[{type: string}, {not: {enum: [..]}}]`
-    merges to `YesNo{yes: String, no: [enum]}`. This changes the
-    `YesNo` entry above from eliminated to allowed, and makes a
-    `YesNo` with `yes: Anything` overlap every other `anyOf` member.
-  - Not settled: whether `Not` is pushed early or waits for a finished
-    child; whether negation ever enters keywords; whether `YesNo` is a
-    normalized form. `not`/`if`/`then`/`else` are still dropped at the
-    schema layer.
+- **Negation.** Decided 2026-12-19: `Not(leaf)` is a normalized form.
+  Negation pushes through structure, where it is free and
+  meaning-preserving: De Morgan over `anyOf`, `allOf`, `oneOf` (none,
+  or two at once), the exclusive form (`allOf` of negations),
+  `if`/`then`/`else`, double negation, and a reference via a memo from
+  target to its negation node. It pushes into a value only where the
+  result has a finite positive form: a bare type becomes the xor of the
+  other types (except `integer`, whose complement includes non-integral
+  numbers), bounds flip, a required name becomes the name forbidden,
+  `properties` and `prefixItems` move the negation to the child. What
+  remains, `pattern`, `format`, `multipleOf`, constants, `items`,
+  `additionalProperties`, `not integer`, stays as `Not(X)` with `X` a
+  normalized leaf, and the converter renders it as a newtype whose
+  deserializer rejects what `X` accepts. A `YesNo` that subtraction
+  cannot reduce rewrites to `yes` with `Not(no)` pushed to where it
+  applies, as `subtract_objects` does for a `no` that constrains a
+  property: the branch that keeps the name gets `allOf` of the `yes`
+  schema and `Not` of the `no` schema, or the type complement when
+  that is finite. Not yet built: the `Not` simplify function and the
+  reference memo; `not` is still dropped at the schema layer.
 - **Exclusive allOf.** Future direction from ahl, 2026-12-19: an
   `allOf` whose members are known to be independent (no shared
   property names, no overlapping positions), so merging is a plain
