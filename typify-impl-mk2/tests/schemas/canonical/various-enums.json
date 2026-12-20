@@ -175,14 +175,6 @@
     }
   ],
   [
-    "http://localhost/#/$defs/EmptyObject/properties/prop/enum",
-    {
-      "details": {
-        "Note": "http://localhost/#/$defs/EmptyObject/properties/prop/enum/0"
-      }
-    }
-  ],
-  [
     "http://localhost/#/$defs/EmptyObject/properties/prop/enum/0",
     {
       "details": {
@@ -243,7 +235,19 @@
     }
   ],
   [
+    "http://localhost/#/$defs/NeverEver/not",
+    {
+      "details": "Anything"
+    }
+  ],
+  [
     "http://localhost/#/$defs/NeverEverForever",
+    {
+      "details": "Anything"
+    }
+  ],
+  [
+    "http://localhost/#/$defs/NeverEverForever/not",
     {
       "details": "Anything"
     }
@@ -532,8 +536,7 @@
           "typ": null,
           "subschemas": [
             "http://localhost/#/$defs/option-anyof-const/anyOf/0",
-            "http://localhost/#/$defs/option-anyof-const/anyOf/1",
-            "<merge> [\n  http://localhost/#/$defs/option-anyof-const/anyOf/0\n  http://localhost/#/$defs/option-anyof-const/anyOf/1\n]"
+            "http://localhost/#/$defs/option-anyof-const/anyOf/1"
           ]
         }
       }
@@ -552,7 +555,9 @@
   [
     "http://localhost/#/$defs/option-anyof-const/anyOf/1",
     {
-      "details": "Anything"
+      "details": {
+        "Constant": null
+      }
     }
   ],
   [
@@ -563,7 +568,7 @@
           "typ": null,
           "subschemas": [
             "http://localhost/#/$defs/option-anyof-enum/anyOf/0",
-            "http://localhost/#/$defs/option-anyof-enum/anyOf/1/enum/0"
+            "http://localhost/#/$defs/option-anyof-enum/anyOf/1"
           ]
         }
       }
@@ -581,14 +586,6 @@
   ],
   [
     "http://localhost/#/$defs/option-anyof-enum/anyOf/1",
-    {
-      "details": {
-        "Note": "http://localhost/#/$defs/option-anyof-enum/anyOf/1/enum/0"
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/option-anyof-enum/anyOf/1/enum/0",
     {
       "details": {
         "Constant": null
@@ -654,7 +651,9 @@
   [
     "http://localhost/#/$defs/option-oneof-const/oneOf/1",
     {
-      "details": "Anything"
+      "details": {
+        "Constant": null
+      }
     }
   ],
   [
@@ -665,7 +664,7 @@
           "typ": null,
           "subschemas": [
             "http://localhost/#/$defs/option-oneof-enum/oneOf/0",
-            "http://localhost/#/$defs/option-oneof-enum/oneOf/1/enum/0"
+            "http://localhost/#/$defs/option-oneof-enum/oneOf/1"
           ]
         }
       }
@@ -683,14 +682,6 @@
   ],
   [
     "http://localhost/#/$defs/option-oneof-enum/oneOf/1",
-    {
-      "details": {
-        "Note": "http://localhost/#/$defs/option-oneof-enum/oneOf/1/enum/0"
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/option-oneof-enum/oneOf/1/enum/0",
     {
       "details": {
         "Constant": null
@@ -1264,15 +1255,11 @@
   [
     "<merge> [\n  http://localhost/#/$defs/option-anyof-const/anyOf/0\n  http://localhost/#/$defs/option-anyof-const/anyOf/1\n]",
     {
-      "details": {
-        "Value": {
-          "String": {}
-        }
-      }
+      "details": "Nothing"
     }
   ],
   [
-    "<merge> [\n  http://localhost/#/$defs/option-anyof-enum/anyOf/0\n  http://localhost/#/$defs/option-anyof-enum/anyOf/1/enum/0\n]",
+    "<merge> [\n  http://localhost/#/$defs/option-anyof-enum/anyOf/0\n  http://localhost/#/$defs/option-anyof-enum/anyOf/1\n]",
     {
       "details": "Nothing"
     }
@@ -1406,7 +1393,7 @@
     }
   ],
   [
-    "<yes/no> [\n  http://localhost/#/$defs/option-anyof-enum/anyOf/0\n  http://localhost/#/$defs/option-anyof-enum/anyOf/1/enum/0\n]",
+    "<yes/no> [\n  http://localhost/#/$defs/option-anyof-enum/anyOf/0\n  http://localhost/#/$defs/option-anyof-enum/anyOf/1\n]",
     {
       "details": {
         "Reference": "http://localhost/#/$defs/option-anyof-enum/anyOf/0"
@@ -1414,10 +1401,10 @@
     }
   ],
   [
-    "<yes/no> [\n  http://localhost/#/$defs/option-anyof-enum/anyOf/1/enum/0\n  http://localhost/#/$defs/option-anyof-enum/anyOf/0\n]",
+    "<yes/no> [\n  http://localhost/#/$defs/option-anyof-enum/anyOf/1\n  http://localhost/#/$defs/option-anyof-enum/anyOf/0\n]",
     {
       "details": {
-        "Reference": "http://localhost/#/$defs/option-anyof-enum/anyOf/1/enum/0"
+        "Reference": "http://localhost/#/$defs/option-anyof-enum/anyOf/1"
       }
     }
   ],
@@ -1454,7 +1441,7 @@
     }
   ],
   [
-    "<yes/no> [\n  http://localhost/#/$defs/option-oneof-enum/oneOf/0\n  http://localhost/#/$defs/option-oneof-enum/oneOf/1/enum/0\n]",
+    "<yes/no> [\n  http://localhost/#/$defs/option-oneof-enum/oneOf/0\n  http://localhost/#/$defs/option-oneof-enum/oneOf/1\n]",
     {
       "details": {
         "Reference": "http://localhost/#/$defs/option-oneof-enum/oneOf/0"
@@ -1462,10 +1449,10 @@
     }
   ],
   [
-    "<yes/no> [\n  http://localhost/#/$defs/option-oneof-enum/oneOf/1/enum/0\n  http://localhost/#/$defs/option-oneof-enum/oneOf/0\n]",
+    "<yes/no> [\n  http://localhost/#/$defs/option-oneof-enum/oneOf/1\n  http://localhost/#/$defs/option-oneof-enum/oneOf/0\n]",
     {
       "details": {
-        "Reference": "http://localhost/#/$defs/option-oneof-enum/oneOf/1/enum/0"
+        "Reference": "http://localhost/#/$defs/option-oneof-enum/oneOf/1"
       }
     }
   ],
@@ -1702,10 +1689,10 @@
     }
   ],
   [
-    "<yes/no> [\n  <merge> [\n  http://localhost/#/$defs/option-anyof-enum/anyOf/0\n  http://localhost/#/$defs/option-anyof-enum/anyOf/1/enum/0\n]\n]",
+    "<yes/no> [\n  <merge> [\n  http://localhost/#/$defs/option-anyof-enum/anyOf/0\n  http://localhost/#/$defs/option-anyof-enum/anyOf/1\n]\n]",
     {
       "details": {
-        "Reference": "<merge> [\n  http://localhost/#/$defs/option-anyof-enum/anyOf/0\n  http://localhost/#/$defs/option-anyof-enum/anyOf/1/enum/0\n]"
+        "Reference": "<merge> [\n  http://localhost/#/$defs/option-anyof-enum/anyOf/0\n  http://localhost/#/$defs/option-anyof-enum/anyOf/1\n]"
       }
     }
   ],

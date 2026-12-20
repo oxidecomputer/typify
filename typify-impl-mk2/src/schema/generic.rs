@@ -56,9 +56,18 @@ pub struct GenericSchema {
     pub description: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub examples: Option<Vec<::serde_json::Value>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "json_serde::deserialize_some",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub default: Option<::serde_json::Value>,
-    #[serde(rename = "const", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "const",
+        default,
+        deserialize_with = "json_serde::deserialize_some",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub const_: Option<::serde_json::Value>,
     #[serde(rename = "enum", skip_serializing_if = "Option::is_none")]
     pub enum_: Option<Vec<::serde_json::Value>>,
@@ -435,21 +444,44 @@ impl GenericSchema {
             (id.partial("not"), SchemaletDetails::Not(sub_id))
         });
 
-        let enum_values = enum_.as_ref().map(|values| {
-            let enum_id = id.append("enum");
-            let xxx = values
-                .iter()
-                .enumerate()
-                .map(|(ii, value)| {
-                    let value_id = enum_id.append(&ii.to_string());
-                    let value = Schemalet::from_details(SchemaletDetails::Constant(value.clone()));
-                    work.done(value_id.clone(), value);
-                    value_id
-                })
-                .collect();
-            let value = SchemaletDetails::ExclusiveOneOf(xxx);
-            (enum_id, value)
-        });
+        let enum_values = match (enum_.as_ref(), const_.as_ref()) {
+            (Some(enum_values), Some(const_value)) if !enum_values.contains(const_value) => {
+                let enum_id = id.append("enum");
+                Some((enum_id, SchemaletDetails::Nothing))
+            }
+            (_, Some(const_value)) => {
+                let enum_id = id.append("const");
+                Some((enum_id, SchemaletDetails::Constant(const_value.clone())))
+            }
+            (Some(enum_values), None) => {
+                let enum_id = id.append("enum");
+                match &enum_values[..] {
+                    [] => Some((enum_id, SchemaletDetails::Nothing)),
+                    [single_value] => {
+                        let value_id = enum_id.append("0");
+                        let value = SchemaletDetails::Constant(single_value.clone());
+                        Some((value_id, value))
+                    }
+                    enum_values => {
+                        let values = enum_values
+                            .iter()
+                            .enumerate()
+                            .map(|(ii, value)| {
+                                let value_id = enum_id.append(&ii.to_string());
+                                let value = Schemalet::from_details(SchemaletDetails::Constant(
+                                    value.clone(),
+                                ));
+                                work.done(value_id.clone(), value);
+                                value_id
+                            })
+                            .collect();
+                        let value = SchemaletDetails::ExclusiveOneOf(values);
+                        Some((enum_id, value))
+                    }
+                }
+            }
+            (None, None) => None,
+        };
 
         let everything = [
             concrete_value,

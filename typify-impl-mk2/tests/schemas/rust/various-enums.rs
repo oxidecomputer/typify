@@ -341,13 +341,44 @@ impl ::std::convert::From<i64> for OneOfTypes {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(untagged)]
 pub enum OptionAnyofConst {
-    Variant0(::std::string::String),
-    Variant1(::serde_json::Value),
-    Variant2(::std::string::String),
+    String(::std::string::String),
+    Null(OptionAnyofConstNull),
 }
-impl ::std::convert::From<::serde_json::Value> for OptionAnyofConst {
-    fn from(value: ::serde_json::Value) -> Self {
-        Self::Variant1(value)
+impl ::std::convert::From<OptionAnyofConstNull> for OptionAnyofConst {
+    fn from(value: OptionAnyofConstNull) -> Self {
+        Self::Null(value)
+    }
+}
+#[derive(Clone, Debug)]
+pub struct OptionAnyofConstNull;
+impl ::serde::Serialize for OptionAnyofConstNull {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: ::serde::Serializer,
+    {
+        ::serde_json::Value::Null.serialize(serializer)
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for OptionAnyofConstNull {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        let expected = ::serde_json::Value::Null;
+        let value: ::serde_json::Value = ::serde::Deserialize::deserialize(
+            deserializer,
+        )?;
+        if value != expected {
+            return Err(
+                ::serde::de::Error::custom(
+                    format!(
+                        "expected unit struct value {}, found {}", "null",
+                        ::serde_json::to_string(& value).unwrap()
+                    ),
+                ),
+            );
+        }
+        Ok(OptionAnyofConstNull)
     }
 }
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
@@ -407,12 +438,44 @@ impl ::std::convert::From<()> for OptionAnyofNull {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(untagged)]
 pub enum OptionOneofConst {
-    Variant0(::std::string::String),
-    Variant1(::serde_json::Value),
+    String(::std::string::String),
+    Null(OptionOneofConstNull),
 }
-impl ::std::convert::From<::serde_json::Value> for OptionOneofConst {
-    fn from(value: ::serde_json::Value) -> Self {
-        Self::Variant1(value)
+impl ::std::convert::From<OptionOneofConstNull> for OptionOneofConst {
+    fn from(value: OptionOneofConstNull) -> Self {
+        Self::Null(value)
+    }
+}
+#[derive(Clone, Debug)]
+pub struct OptionOneofConstNull;
+impl ::serde::Serialize for OptionOneofConstNull {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: ::serde::Serializer,
+    {
+        ::serde_json::Value::Null.serialize(serializer)
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for OptionOneofConstNull {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        let expected = ::serde_json::Value::Null;
+        let value: ::serde_json::Value = ::serde::Deserialize::deserialize(
+            deserializer,
+        )?;
+        if value != expected {
+            return Err(
+                ::serde::de::Error::custom(
+                    format!(
+                        "expected unit struct value {}, found {}", "null",
+                        ::serde_json::to_string(& value).unwrap()
+                    ),
+                ),
+            );
+        }
+        Ok(OptionOneofConstNull)
     }
 }
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
