@@ -10,41 +10,9 @@ impl Normalizer {
         metadata: &SchemaletMetadata,
         subs: &[SchemaRef],
     ) -> Outcome {
-        // No member to satisfy.
-        if subs.is_empty() {
+        if let Some(details) = self.without_unsatisfiable(subs, SchemaletDetails::AnyOf) {
             return Outcome::Progress {
-                node: Schemalet::new(SchemaletDetails::Nothing, metadata.clone()),
-                referenced: Vec::new(),
-            };
-        }
-
-        let new_subs = subs
-            .iter()
-            .filter(|sub| !self.get_satisfiable(sub).is_no())
-            .cloned()
-            .collect::<Vec<_>>();
-
-        // If every subschema is unsatisfiable, so is this node.
-        if new_subs.is_empty() {
-            return Outcome::Progress {
-                node: Schemalet::new(SchemaletDetails::Nothing, metadata.clone()),
-                referenced: Vec::new(),
-            };
-        }
-
-        // If we filtered out one or more subschemas as not satisfiable, then
-        // we can simplify this node a bit.
-        if new_subs.len() < subs.len() {
-            return Outcome::Progress {
-                node: Schemalet::new(SchemaletDetails::AnyOf(new_subs), metadata.clone()),
-                referenced: Vec::new(),
-            };
-        }
-
-        // One member means what it means.
-        if let [only] = subs {
-            return Outcome::Progress {
-                node: Schemalet::new(SchemaletDetails::Wrapper(only.clone()), metadata.clone()),
+                node: Schemalet::new(details, metadata.clone()),
                 referenced: Vec::new(),
             };
         }

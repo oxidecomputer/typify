@@ -20,20 +20,14 @@ impl Normalizer {
             referenced: Vec::new(),
         };
 
-        let members = subs
-            .iter()
-            .filter(|sub| !self.get_satisfiable(sub).is_no())
-            .cloned()
-            .collect::<Vec<_>>();
+        if let Some(details) = self.without_unsatisfiable(subs, SchemaletDetails::OneOf) {
+            return progress(details);
+        }
 
-        match members.as_slice() {
-            [] => progress(SchemaletDetails::Nothing),
-            [only] => progress(SchemaletDetails::Wrapper(only.clone())),
-            _ if members.len() < subs.len() => progress(SchemaletDetails::OneOf(members)),
-            _ if pairwise(&members, |a, b| self.disjoint(a, b)) => {
-                progress(SchemaletDetails::ExclusiveOneOf(members))
-            }
-            _ => Outcome::Stuck,
+        if pairwise(subs, |a, b| self.disjoint(a, b)) {
+            progress(SchemaletDetails::ExclusiveOneOf(subs.to_vec()))
+        } else {
+            Outcome::Stuck
         }
     }
 

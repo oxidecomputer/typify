@@ -582,6 +582,31 @@ impl Normalizer {
         }
     }
 
+    /// AnyOf, OneOf, and ExclusiveOneOf apply over a collection of subschemas.
+    /// For each, an unsatisfiable subschema has no effect so can be removed.
+    /// If none are left, this results in Never; if one is left, we can reduce
+    /// it to a simple Wrapper; and if more are left we can turn this into a
+    /// simpler form (i.e. by omitting that schema).
+    fn without_unsatisfiable(
+        &self,
+        subs: &[SchemaRef],
+        form: impl FnOnce(Vec<SchemaRef>) -> SchemaletDetails,
+    ) -> Option<SchemaletDetails> {
+        let members = subs
+            .iter()
+            .filter(|sub| !self.get_satisfiable(sub).is_no())
+            .cloned()
+            .collect::<Vec<_>>();
+        match members.as_slice() {
+            // No member to satisfy.
+            [] => Some(SchemaletDetails::Nothing),
+            // One member means what it means.
+            [only] => Some(SchemaletDetails::Wrapper(only.clone())),
+            _ if members.len() < subs.len() => Some(form(members)),
+            _ => None,
+        }
+    }
+
     fn get_satisfiable(&self, schema_ref: &SchemaRef) -> Satisfiable {
         if let Schemalet {
             details: SchemaletDetails::Nothing,

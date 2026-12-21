@@ -23,27 +23,22 @@ impl Normalizer {
         };
 
         // Eliminate unsatisfiable members.
-        let members = subs
-            .iter()
-            .filter(|sub| !self.get_satisfiable(sub).is_no())
-            .cloned()
-            .collect::<Vec<_>>();
+        if let Some(details) = self.without_unsatisfiable(subs, SchemaletDetails::ExclusiveOneOf) {
+            return progress(details);
+        }
 
-        match members.as_slice() {
-            [] => progress(SchemaletDetails::Nothing),
-            [only] => progress(SchemaletDetails::Wrapper(only.clone())),
-            _ if members.len() < subs.len() => progress(SchemaletDetails::ExclusiveOneOf(members)),
-            _ if members.iter().all(|sub| self.get_satisfiable(sub).is_yes()) => Outcome::Done,
-            _ if members.iter().any(|sub| self.get_satisfiable(sub).is_yes())
-                && self.get_satisfiable(schema_ref).is_unknown() =>
-            {
-                // If *any* member is satisfiable then we know that this node
-                // is satisfiable (which we only state if we haven't already).
-                Outcome::Observation {
-                    observations: vec![Observation::Satisfiable],
-                }
+        if subs.iter().all(|sub| self.get_satisfiable(sub).is_yes()) {
+            Outcome::Done
+        } else if subs.iter().any(|sub| self.get_satisfiable(sub).is_yes())
+            && self.get_satisfiable(schema_ref).is_unknown()
+        {
+            // If *any* member is satisfiable then we know that this node
+            // is satisfiable (which we only state if we haven't already).
+            Outcome::Observation {
+                observations: vec![Observation::Satisfiable],
             }
-            _ => Outcome::Stuck,
+        } else {
+            Outcome::Stuck
         }
     }
 }
