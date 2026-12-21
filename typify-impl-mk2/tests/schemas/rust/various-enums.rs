@@ -297,22 +297,6 @@ impl ::std::convert::From<i64> for OneOfRawType {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(untagged)]
 pub enum OneOfTypes {
-    Variant0(OneOfTypesVariant0),
-    Variant1(OneOfTypesVariant1),
-}
-impl ::std::convert::From<OneOfTypesVariant0> for OneOfTypes {
-    fn from(value: OneOfTypesVariant0) -> Self {
-        Self::Variant0(value)
-    }
-}
-impl ::std::convert::From<OneOfTypesVariant1> for OneOfTypes {
-    fn from(value: OneOfTypesVariant1) -> Self {
-        Self::Variant1(value)
-    }
-}
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
-#[serde(untagged)]
-pub enum OneOfTypesVariant0 {
     Variant0 {
         bar: i64,
         #[serde(
@@ -320,60 +304,48 @@ pub enum OneOfTypesVariant0 {
             deserialize_with = "::json_serde::deserialize_some",
             skip_serializing_if = "::std::option::Option::is_none"
         )]
-        foo: ::std::option::Option<OneOfTypesVariant0Variant0Foo>,
+        foo: ::std::option::Option<OneOfTypesVariant0Foo>,
     },
-    Variant1 { bar: i64, foo: OneOfTypesVariant0Variant1Foo },
+    Variant1 {
+        #[serde(
+            default,
+            deserialize_with = "::json_serde::deserialize_some",
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        bar: ::std::option::Option<::serde_json::Value>,
+        foo: ::std::string::String,
+    },
 }
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(untagged)]
-pub enum OneOfTypesVariant0Variant0Foo {}
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
-#[serde(untagged)]
-pub enum OneOfTypesVariant0Variant1Foo {
+pub enum OneOfTypesVariant0Foo {
     Null(()),
     Boolean(bool),
     Number(f64),
     Array(::std::vec::Vec<::serde_json::Value>),
     Object {},
 }
-impl ::std::convert::From<()> for OneOfTypesVariant0Variant1Foo {
+impl ::std::convert::From<()> for OneOfTypesVariant0Foo {
     fn from(value: ()) -> Self {
         Self::Null(value)
     }
 }
-impl ::std::convert::From<bool> for OneOfTypesVariant0Variant1Foo {
+impl ::std::convert::From<bool> for OneOfTypesVariant0Foo {
     fn from(value: bool) -> Self {
         Self::Boolean(value)
     }
 }
-impl ::std::convert::From<f64> for OneOfTypesVariant0Variant1Foo {
+impl ::std::convert::From<f64> for OneOfTypesVariant0Foo {
     fn from(value: f64) -> Self {
         Self::Number(value)
     }
 }
 impl ::std::convert::From<::std::vec::Vec<::serde_json::Value>>
-for OneOfTypesVariant0Variant1Foo {
+for OneOfTypesVariant0Foo {
     fn from(value: ::std::vec::Vec<::serde_json::Value>) -> Self {
         Self::Array(value)
     }
 }
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
-#[serde(untagged)]
-pub enum OneOfTypesVariant1 {
-    Variant0 {
-        #[serde(
-            default,
-            deserialize_with = "::json_serde::deserialize_some",
-            skip_serializing_if = "::std::option::Option::is_none"
-        )]
-        bar: ::std::option::Option<OneOfTypesVariant1Variant0Bar>,
-        foo: ::std::string::String,
-    },
-    Variant1 { bar: ::serde_json::Value, foo: ::std::string::String },
-}
-#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
-#[serde(untagged)]
-pub enum OneOfTypesVariant1Variant0Bar {}
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(untagged)]
 pub enum OptionAnyofConst {

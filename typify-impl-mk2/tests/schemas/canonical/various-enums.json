@@ -414,117 +414,70 @@
   "http://localhost/#/$defs/one-of-types": {
     "oneOf": [
       {
-        "oneOf": [
-          {
-            "properties": {
-              "bar": {
-                "$ref": "http://localhost/#/$defs/one-of-types/oneOf/0/properties/bar"
-              },
-              "foo": {
-                "not": {},
-                "x-schemaref": {
-                  "child": [
-                    "^.0.child",
-                    "never"
-                  ]
-                }
-              }
-            },
-            "required": [
-              "bar"
-            ],
-            "type": "object",
-            "x-schemaref": {
-              "merge": [
-                {
-                  "child": [
-                    "^.0",
-                    "without-foo"
-                  ]
-                },
-                "^.1"
-              ]
-            }
+        "properties": {
+          "bar": {
+            "$ref": "http://localhost/#/$defs/one-of-types/oneOf/0/properties/bar"
           },
-          {
-            "properties": {
-              "bar": {
-                "$ref": "http://localhost/#/$defs/one-of-types/oneOf/0/properties/bar"
-              },
-              "foo": {
-                "oneOf": [
-                  {
-                    "type": "null",
-                    "x-schemaref": {
-                      "child": [
-                        "^",
-                        "null"
-                      ]
-                    }
-                  },
-                  {
-                    "type": "boolean",
-                    "x-schemaref": {
-                      "child": [
-                        "^",
-                        "boolean"
-                      ]
-                    }
-                  },
-                  {
-                    "type": "number",
-                    "x-schemaref": {
-                      "child": [
-                        "^",
-                        "number"
-                      ]
-                    }
-                  },
-                  {
-                    "type": "array",
-                    "x-schemaref": {
-                      "child": [
-                        "^",
-                        "array"
-                      ]
-                    }
-                  },
-                  {
-                    "type": "object",
-                    "x-schemaref": {
-                      "child": [
-                        "^",
-                        "object"
-                      ]
-                    }
-                  }
-                ],
+          "foo": {
+            "oneOf": [
+              {
+                "type": "null",
                 "x-schemaref": {
                   "child": [
-                    "^.0.child",
-                    "not-foo"
+                    "^",
+                    "null"
+                  ]
+                }
+              },
+              {
+                "type": "boolean",
+                "x-schemaref": {
+                  "child": [
+                    "^",
+                    "boolean"
+                  ]
+                }
+              },
+              {
+                "type": "number",
+                "x-schemaref": {
+                  "child": [
+                    "^",
+                    "number"
+                  ]
+                }
+              },
+              {
+                "type": "array",
+                "x-schemaref": {
+                  "child": [
+                    "^",
+                    "array"
+                  ]
+                }
+              },
+              {
+                "type": "object",
+                "x-schemaref": {
+                  "child": [
+                    "^",
+                    "object"
                   ]
                 }
               }
-            },
-            "required": [
-              "bar",
-              "foo"
             ],
-            "type": "object",
             "x-schemaref": {
-              "merge": [
-                {
-                  "child": [
-                    "^.0",
-                    "with-foo"
-                  ]
-                },
-                "^.1"
+              "child": [
+                "^.0",
+                "not-foo"
               ]
             }
           }
+        },
+        "required": [
+          "bar"
         ],
+        "type": "object",
         "x-schemaref": {
           "merge": [
             {
@@ -544,70 +497,23 @@
         }
       },
       {
-        "oneOf": [
-          {
-            "properties": {
-              "bar": {
-                "not": {},
-                "x-schemaref": {
-                  "child": [
-                    "^.0.child",
-                    "never"
-                  ]
-                }
-              },
-              "foo": {
-                "$ref": "http://localhost/#/$defs/one-of-types/oneOf/1/properties/foo"
-              }
-            },
-            "required": [
-              "foo"
-            ],
-            "type": "object",
+        "properties": {
+          "bar": {
             "x-schemaref": {
-              "merge": [
-                {
-                  "child": [
-                    "^.0",
-                    "without-bar"
-                  ]
-                },
-                "^.1"
+              "child": [
+                "^.0",
+                "not-bar"
               ]
             }
           },
-          {
-            "properties": {
-              "bar": {
-                "x-schemaref": {
-                  "child": [
-                    "^.0.child",
-                    "not-bar"
-                  ]
-                }
-              },
-              "foo": {
-                "$ref": "http://localhost/#/$defs/one-of-types/oneOf/1/properties/foo"
-              }
-            },
-            "required": [
-              "foo",
-              "bar"
-            ],
-            "type": "object",
-            "x-schemaref": {
-              "merge": [
-                {
-                  "child": [
-                    "^.0",
-                    "with-bar"
-                  ]
-                },
-                "^.1"
-              ]
-            }
+          "foo": {
+            "$ref": "http://localhost/#/$defs/one-of-types/oneOf/1/properties/foo"
           }
+        },
+        "required": [
+          "foo"
         ],
+        "type": "object",
         "x-schemaref": {
           "merge": [
             {

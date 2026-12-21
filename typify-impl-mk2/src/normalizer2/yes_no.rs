@@ -205,10 +205,13 @@ impl Normalizer2 {
     /// requires, or by having a name the `no` gives a schema with a value
     /// that fails it. The branches are made exclusive by taking the `no`'s
     /// names in order: branch `i` agrees with the `no` on every earlier
-    /// name and deviates at name `i`, by absence or by a failing value. The
-    /// result is one object, or an exclusive `oneOf` of them. A `no` with
-    /// `additionalProperties`, `patternProperties`, or `propertyNames` has no
-    /// form here.
+    /// name and deviates at name `i`. One branch covers both ways to
+    /// deviate at a name: its schema is `yes`'s and the negation of the
+    /// `no`'s, and it is optional when absence alone escapes the `no`,
+    /// required when it does not. A name the `no` requires without a schema
+    /// is forbidden. The result is one object, or an exclusive `oneOf` of
+    /// them. A `no` with `additionalProperties`, `patternProperties`, or
+    /// `propertyNames` has no form here.
     fn subtract_objects(
         &self,
         schema_ref: &SchemaRef,
@@ -246,33 +249,43 @@ impl Normalizer2 {
         for name in names {
             let required = no_object.required.contains(name);
             let schema = constraint(name);
+            let yes_requires = yes_object.required.contains(name);
 
-            // Deviation by absence, unless `yes` requires the name.
-            if required && !yes_object.required.contains(name) {
-                let mut without = agreeing.clone();
-                without.properties.insert(name.clone(), never_ref.clone());
-                branches.push((child(&format!("without-{name}")), without));
-            }
+            match (required, schema) {
+                // Nothing to deviate from.
+                (false, None) => {}
 
-            // Deviation by a value the `no`'s schema rejects: the name is
-            // present and its value satisfies `yes`'s schema for it, if any,
-            // and the negation of the `no`'s.
-            if let Some(schema) = schema {
-                let negation_ref = child(&format!("not-{name}"));
-                referenced.push((
-                    negation_ref.clone(),
-                    Schemalet::from_details(SchemaletDetails::Not(schema.clone())),
-                ));
-                let mut with = agreeing.clone();
-                let target = match yes_object.properties.get(name) {
-                    Some(yes_schema) => merge_pair(yes_schema, &negation_ref, &mut referenced),
-                    None => negation_ref,
-                };
-                with.properties.insert(name.clone(), target);
-                if !with.required.contains(name) {
-                    with.required.push(name.clone());
+                // Absence is the only way to deviate, and `yes` requires the
+                // name.
+                (true, None) if yes_requires => {}
+
+                // Absence is the only way to deviate: the name is forbidden.
+                (true, None) => {
+                    let mut without = agreeing.clone();
+                    without.properties.insert(name.clone(), never_ref.clone());
+                    branches.push((child(&format!("without-{name}")), without));
                 }
-                branches.push((child(&format!("with-{name}")), with));
+
+                // The name is absent, when that escapes the `no` and `yes`
+                // allows it, or present with a value that satisfies `yes`'s
+                // schema for it, if any, and the negation of the `no`'s.
+                (_, Some(schema)) => {
+                    let negation_ref = child(&format!("not-{name}"));
+                    referenced.push((
+                        negation_ref.clone(),
+                        Schemalet::from_details(SchemaletDetails::Not(schema.clone())),
+                    ));
+                    let mut fails = agreeing.clone();
+                    let target = match yes_object.properties.get(name) {
+                        Some(yes_schema) => merge_pair(yes_schema, &negation_ref, &mut referenced),
+                        None => negation_ref,
+                    };
+                    fails.properties.insert(name.clone(), target);
+                    if (yes_requires || !required) && !fails.required.contains(name) {
+                        fails.required.push(name.clone());
+                    }
+                    branches.push((child(&format!("fails-{name}")), fails));
+                }
             }
 
             // Later branches agree with the `no` here: present when the `no`
@@ -558,25 +571,36 @@ mod tests {
         );
         let (details, referenced) = progress(simplify(&normalizer, "y", &["n"]));
         let child = |name: &str| SchemaRef::Child(Box::new(id("yn")), name.to_string());
+        // One object: `foo` may be absent, since the `no` requires it, or
+        // present and not a string.
         assert!(matches!(
             &details,
-            SchemaletDetails::ExclusiveOneOf(members)
-                if *members == [child("without-foo"), child("with-foo")]
+            SchemaletDetails::Value(SchemaletValue::Object(o))
+                if o.properties[&"foo".to_string()] == child("not-foo") && o.required == ["bar"]
         ));
         let node = |r: &SchemaRef| &referenced.iter().find(|(x, _)| x == r).expect("node").1;
-        assert!(matches!(
-            node(&child("without-foo")),
-            SchemaletDetails::Value(SchemaletValue::Object(o))
-                if o.properties[&"foo".to_string()] == child("never") && o.required == ["bar"]
-        ));
-        assert!(matches!(
-            node(&child("with-foo")),
-            SchemaletDetails::Value(SchemaletValue::Object(o))
-                if o.properties[&"foo".to_string()] == child("not-foo")
-                    && o.required == ["bar", "foo"]
-        ));
         assert!(matches!(node(&child("not-foo")), SchemaletDetails::Not(r) if *r == id("S")));
-        assert!(matches!(node(&child("never")), SchemaletDetails::Nothing));
+        assert!(!referenced.iter().any(|(r, _)| *r == child("never")));
+    }
+
+    #[test]
+    fn a_name_the_no_constrains_but_does_not_require_must_be_present() {
+        let normalizer = graph(
+            [
+                ("y", object()),
+                ("n", object().property("a", "S")),
+                ("S", string()),
+            ],
+            &[],
+        );
+        let (details, _) = progress(simplify(&normalizer, "y", &["n"]));
+        // Absence satisfies the `no`, so only a present, failing `a` escapes.
+        let not_a = SchemaRef::Child(Box::new(id("yn")), "not-a".to_string());
+        assert!(matches!(
+            &details,
+            SchemaletDetails::Value(SchemaletValue::Object(o))
+                if o.properties[&"a".to_string()] == not_a && o.required == ["a"]
+        ));
     }
 
     #[test]
