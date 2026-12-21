@@ -100,8 +100,8 @@ impl Normalizer {
     /// reduce to a simple wrapper are elided. The walk starts from input
     /// (non-synthetic nodes) and descends into its children.
     fn collapse(self) -> BTreeMap<SchemaRef, CanonicalSchemalet> {
-        let mut targets = BTreeMap::new();
-        let mut target = |schema_ref: &SchemaRef| self.collapse_target(schema_ref, &mut targets);
+        let mut collapsed = BTreeMap::new();
+        let mut target = |schema_ref: &SchemaRef| self.collapse_target(schema_ref, &mut collapsed);
 
         let mut out = BTreeMap::new();
         let mut wip = self
@@ -200,33 +200,39 @@ impl Normalizer {
         out
     }
 
-    /// Where a reference ends up once the scaffolding is collapsed: through
-    /// every synthetic wrapper and synthetic one-member exclusive `oneOf`
-    /// that has no metadata, to the first node that is neither.
+    /// Produce a canonical SchemaRef for the given target.
+    ///
+    /// Schemalets may reduce down to a mere Wrapper, meaning that this node
+    /// takes on the shape of the target node. This can have value for nodes
+    /// named in the input. In some cases, normalization creates synthetic
+    /// nodes to represent transformed Schemalets; when these synthetic nodes
+    /// end up reducing to a Wrapper, we eliminate them from the graph by
+    /// returning from here the node that they reference. This retains
+    /// synthetic nodes that produce new constructions while eliminating those
+    /// that are artifacts of the normalization process.
+    ///
+    /// We memoize these in `collapsed` to avoid repeating work.
     fn collapse_target(
         &self,
-        schema_ref: &SchemaRef,
-        targets: &mut BTreeMap<SchemaRef, SchemaRef>,
+        target: &SchemaRef,
+        collapsed: &mut BTreeMap<SchemaRef, SchemaRef>,
     ) -> SchemaRef {
-        if let Some(target) = targets.get(schema_ref) {
-            return target.clone();
+        if let Some(found) = collapsed.get(target) {
+            return found.clone();
         }
-        let mut current = schema_ref.clone();
+        let mut current = target.clone();
         loop {
             let schemalet = self.graph.get(&current);
             let next = match &schemalet.details {
-                SchemaletDetails::Wrapper(target)
-                    if current.is_synthetic() && schemalet.metadata.is_empty() =>
-                {
-                    target
+                SchemaletDetails::Wrapper(inner) if current.is_synthetic() => {
+                    // Metadata comes from the input; we shouldn't have it on
+                    // synthetic nodes.
+                    assert!(
+                        schemalet.metadata.is_empty(),
+                        "synthetic node {current} has metadata"
+                    );
+                    inner
                 }
-                // SchemaletDetails::ExclusiveOneOf(members)
-                //     if current.is_synthetic()
-                //         && schemalet.metadata.is_empty()
-                //         && members.len() == 1 =>
-                // {
-                //     &members[0]
-                // }
                 _ => break,
             };
             if *next == current {
@@ -234,7 +240,7 @@ impl Normalizer {
             }
             current = next.clone();
         }
-        targets.insert(schema_ref.clone(), current.clone());
+        collapsed.insert(target.clone(), current.clone());
         current
     }
 
