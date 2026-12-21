@@ -12,7 +12,7 @@ use crate::{
     bundler::Bundle,
     convert::{ConvertResult, Converter},
     naming,
-    normalizer::Normalizer,
+    normalizer::NormalizedSchemaGraph,
     normalizer2::Normalizer2,
     schemalet::SchemaRef,
 };
@@ -79,7 +79,6 @@ pub struct Typify {
     // owned object or a ref (but Cow requires Clone, which Bundle doesn't
     // currently implement).
     bundle: Bundle,
-    normalizer: Normalizer,
     normalizer2: Normalizer2,
     roots: Vec<(SchemaRef, Typify2NameHint)>,
 }
@@ -95,7 +94,6 @@ impl Typify {
     pub fn new_with_bundle(bundle: Bundle) -> Self {
         Self {
             bundle,
-            normalizer: Default::default(),
             normalizer2: Default::default(),
             roots: Default::default(),
         }
@@ -113,11 +111,7 @@ impl Typify {
             format!("{}#", id.as_ref())
         };
 
-        // TODO 6/16/2026
-        // We're going to shadow build the new Normalizer2
-        let _root_ref = self.normalizer2.add(&self.bundle, &id)?;
-
-        let root_ref = self.normalizer.add(&self.bundle, &id)?;
+        let root_ref = self.normalizer2.add(&self.bundle, &id)?;
 
         self.roots.push((root_ref.clone(), name_hint));
 
@@ -134,19 +128,12 @@ impl Typify {
     ) -> Result<Typespace> {
         let Self {
             bundle,
-            normalizer: _,
             normalizer2,
             roots,
         } = self;
 
-        // The converter reads normalizer2's output through the old
-        // normalizer's canonical-to-normalized translation.
-        let bridge = Normalizer {
-            raw: Default::default(),
-            canonical: normalizer2.into_normalized_graph()?,
-        };
-
-        let mut converter = Converter::new(bridge.to_normalized_graph());
+        let canonical = normalizer2.into_normalized_graph()?;
+        let mut converter = Converter::new(NormalizedSchemaGraph::from_canonical(&canonical));
         let mut work = VecDeque::new();
         roots.into_iter().for_each(|(schema_ref, name)| {
             work.push_front(schema_ref.clone());
@@ -303,6 +290,6 @@ impl Typify {
 
     #[doc(hidden)]
     pub fn canonical_output(&self) -> String {
-        self.normalizer.canonical_output()
+        self.normalizer2.canonical_output()
     }
 }

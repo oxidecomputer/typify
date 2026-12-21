@@ -5,7 +5,6 @@
       "title": "Applicator vocabulary meta-schema",
       "details": {
         "ExclusiveOneOf": {
-          "typ": null,
           "subschemas": [
             "https://json-schema.org/draft/2019-09/meta/applicator# @@ boolean",
             "https://json-schema.org/draft/2019-09/meta/applicator# @@ object"
@@ -117,10 +116,9 @@
     {
       "details": {
         "ExclusiveOneOf": {
-          "typ": null,
           "subschemas": [
-            "https://json-schema.org/draft/2019-09/schema#",
-            "https://json-schema.org/draft/2019-09/meta/applicator#/$defs/schemaArray"
+            "https://json-schema.org/draft/2019-09/meta/applicator#/properties/items/anyOf/0",
+            "https://json-schema.org/draft/2019-09/meta/applicator#/properties/items/anyOf/1"
           ]
         }
       }
@@ -238,7 +236,6 @@
       "title": "Content vocabulary meta-schema",
       "details": {
         "ExclusiveOneOf": {
-          "typ": null,
           "subschemas": [
             "https://json-schema.org/draft/2019-09/meta/content# @@ boolean",
             "https://json-schema.org/draft/2019-09/meta/content# @@ object"
@@ -281,7 +278,6 @@
       "title": "Core vocabulary meta-schema",
       "details": {
         "ExclusiveOneOf": {
-          "typ": null,
           "subschemas": [
             "https://json-schema.org/draft/2019-09/meta/core# @@ boolean",
             "https://json-schema.org/draft/2019-09/meta/core# @@ object"
@@ -429,7 +425,6 @@
       "title": "Format vocabulary meta-schema",
       "details": {
         "ExclusiveOneOf": {
-          "typ": null,
           "subschemas": [
             "https://json-schema.org/draft/2019-09/meta/format# @@ boolean",
             "https://json-schema.org/draft/2019-09/meta/format# @@ object"
@@ -454,7 +449,6 @@
       "title": "Meta-data vocabulary meta-schema",
       "details": {
         "ExclusiveOneOf": {
-          "typ": null,
           "subschemas": [
             "https://json-schema.org/draft/2019-09/meta/meta-data# @@ boolean",
             "https://json-schema.org/draft/2019-09/meta/meta-data# @@ object"
@@ -537,7 +531,6 @@
       "title": "Validation vocabulary meta-schema",
       "details": {
         "ExclusiveOneOf": {
-          "typ": null,
           "subschemas": [
             "https://json-schema.org/draft/2019-09/meta/validation# @@ boolean",
             "https://json-schema.org/draft/2019-09/meta/validation# @@ object"
@@ -571,7 +564,6 @@
     {
       "details": {
         "ExclusiveOneOf": {
-          "typ": "String",
           "subschemas": [
             "https://json-schema.org/draft/2019-09/meta/validation#/$defs/simpleTypes/enum/0",
             "https://json-schema.org/draft/2019-09/meta/validation#/$defs/simpleTypes/enum/1",
@@ -852,9 +844,8 @@
     {
       "details": {
         "ExclusiveOneOf": {
-          "typ": null,
           "subschemas": [
-            "https://json-schema.org/draft/2019-09/meta/validation#/$defs/simpleTypes",
+            "https://json-schema.org/draft/2019-09/meta/validation#/properties/type/anyOf/0",
             "https://json-schema.org/draft/2019-09/meta/validation#/properties/type/anyOf/1"
           ]
         }
@@ -905,7 +896,6 @@
       "title": "Core and Validation specifications meta-schema",
       "details": {
         "ExclusiveOneOf": {
-          "typ": null,
           "subschemas": [
             "<merge> [\n  <merge> [\n  https://json-schema.org/draft/2019-09/meta/content# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/core# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/applicator# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/validation# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/meta-data# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/format# @@ boolean\n]\n  https://json-schema.org/draft/2019-09/schema# @@ boolean\n]",
             "<merge> [\n  <merge> [\n  https://json-schema.org/draft/2019-09/meta/content# @@ object\n  https://json-schema.org/draft/2019-09/meta/core# @@ object\n  https://json-schema.org/draft/2019-09/meta/applicator# @@ object\n  https://json-schema.org/draft/2019-09/meta/validation# @@ object\n  https://json-schema.org/draft/2019-09/meta/meta-data# @@ object\n  https://json-schema.org/draft/2019-09/meta/format# @@ object\n]\n  https://json-schema.org/draft/2019-09/schema# @@ object\n]"
@@ -1001,10 +991,9 @@
     {
       "details": {
         "ExclusiveOneOf": {
-          "typ": null,
           "subschemas": [
-            "https://json-schema.org/draft/2019-09/schema#",
-            "https://json-schema.org/draft/2019-09/meta/validation#/$defs/stringArray"
+            "https://json-schema.org/draft/2019-09/schema#/properties/dependencies/additionalProperties/anyOf/0",
+            "https://json-schema.org/draft/2019-09/schema#/properties/dependencies/additionalProperties/anyOf/1"
           ]
         }
       }
@@ -1210,195 +1199,6 @@
     }
   ],
   [
-    "https://json-schema.org/draft/2019-09/schema# @@ allOf",
-    {
-      "details": {
-        "ExclusiveOneOf": {
-          "typ": null,
-          "subschemas": [
-            "<merge> [\n  https://json-schema.org/draft/2019-09/meta/content# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/core# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/applicator# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/validation# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/meta-data# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/format# @@ boolean\n]",
-            "<merge> [\n  https://json-schema.org/draft/2019-09/meta/content# @@ object\n  https://json-schema.org/draft/2019-09/meta/core# @@ object\n  https://json-schema.org/draft/2019-09/meta/applicator# @@ object\n  https://json-schema.org/draft/2019-09/meta/validation# @@ object\n  https://json-schema.org/draft/2019-09/meta/meta-data# @@ object\n  https://json-schema.org/draft/2019-09/meta/format# @@ object\n]"
-          ]
-        }
-      }
-    }
-  ],
-  [
-    "https://json-schema.org/draft/2019-09/schema# @@ boolean",
-    {
-      "details": {
-        "Value": "Boolean"
-      }
-    }
-  ],
-  [
-    "https://json-schema.org/draft/2019-09/schema# @@ object",
-    {
-      "details": {
-        "Value": {
-          "Object": {
-            "properties": {
-              "definitions": "https://json-schema.org/draft/2019-09/schema#/properties/definitions",
-              "dependencies": "https://json-schema.org/draft/2019-09/schema#/properties/dependencies"
-            }
-          }
-        }
-      }
-    }
-  ],
-  [
-    "https://json-schema.org/draft/2019-09/schema# @@ value",
-    {
-      "details": {
-        "ExclusiveOneOf": {
-          "typ": null,
-          "subschemas": [
-            "https://json-schema.org/draft/2019-09/schema# @@ boolean",
-            "https://json-schema.org/draft/2019-09/schema# @@ object"
-          ]
-        }
-      }
-    }
-  ],
-  [
-    "<merge> [\n  https://json-schema.org/draft/2019-09/meta/validation#/$defs/simpleTypes\n  https://json-schema.org/draft/2019-09/meta/validation#/properties/type/anyOf/1\n]",
-    {
-      "details": "Nothing"
-    }
-  ],
-  [
-    "<merge> [\n  https://json-schema.org/draft/2019-09/meta/validation#/$defs/simpleTypes/enum/0\n  https://json-schema.org/draft/2019-09/meta/validation#/properties/type/anyOf/1\n]",
-    {
-      "details": "Nothing"
-    }
-  ],
-  [
-    "<merge> [\n  https://json-schema.org/draft/2019-09/meta/validation#/$defs/simpleTypes/enum/1\n  https://json-schema.org/draft/2019-09/meta/validation#/properties/type/anyOf/1\n]",
-    {
-      "details": "Nothing"
-    }
-  ],
-  [
-    "<merge> [\n  https://json-schema.org/draft/2019-09/meta/validation#/$defs/simpleTypes/enum/2\n  https://json-schema.org/draft/2019-09/meta/validation#/properties/type/anyOf/1\n]",
-    {
-      "details": "Nothing"
-    }
-  ],
-  [
-    "<merge> [\n  https://json-schema.org/draft/2019-09/meta/validation#/$defs/simpleTypes/enum/3\n  https://json-schema.org/draft/2019-09/meta/validation#/properties/type/anyOf/1\n]",
-    {
-      "details": "Nothing"
-    }
-  ],
-  [
-    "<merge> [\n  https://json-schema.org/draft/2019-09/meta/validation#/$defs/simpleTypes/enum/4\n  https://json-schema.org/draft/2019-09/meta/validation#/properties/type/anyOf/1\n]",
-    {
-      "details": "Nothing"
-    }
-  ],
-  [
-    "<merge> [\n  https://json-schema.org/draft/2019-09/meta/validation#/$defs/simpleTypes/enum/5\n  https://json-schema.org/draft/2019-09/meta/validation#/properties/type/anyOf/1\n]",
-    {
-      "details": "Nothing"
-    }
-  ],
-  [
-    "<merge> [\n  https://json-schema.org/draft/2019-09/meta/validation#/$defs/simpleTypes/enum/6\n  https://json-schema.org/draft/2019-09/meta/validation#/properties/type/anyOf/1\n]",
-    {
-      "details": "Nothing"
-    }
-  ],
-  [
-    "<merge> [\n  https://json-schema.org/draft/2019-09/schema#\n  https://json-schema.org/draft/2019-09/meta/applicator#/$defs/schemaArray\n]",
-    {
-      "details": "Nothing"
-    }
-  ],
-  [
-    "<merge> [\n  https://json-schema.org/draft/2019-09/schema#\n  https://json-schema.org/draft/2019-09/meta/validation#/$defs/stringArray\n]",
-    {
-      "details": "Nothing"
-    }
-  ],
-  [
-    "<merge> [\n  https://json-schema.org/draft/2019-09/meta/content# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/core# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/applicator# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/validation# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/meta-data# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/format# @@ boolean\n]",
-    {
-      "details": {
-        "Value": "Boolean"
-      }
-    }
-  ],
-  [
-    "<merge> [\n  https://json-schema.org/draft/2019-09/meta/content# @@ object\n  https://json-schema.org/draft/2019-09/meta/core# @@ object\n  https://json-schema.org/draft/2019-09/meta/applicator# @@ object\n  https://json-schema.org/draft/2019-09/meta/validation# @@ object\n  https://json-schema.org/draft/2019-09/meta/meta-data# @@ object\n  https://json-schema.org/draft/2019-09/meta/format# @@ object\n]",
-    {
-      "details": {
-        "Value": {
-          "Object": {
-            "properties": {
-              "$anchor": "https://json-schema.org/draft/2019-09/meta/core#/properties/$anchor",
-              "$comment": "https://json-schema.org/draft/2019-09/meta/core#/properties/$comment",
-              "$defs": "https://json-schema.org/draft/2019-09/meta/core#/properties/$defs",
-              "$id": "https://json-schema.org/draft/2019-09/meta/core#/properties/$id",
-              "$recursiveAnchor": "https://json-schema.org/draft/2019-09/meta/core#/properties/$recursiveAnchor",
-              "$recursiveRef": "https://json-schema.org/draft/2019-09/meta/core#/properties/$recursiveRef",
-              "$ref": "https://json-schema.org/draft/2019-09/meta/core#/properties/$ref",
-              "$schema": "https://json-schema.org/draft/2019-09/meta/core#/properties/$schema",
-              "$vocabulary": "https://json-schema.org/draft/2019-09/meta/core#/properties/$vocabulary",
-              "additionalItems": "https://json-schema.org/draft/2019-09/meta/applicator#/properties/additionalItems",
-              "additionalProperties": "https://json-schema.org/draft/2019-09/meta/applicator#/properties/additionalProperties",
-              "allOf": "https://json-schema.org/draft/2019-09/meta/applicator#/properties/allOf",
-              "anyOf": "https://json-schema.org/draft/2019-09/meta/applicator#/properties/anyOf",
-              "const": "https://json-schema.org/draft/2019-09/meta/validation#/properties/const",
-              "contains": "https://json-schema.org/draft/2019-09/meta/applicator#/properties/contains",
-              "contentEncoding": "https://json-schema.org/draft/2019-09/meta/content#/properties/contentEncoding",
-              "contentMediaType": "https://json-schema.org/draft/2019-09/meta/content#/properties/contentMediaType",
-              "contentSchema": "https://json-schema.org/draft/2019-09/meta/content#/properties/contentSchema",
-              "default": "https://json-schema.org/draft/2019-09/meta/meta-data#/properties/default",
-              "dependentRequired": "https://json-schema.org/draft/2019-09/meta/validation#/properties/dependentRequired",
-              "dependentSchemas": "https://json-schema.org/draft/2019-09/meta/applicator#/properties/dependentSchemas",
-              "deprecated": "https://json-schema.org/draft/2019-09/meta/meta-data#/properties/deprecated",
-              "description": "https://json-schema.org/draft/2019-09/meta/meta-data#/properties/description",
-              "else": "https://json-schema.org/draft/2019-09/meta/applicator#/properties/else",
-              "enum": "https://json-schema.org/draft/2019-09/meta/validation#/properties/enum",
-              "examples": "https://json-schema.org/draft/2019-09/meta/meta-data#/properties/examples",
-              "exclusiveMaximum": "https://json-schema.org/draft/2019-09/meta/validation#/properties/exclusiveMaximum",
-              "exclusiveMinimum": "https://json-schema.org/draft/2019-09/meta/validation#/properties/exclusiveMinimum",
-              "format": "https://json-schema.org/draft/2019-09/meta/format#/properties/format",
-              "if": "https://json-schema.org/draft/2019-09/meta/applicator#/properties/if",
-              "items": "https://json-schema.org/draft/2019-09/meta/applicator#/properties/items",
-              "maxContains": "https://json-schema.org/draft/2019-09/meta/validation#/properties/maxContains",
-              "maxItems": "https://json-schema.org/draft/2019-09/meta/validation#/properties/maxItems",
-              "maxLength": "https://json-schema.org/draft/2019-09/meta/validation#/properties/maxLength",
-              "maxProperties": "https://json-schema.org/draft/2019-09/meta/validation#/properties/maxProperties",
-              "maximum": "https://json-schema.org/draft/2019-09/meta/validation#/properties/maximum",
-              "minContains": "https://json-schema.org/draft/2019-09/meta/validation#/properties/minContains",
-              "minItems": "https://json-schema.org/draft/2019-09/meta/validation#/properties/minItems",
-              "minLength": "https://json-schema.org/draft/2019-09/meta/validation#/properties/minLength",
-              "minProperties": "https://json-schema.org/draft/2019-09/meta/validation#/properties/minProperties",
-              "minimum": "https://json-schema.org/draft/2019-09/meta/validation#/properties/minimum",
-              "multipleOf": "https://json-schema.org/draft/2019-09/meta/validation#/properties/multipleOf",
-              "not": "https://json-schema.org/draft/2019-09/meta/applicator#/properties/not",
-              "oneOf": "https://json-schema.org/draft/2019-09/meta/applicator#/properties/oneOf",
-              "pattern": "https://json-schema.org/draft/2019-09/meta/validation#/properties/pattern",
-              "patternProperties": "https://json-schema.org/draft/2019-09/meta/applicator#/properties/patternProperties",
-              "properties": "https://json-schema.org/draft/2019-09/meta/applicator#/properties/properties",
-              "propertyNames": "https://json-schema.org/draft/2019-09/meta/applicator#/properties/propertyNames",
-              "readOnly": "https://json-schema.org/draft/2019-09/meta/meta-data#/properties/readOnly",
-              "required": "https://json-schema.org/draft/2019-09/meta/validation#/properties/required",
-              "then": "https://json-schema.org/draft/2019-09/meta/applicator#/properties/then",
-              "title": "https://json-schema.org/draft/2019-09/meta/meta-data#/properties/title",
-              "type": "https://json-schema.org/draft/2019-09/meta/validation#/properties/type",
-              "unevaluatedItems": "https://json-schema.org/draft/2019-09/meta/applicator#/properties/unevaluatedItems",
-              "unevaluatedProperties": "https://json-schema.org/draft/2019-09/meta/applicator#/properties/unevaluatedProperties",
-              "uniqueItems": "https://json-schema.org/draft/2019-09/meta/validation#/properties/uniqueItems",
-              "writeOnly": "https://json-schema.org/draft/2019-09/meta/meta-data#/properties/writeOnly"
-            }
-          }
-        }
-      }
-    }
-  ],
-  [
     "<merge> [\n  <merge> [\n  https://json-schema.org/draft/2019-09/meta/content# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/core# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/applicator# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/validation# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/meta-data# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/format# @@ boolean\n]\n  https://json-schema.org/draft/2019-09/schema# @@ boolean\n]",
     {
       "details": {
@@ -1475,102 +1275,6 @@
             }
           }
         }
-      }
-    }
-  ],
-  [
-    "<merge> [\n  <merge> [\n  <merge> [\n  https://json-schema.org/draft/2019-09/meta/content# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/core# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/applicator# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/validation# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/meta-data# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/format# @@ boolean\n]\n  https://json-schema.org/draft/2019-09/schema# @@ boolean\n]\n  https://json-schema.org/draft/2019-09/meta/applicator#/$defs/schemaArray\n]",
-    {
-      "details": "Nothing"
-    }
-  ],
-  [
-    "<merge> [\n  <merge> [\n  <merge> [\n  https://json-schema.org/draft/2019-09/meta/content# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/core# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/applicator# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/validation# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/meta-data# @@ boolean\n  https://json-schema.org/draft/2019-09/meta/format# @@ boolean\n]\n  https://json-schema.org/draft/2019-09/schema# @@ boolean\n]\n  https://json-schema.org/draft/2019-09/meta/validation#/$defs/stringArray\n]",
-    {
-      "details": "Nothing"
-    }
-  ],
-  [
-    "<merge> [\n  <merge> [\n  <merge> [\n  https://json-schema.org/draft/2019-09/meta/content# @@ object\n  https://json-schema.org/draft/2019-09/meta/core# @@ object\n  https://json-schema.org/draft/2019-09/meta/applicator# @@ object\n  https://json-schema.org/draft/2019-09/meta/validation# @@ object\n  https://json-schema.org/draft/2019-09/meta/meta-data# @@ object\n  https://json-schema.org/draft/2019-09/meta/format# @@ object\n]\n  https://json-schema.org/draft/2019-09/schema# @@ object\n]\n  https://json-schema.org/draft/2019-09/meta/applicator#/$defs/schemaArray\n]",
-    {
-      "details": "Nothing"
-    }
-  ],
-  [
-    "<merge> [\n  <merge> [\n  <merge> [\n  https://json-schema.org/draft/2019-09/meta/content# @@ object\n  https://json-schema.org/draft/2019-09/meta/core# @@ object\n  https://json-schema.org/draft/2019-09/meta/applicator# @@ object\n  https://json-schema.org/draft/2019-09/meta/validation# @@ object\n  https://json-schema.org/draft/2019-09/meta/meta-data# @@ object\n  https://json-schema.org/draft/2019-09/meta/format# @@ object\n]\n  https://json-schema.org/draft/2019-09/schema# @@ object\n]\n  https://json-schema.org/draft/2019-09/meta/validation#/$defs/stringArray\n]",
-    {
-      "details": "Nothing"
-    }
-  ],
-  [
-    "<yes/no> [\n  https://json-schema.org/draft/2019-09/meta/applicator#/$defs/schemaArray\n  https://json-schema.org/draft/2019-09/schema#\n]",
-    {
-      "details": {
-        "Reference": "https://json-schema.org/draft/2019-09/meta/applicator#/$defs/schemaArray"
-      }
-    }
-  ],
-  [
-    "<yes/no> [\n  https://json-schema.org/draft/2019-09/meta/validation#/$defs/simpleTypes\n  https://json-schema.org/draft/2019-09/meta/validation#/properties/type/anyOf/1\n]",
-    {
-      "details": {
-        "Reference": "https://json-schema.org/draft/2019-09/meta/validation#/$defs/simpleTypes"
-      }
-    }
-  ],
-  [
-    "<yes/no> [\n  https://json-schema.org/draft/2019-09/meta/validation#/$defs/stringArray\n  https://json-schema.org/draft/2019-09/schema#\n]",
-    {
-      "details": {
-        "Reference": "https://json-schema.org/draft/2019-09/meta/validation#/$defs/stringArray"
-      }
-    }
-  ],
-  [
-    "<yes/no> [\n  https://json-schema.org/draft/2019-09/meta/validation#/properties/type/anyOf/1\n  https://json-schema.org/draft/2019-09/meta/validation#/$defs/simpleTypes\n]",
-    {
-      "details": {
-        "Reference": "https://json-schema.org/draft/2019-09/meta/validation#/properties/type/anyOf/1"
-      }
-    }
-  ],
-  [
-    "<yes/no> [\n  https://json-schema.org/draft/2019-09/schema#\n  https://json-schema.org/draft/2019-09/meta/applicator#/$defs/schemaArray\n]",
-    {
-      "details": {
-        "Reference": "https://json-schema.org/draft/2019-09/schema#"
-      }
-    }
-  ],
-  [
-    "<yes/no> [\n  https://json-schema.org/draft/2019-09/schema#\n  https://json-schema.org/draft/2019-09/meta/validation#/$defs/stringArray\n]",
-    {
-      "details": {
-        "Reference": "https://json-schema.org/draft/2019-09/schema#"
-      }
-    }
-  ],
-  [
-    "<yes/no> [\n  <merge> [\n  https://json-schema.org/draft/2019-09/meta/validation#/$defs/simpleTypes\n  https://json-schema.org/draft/2019-09/meta/validation#/properties/type/anyOf/1\n]\n]",
-    {
-      "details": {
-        "Reference": "<merge> [\n  https://json-schema.org/draft/2019-09/meta/validation#/$defs/simpleTypes\n  https://json-schema.org/draft/2019-09/meta/validation#/properties/type/anyOf/1\n]"
-      }
-    }
-  ],
-  [
-    "<yes/no> [\n  <merge> [\n  https://json-schema.org/draft/2019-09/schema#\n  https://json-schema.org/draft/2019-09/meta/applicator#/$defs/schemaArray\n]\n]",
-    {
-      "details": {
-        "Reference": "<merge> [\n  https://json-schema.org/draft/2019-09/schema#\n  https://json-schema.org/draft/2019-09/meta/applicator#/$defs/schemaArray\n]"
-      }
-    }
-  ],
-  [
-    "<yes/no> [\n  <merge> [\n  https://json-schema.org/draft/2019-09/schema#\n  https://json-schema.org/draft/2019-09/meta/validation#/$defs/stringArray\n]\n]",
-    {
-      "details": {
-        "Reference": "<merge> [\n  https://json-schema.org/draft/2019-09/schema#\n  https://json-schema.org/draft/2019-09/meta/validation#/$defs/stringArray\n]"
       }
     }
   ]

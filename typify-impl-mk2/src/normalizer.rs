@@ -1,10 +1,10 @@
-use std::{collections::BTreeMap, marker::PhantomData};
+use std::collections::BTreeMap;
 
-use log::{debug, trace};
+use log::debug;
 
 use crate::{
     bundler::{Bundle, Context},
-    schemalet::{to_schemalets, CanonicalSchemalet, SchemaRef, Schemalet, SchemaletDetails, State},
+    schemalet::{to_schemalets, CanonicalSchemalet, SchemaRef, Schemalet, SchemaletDetails},
     typify::Result,
 };
 
@@ -112,35 +112,11 @@ impl NormalizedSchemaGraph {
     }
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone)]
 pub(crate) struct SchemaletGraph {
     pub nodes: BTreeMap<SchemaRef, Schemalet>,
 }
 
-#[derive(Debug, Default)]
-pub(crate) struct Normalizer {
-    pub raw: SchemaletGraph,
-    pub canonical: BTreeMap<SchemaRef, CanonicalSchemalet>,
-}
-
-// TODO 6/16/2026
-// Note that I've interspersed these impls as I do a refactor to minimize
-// diffs. I think I'm going to end up deleting a good chunk of it as I build
-// out Normalizer2.
-
-impl Normalizer {
-    pub(crate) fn add(&mut self, bundle: &Bundle, id: impl AsRef<str>) -> Result<SchemaRef> {
-        let id = id.as_ref();
-
-        // Add the schemalets from the bundle...
-        let root_ref = self.raw.add_nodes(bundle, id)?;
-
-        // ... and then normalize descending from the given id.
-        self.normalize_from_id(id)?;
-
-        Ok(root_ref)
-    }
-}
 impl SchemaletGraph {
     pub(crate) fn add_nodes(&mut self, bundle: &Bundle, root_id: &str) -> Result<SchemaRef> {
         let mut resolved = bundle.resolve_root(root_id).unwrap();
@@ -242,111 +218,10 @@ impl SchemaletGraph {
             .expect("unnknown schema_ref {schema_ref}")
     }
 }
-impl Normalizer {
-    fn normalize_from_id(&mut self, id: &str) -> Result<()> {
-        // First, we're going to descend from the given Id and do simple
-        // conversions into the "canonical" form--which is really just a
-        // simpler IR that we'll continue to manipulate.
-        let mut pass = 0;
 
-        // TODO 4/6/2026
-        // Where can I get this SchemaRef from rather that consing it up?
-        // let mut wip = vec![SchemaRef::Id(id.to_string())];
-
-        loop {
-            pass += 1;
-            debug!("\npass {pass}\n");
-
-            let mut simplified = false;
-            let mut all_canonical = true;
-
-            // TODO 4/7/2026
-            // Very inefficient, but let's just scrub the whole list each time.
-            let mut wip = self.raw.nodes.keys().cloned().collect::<Vec<_>>();
-
-            for schema_ref in wip.drain(..) {
-                // We can skip any schemalet that we've already converted to
-                // their canonical form.
-                if self.canonical.contains_key(&schema_ref) {
-                    trace!("already canonical: {schema_ref}");
-                    continue;
-                }
-
-                all_canonical = false;
-
-                // TODO 4/7/2026 clean up this clone()
-                let schemalet = self.raw.nodes.get(&schema_ref).unwrap().clone();
-                debug!("normalizing {schema_ref}");
-                trace!("  {schemalet:#?}");
-
-                match schemalet.simplify(&self.canonical) {
-                    State::Stuck(schemalet) => {
-                        let _ = schemalet;
-                    }
-                    State::Simplified(schemalet, items) => {
-                        simplified = true;
-                        self.raw.nodes.insert(schema_ref.clone(), schemalet);
-                        self.raw.nodes.extend(items);
-                    }
-                    State::Canonical(canonical_schemalet) => {
-                        simplified = true;
-                        self.canonical
-                            .insert(schema_ref.clone(), canonical_schemalet);
-                        debug!("  canonical {schema_ref}");
-                    }
-                }
-            }
-
-            if all_canonical {
-                break;
-            }
-
-            if !simplified {
-                debug!("couldn't simplify further on pass {pass}");
-                for (schema_ref, schemalet) in &self.raw.nodes {
-                    if !self.canonical.contains_key(schema_ref) {
-                        debug!("stuck: {schema_ref}: {schemalet:#?}");
-                        // } else {
-                        //     debug!("done: {schema_ref}: {schemalet:#?}");
-                    }
-                }
-
-                panic!("no simplifications on pass {pass}, stopping");
-            }
-        }
-
-        // TODO 4/7/2026
-        // DO I want to have something in here to make it... *more* canonical??
-
-        Ok(())
-    }
-
-    pub(crate) fn canonical_output(&self) -> String {
-        serde_json::to_string_pretty(&self.canonical.iter().collect::<Vec<_>>()).unwrap()
-    }
-
-    // Follow transparent (no-metadata) Reference/Note chains to find the first
-    // "significant" node — one that has metadata or is not a bare indirection.
-    fn resolve_transparent<'a>(&'a self, start: &'a SchemaRef) -> &'a SchemaRef {
-        use crate::schemalet::CanonicalSchemaletDetails;
-        let mut current = start;
-        loop {
-            let canonical = &self.canonical[current];
-            let has_metadata = canonical.metadata.title.is_some()
-                || canonical.metadata.description.is_some()
-                || !canonical.metadata.examples.is_empty();
-            match &canonical.details {
-                CanonicalSchemaletDetails::Reference(r) | CanonicalSchemaletDetails::Note(r)
-                    if !has_metadata =>
-                {
-                    current = r;
-                }
-                _ => return current,
-            }
-        }
-    }
-
-    pub(crate) fn to_normalized_graph(&self) -> NormalizedSchemaGraph {
+impl NormalizedSchemaGraph {
+    /// The converter's graph, from the normalizer's canonical one.
+    pub(crate) fn from_canonical(canonical: &BTreeMap<SchemaRef, CanonicalSchemalet>) -> Self {
         use crate::schemalet::{CanonicalSchemaletDetails, SchemaletValue, SchemaletValueObject};
 
         // A well-known ref used when a schema has no item/property constraint
@@ -379,7 +254,7 @@ impl Normalizer {
                     (
                         name.clone(),
                         NormalizedObjectField {
-                            schema: self.resolve_transparent(schema_ref).clone(),
+                            schema: resolve_transparent(canonical, schema_ref).clone(),
                             required: required.contains(name),
                         },
                     )
@@ -389,7 +264,7 @@ impl Normalizer {
                 .pattern_properties
                 .iter()
                 .flat_map(|m| m.iter())
-                .map(|(pat, sr)| (pat.clone(), self.resolve_transparent(sr).clone()))
+                .map(|(pat, sr)| (pat.clone(), resolve_transparent(canonical, sr).clone()))
                 .collect();
             NormalizedObject {
                 fields,
@@ -397,11 +272,11 @@ impl Normalizer {
                 additional_properties: obj
                     .additional_properties
                     .as_ref()
-                    .map(|r| self.resolve_transparent(r).clone()),
+                    .map(|r| resolve_transparent(canonical, r).clone()),
                 property_names: obj
                     .property_names
                     .as_ref()
-                    .map(|r| self.resolve_transparent(r).clone()),
+                    .map(|r| resolve_transparent(canonical, r).clone()),
                 min_properties: None,
                 max_properties: None,
             }
@@ -419,7 +294,7 @@ impl Normalizer {
                     NormalizedSchemaDetails::ExclusiveOneOf {
                         subschemas: subschemas
                             .iter()
-                            .map(|s| self.resolve_transparent(s).clone())
+                            .map(|s| resolve_transparent(canonical, s).clone())
                             .collect(),
                     }
                 }
@@ -457,13 +332,13 @@ impl Normalizer {
                             items: a
                                 .items
                                 .as_ref()
-                                .map(|r| self.resolve_transparent(r).clone())
+                                .map(|r| resolve_transparent(canonical, r).clone())
                                 .unwrap_or_else(|| anything_ref.clone()),
                             prefix_items: a
                                 .prefix_items
                                 .iter()
                                 .flatten()
-                                .map(|r| self.resolve_transparent(r).clone())
+                                .map(|r| resolve_transparent(canonical, r).clone())
                                 .collect(),
                             min_items: a.min_items,
                             max_items: a.max_items,
@@ -481,15 +356,15 @@ impl Normalizer {
             }
         };
 
-        for (schema_ref, canonical) in &self.canonical {
+        for (schema_ref, schemalet) in canonical {
             let metadata = NormalizedMetadata {
-                title: canonical.metadata.title.clone(),
-                description: canonical.metadata.description.clone(),
+                title: schemalet.metadata.title.clone(),
+                description: schemalet.metadata.description.clone(),
                 default: None,
-                examples: canonical.metadata.examples.clone(),
+                examples: schemalet.metadata.examples.clone(),
             };
 
-            let details = match &canonical.details {
+            let details = match &schemalet.details {
                 CanonicalSchemaletDetails::Anything => NormalizedSchemaDetails::Anything,
                 CanonicalSchemaletDetails::Nothing => NormalizedSchemaDetails::Nothing,
                 CanonicalSchemaletDetails::Constant(v) => {
@@ -506,7 +381,7 @@ impl Normalizer {
                     if has_metadata {
                         NormalizedSchemaDetails::Wrapper(r.clone())
                     } else {
-                        translate_details(&self.canonical[self.resolve_transparent(r)].details)
+                        translate_details(&canonical[resolve_transparent(canonical, r)].details)
                     }
                 }
                 other => translate_details(other),
@@ -519,40 +394,26 @@ impl Normalizer {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use crate::schemalet::{
-        SchemaRef, Schemalet, SchemaletDetails, SchemaletMetadata, SchemaletValue,
-        SchemaletValueString,
-    };
-
-    use super::Normalizer;
-
-    #[test]
-    fn test_normalize_plain_string() {
-        env_logger::init();
-        let mut normalizer = Normalizer::default();
-
-        let id = SchemaRef::Id("string".to_string());
-        normalizer.raw.nodes.insert(
-            id.clone(),
-            Schemalet {
-                metadata: SchemaletMetadata::default(),
-                details: SchemaletDetails::Value(SchemaletValue::String(SchemaletValueString {
-                    pattern: vec![],
-                    format: vec![],
-                    min_length: None,
-                    max_length: None,
-                })),
-            },
-        );
-
-        normalizer.normalize_from_id("string").unwrap();
-
-        let node = &normalizer.raw.nodes[&id];
-        assert!(matches!(
-            node.details,
-            SchemaletDetails::Value(SchemaletValue::String(_))
-        ));
+// Follow transparent (no-metadata) Reference/Note chains to find the first
+// "significant" node -- one that has metadata or is not a bare indirection.
+fn resolve_transparent<'a>(
+    canonical: &'a BTreeMap<SchemaRef, CanonicalSchemalet>,
+    start: &'a SchemaRef,
+) -> &'a SchemaRef {
+    use crate::schemalet::CanonicalSchemaletDetails;
+    let mut current = start;
+    loop {
+        let schemalet = &canonical[current];
+        let has_metadata = schemalet.metadata.title.is_some()
+            || schemalet.metadata.description.is_some()
+            || !schemalet.metadata.examples.is_empty();
+        match &schemalet.details {
+            CanonicalSchemaletDetails::Reference(r) | CanonicalSchemaletDetails::Note(r)
+                if !has_metadata =>
+            {
+                current = r;
+            }
+            _ => return current,
+        }
     }
 }

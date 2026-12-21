@@ -28,7 +28,7 @@ use crate::{
     typify::Result,
 };
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone)]
 pub struct Normalizer2 {
     graph: SchemaletGraph,
     observations: BTreeMap<SchemaRef, Vec<Observation>>,
@@ -42,6 +42,16 @@ impl Normalizer2 {
         let root_ref = self.graph.add_nodes(bundle, id)?;
 
         Ok(root_ref)
+    }
+
+    /// The canonical graph serialized, for the test harness, which reads it
+    /// before conversion. A clone runs the loop so this one stays as it is.
+    pub(crate) fn canonical_output(&self) -> String {
+        let canonical = self
+            .clone()
+            .into_normalized_graph()
+            .expect("normalization fails");
+        serde_json::to_string_pretty(&canonical.iter().collect::<Vec<_>>()).unwrap()
     }
 
     pub(crate) fn into_normalized_graph(
@@ -170,9 +180,6 @@ impl Normalizer2 {
                 SchemaletDetails::ExclusiveOneOf(subschemas) => {
                     assert!(subschemas.len() > 1);
                     CanonicalSchemaletDetails::ExclusiveOneOf {
-                        // TODO 12.20.2026
-                        // This field needs to go
-                        typ: None,
                         subschemas: subschemas.iter().map(&mut child).collect(),
                     }
                 }
