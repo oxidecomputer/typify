@@ -1,18 +1,18 @@
 use crate::{
-    normalizer2::{Normalizer2, Simplify2State},
+    normalizer::{Normalizer, Outcome},
     schemalet::{SchemaRef, Schemalet, SchemaletDetails, SchemaletMetadata},
 };
 
-impl Normalizer2 {
-    pub(super) fn simplify2_any_of(
+impl Normalizer {
+    pub(super) fn simplify_any_of(
         &self,
         schema_ref: &SchemaRef,
         metadata: &SchemaletMetadata,
         subs: &[SchemaRef],
-    ) -> Simplify2State {
+    ) -> Outcome {
         // No member to satisfy.
         if subs.is_empty() {
-            return Simplify2State::Progress {
+            return Outcome::Progress {
                 node: Schemalet::new(SchemaletDetails::Nothing, metadata.clone()),
                 referenced: Vec::new(),
             };
@@ -26,7 +26,7 @@ impl Normalizer2 {
 
         // If every subschema is unsatisfiable, so is this node.
         if new_subs.is_empty() {
-            return Simplify2State::Progress {
+            return Outcome::Progress {
                 node: Schemalet::new(SchemaletDetails::Nothing, metadata.clone()),
                 referenced: Vec::new(),
             };
@@ -35,7 +35,7 @@ impl Normalizer2 {
         // If we filtered out one or more subschemas as not satisfiable, then
         // we can simplify this node a bit.
         if new_subs.len() < subs.len() {
-            return Simplify2State::Progress {
+            return Outcome::Progress {
                 node: Schemalet::new(SchemaletDetails::AnyOf(new_subs), metadata.clone()),
                 referenced: Vec::new(),
             };
@@ -43,14 +43,14 @@ impl Normalizer2 {
 
         // One member means what it means.
         if let [only] = subs {
-            return Simplify2State::Progress {
+            return Outcome::Progress {
                 node: Schemalet::new(SchemaletDetails::Wrapper(only.clone()), metadata.clone()),
                 referenced: Vec::new(),
             };
         }
 
         println!("anyOf stuck");
-        Simplify2State::Stuck
+        Outcome::Stuck
     }
 
     /// The hard rewrite: the members made mutually exclusive by permutation.
@@ -58,12 +58,12 @@ impl Normalizer2 {
     /// members and none of the others: the subset's `allOf` as the `yes` of
     /// a `YesNo`, the rest as its `no`. The branches are exclusive by
     /// construction, since two different subsets disagree on some member.
-    pub(super) fn expand2_any_of(
+    pub(super) fn expand_any_of(
         &self,
         _schema_ref: &SchemaRef,
         metadata: &SchemaletMetadata,
         subs: &[SchemaRef],
-    ) -> Simplify2State {
+    ) -> Outcome {
         // A member that is itself a combinator expands first. Permuting
         // around it would copy it into every branch and expand it there.
         let waiting = subs.iter().any(|sub| {
@@ -76,7 +76,7 @@ impl Normalizer2 {
             )
         });
         if waiting {
-            return Simplify2State::Stuck;
+            return Outcome::Stuck;
         }
 
         let mut referenced = Vec::new();
@@ -123,7 +123,7 @@ impl Normalizer2 {
         // results in a unique schema. Where this might unravel is when we expand
         // out an allOf that has multiple exclusive-one-ofs.
 
-        Simplify2State::Progress {
+        Outcome::Progress {
             node: Schemalet::new(SchemaletDetails::ExclusiveOneOf(members), metadata.clone()),
             referenced,
         }
@@ -133,25 +133,25 @@ impl Normalizer2 {
 #[cfg(test)]
 mod tests {
     use crate::{
-        normalizer2::{
+        normalizer::{
             test_util::{all_of, any_of, graph, id, reference, string},
-            Normalizer2, Simplify2State,
+            Normalizer, Outcome,
         },
         schemalet::{SchemaRef, SchemaletDetails, SchemaletMetadata},
     };
 
-    fn expand(normalizer: &Normalizer2, members: &[&str]) -> Simplify2State {
+    fn expand(normalizer: &Normalizer, members: &[&str]) -> Outcome {
         let subs = members.iter().map(|m| id(m)).collect::<Vec<_>>();
         let metadata = SchemaletMetadata {
             title: Some("union".to_string()),
             ..Default::default()
         };
-        normalizer.expand2_any_of(&id("any"), &metadata, &subs)
+        normalizer.expand_any_of(&id("any"), &metadata, &subs)
     }
 
-    fn simplify(normalizer: &Normalizer2, members: &[&str]) -> Simplify2State {
+    fn simplify(normalizer: &Normalizer, members: &[&str]) -> Outcome {
         let subs = members.iter().map(|m| id(m)).collect::<Vec<_>>();
-        normalizer.simplify2_any_of(&id("any"), &SchemaletMetadata::default(), &subs)
+        normalizer.simplify_any_of(&id("any"), &SchemaletMetadata::default(), &subs)
     }
 
     #[test]
@@ -159,7 +159,7 @@ mod tests {
         let normalizer = graph([], &[]);
         assert!(matches!(
             simplify(&normalizer, &[]),
-            Simplify2State::Progress { node, .. } if matches!(node.details, SchemaletDetails::Nothing)
+            Outcome::Progress { node, .. } if matches!(node.details, SchemaletDetails::Nothing)
         ));
     }
 
@@ -168,7 +168,7 @@ mod tests {
         let normalizer = graph([("a", string())], &[]);
         assert!(matches!(
             simplify(&normalizer, &["a"]),
-            Simplify2State::Progress { node, .. }
+            Outcome::Progress { node, .. }
                 if matches!(&node.details, SchemaletDetails::Wrapper(r) if *r == id("a"))
         ));
     }
@@ -183,7 +183,7 @@ mod tests {
     #[test]
     fn two_members_make_three_exclusive_branches() {
         let normalizer = graph([("a", string()), ("b", string())], &[]);
-        let Simplify2State::Progress { node, referenced } = expand(&normalizer, &["a", "b"]) else {
+        let Outcome::Progress { node, referenced } = expand(&normalizer, &["a", "b"]) else {
             panic!("expected progress");
         };
 
@@ -215,7 +215,7 @@ mod tests {
     #[test]
     fn three_members_make_seven_branches() {
         let normalizer = graph([("a", string()), ("b", string()), ("c", string())], &[]);
-        let Simplify2State::Progress { node, .. } = expand(&normalizer, &["a", "b", "c"]) else {
+        let Outcome::Progress { node, .. } = expand(&normalizer, &["a", "b", "c"]) else {
             panic!("expected progress");
         };
         assert!(matches!(
@@ -227,10 +227,7 @@ mod tests {
     #[test]
     fn a_member_that_is_a_combinator_goes_first() {
         let normalizer = graph([("a", string()), ("b", any_of(&["a"]))], &[]);
-        assert!(matches!(
-            expand(&normalizer, &["a", "b"]),
-            Simplify2State::Stuck
-        ));
+        assert!(matches!(expand(&normalizer, &["a", "b"]), Outcome::Stuck));
 
         let normalizer = graph(
             [
@@ -240,9 +237,6 @@ mod tests {
             ],
             &[],
         );
-        assert!(matches!(
-            expand(&normalizer, &["a", "r"]),
-            Simplify2State::Stuck
-        ));
+        assert!(matches!(expand(&normalizer, &["a", "r"]), Outcome::Stuck));
     }
 }

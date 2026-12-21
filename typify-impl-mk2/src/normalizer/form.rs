@@ -4,11 +4,11 @@
 use std::collections::BTreeSet;
 
 use crate::{
-    normalizer2::{all_of::number_as_f64, Normalizer2},
+    normalizer::{all_of::number_as_f64, Normalizer},
     schemalet::{SchemaRef, SchemaletDetails, SchemaletType, SchemaletValue},
 };
 
-impl Normalizer2 {
+impl Normalizer {
     /// Every type an instance of the node can have, or `None` when a node the
     /// answer depends on is still a combinator with no type of its own. This
     /// is an upper bound. It follows references, takes the union over the

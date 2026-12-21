@@ -4,7 +4,7 @@ use typespace::build::{Struct, StructProperty, StructPropertySerde, StructProper
 
 use crate::{
     convert::{ConvertResult, Converter, GottenStuff},
-    normalizer::{NormalizedMetadata, NormalizedObject},
+    normalized::{NormalizedMetadata, NormalizedObject},
     schemalet::SchemaRef,
 };
 

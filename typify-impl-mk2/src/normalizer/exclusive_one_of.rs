@@ -1,5 +1,5 @@
 use crate::{
-    normalizer2::{Normalizer2, Observation, Simplify2State},
+    normalizer::{Normalizer, Observation, Outcome},
     schemalet::{SchemaRef, Schemalet, SchemaletDetails, SchemaletMetadata},
 };
 
@@ -10,14 +10,14 @@ use crate::{
 /// We'll know that there is no possible additional simplification that
 /// could be performed on this node once all its children report that they
 /// affirmatively are satisfiable.
-impl Normalizer2 {
-    pub(super) fn simplify2_exclusive_one_of(
+impl Normalizer {
+    pub(super) fn simplify_exclusive_one_of(
         &self,
         schema_ref: &SchemaRef,
         metadata: &SchemaletMetadata,
         subs: &[SchemaRef],
-    ) -> Simplify2State {
-        let progress = |details: SchemaletDetails| Simplify2State::Progress {
+    ) -> Outcome {
+        let progress = |details: SchemaletDetails| Outcome::Progress {
             node: Schemalet::new(details, metadata.clone()),
             referenced: Vec::new(),
         };
@@ -33,19 +33,17 @@ impl Normalizer2 {
             [] => progress(SchemaletDetails::Nothing),
             [only] => progress(SchemaletDetails::Wrapper(only.clone())),
             _ if members.len() < subs.len() => progress(SchemaletDetails::ExclusiveOneOf(members)),
-            _ if members.iter().all(|sub| self.get_satisfiable(sub).is_yes()) => {
-                Simplify2State::Done
-            }
+            _ if members.iter().all(|sub| self.get_satisfiable(sub).is_yes()) => Outcome::Done,
             _ if members.iter().any(|sub| self.get_satisfiable(sub).is_yes())
                 && self.get_satisfiable(schema_ref).is_unknown() =>
             {
                 // If *any* member is satisfiable then we know that this node
                 // is satisfiable (which we only state if we haven't already).
-                Simplify2State::Observation {
+                Outcome::Observation {
                     observations: vec![Observation::Satisfiable],
                 }
             }
-            _ => Simplify2State::Stuck,
+            _ => Outcome::Stuck,
         }
     }
 }
@@ -53,9 +51,9 @@ impl Normalizer2 {
 #[cfg(test)]
 mod tests {
     use crate::{
-        normalizer2::{
+        normalizer::{
             test_util::{anything, array, graph, id, nothing, object, xor},
-            Normalizer2, Observation, Simplify2State,
+            Normalizer, Observation, Outcome,
         },
         schemalet::{SchemaletDetails, SchemaletMetadata},
     };
@@ -64,7 +62,7 @@ mod tests {
     fn xor_graph<'a>(
         members: impl IntoIterator<Item = (&'a str, SchemaletDetails)>,
         satisfiable: &[&str],
-    ) -> Normalizer2 {
+    ) -> Normalizer {
         let members = members.into_iter().collect::<Vec<_>>();
         let names = members.iter().map(|(m, _)| *m).collect::<Vec<_>>();
         graph(
@@ -73,9 +71,9 @@ mod tests {
         )
     }
 
-    fn simplify(normalizer: &Normalizer2, members: &[&str]) -> Simplify2State {
+    fn simplify(normalizer: &Normalizer, members: &[&str]) -> Outcome {
         let subs = members.iter().map(|m| id(m)).collect::<Vec<_>>();
-        normalizer.simplify2_exclusive_one_of(&id("xor"), &SchemaletMetadata::default(), &subs)
+        normalizer.simplify_exclusive_one_of(&id("xor"), &SchemaletMetadata::default(), &subs)
     }
 
     #[test]
@@ -84,8 +82,7 @@ mod tests {
             [("a", array()), ("b", nothing()), ("c", object())],
             &["a", "c"],
         );
-        let Simplify2State::Progress { node, referenced } = simplify(&normalizer, &["a", "b", "c"])
-        else {
+        let Outcome::Progress { node, referenced } = simplify(&normalizer, &["a", "b", "c"]) else {
             panic!("expected progress");
         };
         println!("node: {:?}", node);
@@ -99,7 +96,7 @@ mod tests {
     #[test]
     fn no_satisfiable_member_is_nothing() {
         let normalizer = xor_graph([("a", nothing()), ("b", nothing())], &[]);
-        let Simplify2State::Progress { node, .. } = simplify(&normalizer, &["a", "b"]) else {
+        let Outcome::Progress { node, .. } = simplify(&normalizer, &["a", "b"]) else {
             panic!("expected progress");
         };
         assert!(matches!(node.details, SchemaletDetails::Nothing));
@@ -108,10 +105,7 @@ mod tests {
     #[test]
     fn all_members_satisfiable_is_done() {
         let normalizer = xor_graph([("a", anything()), ("b", anything())], &["a", "b"]);
-        assert!(matches!(
-            simplify(&normalizer, &["a", "b"]),
-            Simplify2State::Done
-        ));
+        assert!(matches!(simplify(&normalizer, &["a", "b"]), Outcome::Done));
     }
 
     #[test]
@@ -119,25 +113,19 @@ mod tests {
         let normalizer = xor_graph([("a", anything()), ("b", anything())], &["a"]);
         assert!(matches!(
             simplify(&normalizer, &["a", "b"]),
-            Simplify2State::Observation { observations } if observations == [Observation::Satisfiable]
+            Outcome::Observation { observations } if observations == [Observation::Satisfiable]
         ));
     }
 
     #[test]
     fn a_recorded_fact_is_not_emitted_again() {
         let normalizer = xor_graph([("a", anything()), ("b", anything())], &["a", "xor"]);
-        assert!(matches!(
-            simplify(&normalizer, &["a", "b"]),
-            Simplify2State::Stuck
-        ));
+        assert!(matches!(simplify(&normalizer, &["a", "b"]), Outcome::Stuck));
     }
 
     #[test]
     fn unknown_members_are_stuck() {
         let normalizer = xor_graph([("a", anything()), ("b", anything())], &[]);
-        assert!(matches!(
-            simplify(&normalizer, &["a", "b"]),
-            Simplify2State::Stuck
-        ));
+        assert!(matches!(simplify(&normalizer, &["a", "b"]), Outcome::Stuck));
     }
 }

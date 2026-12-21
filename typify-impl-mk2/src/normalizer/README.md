@@ -1,8 +1,8 @@
-# Normalizer2
+# Normalizer
 
 Draft, 2026-12-12. This describes the design we're converging on for the
-second normalizer. The code in this directory is behind it in
-places; this doc should move with the code.
+normalizer. The code in this directory is behind it in places; this doc
+should move with the code.
 
 The normalizer takes the schemalet graph that the bundler and schema layer
 produce and rewrites it, in place, until every node is in normalized
@@ -474,7 +474,7 @@ function or a rejection, not a quiet drop. Tracked in TASKS.md.
   branch does. The end-of-`add_nodes` assertion catches the dangling case
   with a panic. Fix is a `wip.push`; wants a test. Tracked in TASKS.md.
 - **The converter.** `Typify::typify` hands the converter a
-  `NormalizedSchemaGraph` from the old normalizer. Normalizer2's output is
+  `NormalizedSchemaGraph` from the old normalizer. Normalizer's output is
   the schemalet graph. The converter's input type changes to `Schemalet`
   and the `Normalized*` types in `normalizer.rs` go away.
 - **The dependency index.** Replace visit-everything with visit-on-change.

@@ -1,9 +1,9 @@
 use std::collections::BTreeSet;
 
 use crate::{
-    normalizer2::{
+    normalizer::{
         form::{compatible_types, type_of},
-        Normalizer2, Simplify2State,
+        Normalizer, Outcome,
     },
     schemalet::{
         SchemaRef, Schemalet, SchemaletDetails, SchemaletMetadata, SchemaletValue,
@@ -20,19 +20,19 @@ enum Merged {
     Unknown,
 }
 
-impl Normalizer2 {
-    pub(super) fn simplify2_all_of(
+impl Normalizer {
+    pub(super) fn simplify_all_of(
         &self,
         schema_ref: &SchemaRef,
         metadata: &SchemaletMetadata,
         subs: &[SchemaRef],
         unevaluated_properties: Option<&SchemaRef>,
         unevaluated_items: Option<&SchemaRef>,
-    ) -> Simplify2State {
+    ) -> Outcome {
         // If any subschema is unsatisfiable, then the entire allOf is
         // unsatisfiable.
         if subs.iter().any(|sub| self.get_satisfiable(sub).is_no()) {
-            return Simplify2State::Progress {
+            return Outcome::Progress {
                 node: Schemalet::new(SchemaletDetails::Nothing, metadata.clone()),
                 referenced: Vec::new(),
             };
@@ -48,7 +48,7 @@ impl Normalizer2 {
             match &schemalet.details {
                 // A single Nothing means the whole thing is Nothing.
                 SchemaletDetails::Nothing => {
-                    return Simplify2State::Progress {
+                    return Outcome::Progress {
                         node: Schemalet::new(SchemaletDetails::Nothing, metadata.clone()),
                         referenced: Vec::new(),
                     }
@@ -60,7 +60,7 @@ impl Normalizer2 {
                 SchemaletDetails::Constant(_) | SchemaletDetails::Value(_) => {
                     rest.push((sub, &schemalet.details))
                 }
-                _ => return Simplify2State::Stuck,
+                _ => return Outcome::Stuck,
             }
         }
 
@@ -72,7 +72,7 @@ impl Normalizer2 {
             unevaluated_properties,
             unevaluated_items,
         ) {
-            return Simplify2State::Progress {
+            return Outcome::Progress {
                 node: Schemalet::new(SchemaletDetails::Wrapper((*sub).clone()), metadata.clone()),
                 referenced: Vec::new(),
             };
@@ -127,7 +127,7 @@ impl Normalizer2 {
                 members.push(merge_ref);
             }
 
-            return Simplify2State::Progress {
+            return Outcome::Progress {
                 node: Schemalet::new(SchemaletDetails::ExclusiveOneOf(members), metadata.clone()),
                 referenced,
             };
@@ -140,7 +140,7 @@ impl Normalizer2 {
         for (_, details) in rest {
             merged = match self.merge_two(&merged, details, &mut referenced) {
                 Merged::Details(details) => details,
-                Merged::Unknown => return Simplify2State::Stuck,
+                Merged::Unknown => return Outcome::Stuck,
             };
         }
 
@@ -162,7 +162,7 @@ impl Normalizer2 {
             _ => {}
         }
 
-        Simplify2State::Progress {
+        Outcome::Progress {
             node: Schemalet::new(merged, metadata.clone()),
             referenced,
         }
@@ -441,11 +441,11 @@ mod tests {
     use serde_json::json;
 
     use crate::{
-        normalizer2::{
+        normalizer::{
             test_util::{
                 any_of, anything, constant, graph, id, integer, number, object, string, xor,
             },
-            Normalizer2, Simplify2State,
+            Normalizer, Outcome,
         },
         schemalet::{
             SchemaRef, SchemaletDetails, SchemaletMetadata, SchemaletValue, SchemaletValueInteger,
@@ -454,12 +454,12 @@ mod tests {
     };
 
     fn simplify(
-        normalizer: &Normalizer2,
+        normalizer: &Normalizer,
         members: &[&str],
         unevaluated_properties: Option<&str>,
-    ) -> Simplify2State {
+    ) -> Outcome {
         let subs = members.iter().map(|m| id(m)).collect::<Vec<_>>();
-        normalizer.simplify2_all_of(
+        normalizer.simplify_all_of(
             &id("all"),
             &SchemaletMetadata::default(),
             &subs,
@@ -468,8 +468,8 @@ mod tests {
         )
     }
 
-    fn progress(state: Simplify2State) -> (SchemaletDetails, Vec<(SchemaRef, SchemaletDetails)>) {
-        let Simplify2State::Progress { node, referenced } = state else {
+    fn progress(state: Outcome) -> (SchemaletDetails, Vec<(SchemaRef, SchemaletDetails)>) {
+        let Outcome::Progress { node, referenced } = state else {
             panic!("expected progress, got {state:?}");
         };
         (
@@ -647,7 +647,7 @@ mod tests {
         let normalizer = graph([("a", string()), ("b", any_of(&["a"]))], &[]);
         assert!(matches!(
             simplify(&normalizer, &["a", "b"], None),
-            Simplify2State::Stuck
+            Outcome::Stuck
         ));
     }
 

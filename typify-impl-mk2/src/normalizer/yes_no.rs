@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 
 use crate::{
-    normalizer2::{all_of::merge_pair, form::type_of, Normalizer2, Simplify2State},
+    normalizer::{all_of::merge_pair, form::type_of, Normalizer, Outcome},
     schemalet::{
         SchemaRef, Schemalet, SchemaletDetails, SchemaletMetadata, SchemaletType, SchemaletValue,
         SchemaletValueArray, SchemaletValueInteger, SchemaletValueNumber, SchemaletValueObject,
@@ -9,21 +9,21 @@ use crate::{
     },
 };
 
-impl Normalizer2 {
+impl Normalizer {
     /// `yes and not no_1 and not no_2 ...`, as the `anyOf` permutation
     /// produces it. The node ends as a wrapper around `yes` once every `no`
     /// is gone, or as `yes` with the `no` subtracted when the subtraction
     /// has a form.
-    pub(super) fn simplify2_yes_no(
+    pub(super) fn simplify_yes_no(
         &self,
         schema_ref: &SchemaRef,
         metadata: &SchemaletMetadata,
         yes: &SchemaRef,
         no: &[SchemaRef],
-    ) -> Simplify2State {
+    ) -> Outcome {
         // TODO 12/19/2026
         // Fill in next
-        let progress = |details: SchemaletDetails| Simplify2State::Progress {
+        let progress = |details: SchemaletDetails| Outcome::Progress {
             node: Schemalet::new(details, metadata.clone()),
             referenced: Vec::new(),
         };
@@ -85,7 +85,7 @@ impl Normalizer2 {
                         branch_ref
                     })
                     .collect();
-                Simplify2State::Progress {
+                Outcome::Progress {
                     node: Schemalet::new(
                         SchemaletDetails::ExclusiveOneOf(branches),
                         metadata.clone(),
@@ -107,7 +107,7 @@ impl Normalizer2 {
                     }
                 }
                 if unknown {
-                    Simplify2State::Stuck
+                    Outcome::Stuck
                 } else {
                     progress(SchemaletDetails::Wrapper(yes.clone()))
                 }
@@ -116,7 +116,7 @@ impl Normalizer2 {
             SchemaletDetails::Value(value) => self.subtract(schema_ref, metadata, yes, value, no),
 
             // A combinator, or a cycle of references: wait.
-            _ => Simplify2State::Stuck,
+            _ => Outcome::Stuck,
         }
     }
 
@@ -129,7 +129,7 @@ impl Normalizer2 {
         yes: &SchemaRef,
         value: &SchemaletValue,
         no: &[SchemaRef],
-    ) -> Simplify2State {
+    ) -> Outcome {
         for (index, member) in no.iter().enumerate() {
             let (_, schemalet) = self.resolve(member);
             let Some((difference, mut referenced)) =
@@ -145,14 +145,14 @@ impl Normalizer2 {
                 .map(|(_, r)| r.clone())
                 .collect::<Vec<_>>();
             if rest.is_empty() || matches!(difference, SchemaletDetails::Nothing) {
-                return Simplify2State::Progress {
+                return Outcome::Progress {
                     node: Schemalet::new(difference, metadata.clone()),
                     referenced,
                 };
             }
             let difference_ref = SchemaRef::Child(Box::new(schema_ref.clone()), "yes".to_string());
             referenced.push((difference_ref.clone(), Schemalet::from_details(difference)));
-            return Simplify2State::Progress {
+            return Outcome::Progress {
                 node: Schemalet::new(
                     SchemaletDetails::YesNo {
                         yes: difference_ref,
@@ -163,7 +163,7 @@ impl Normalizer2 {
                 referenced,
             };
         }
-        Simplify2State::Stuck
+        Outcome::Stuck
     }
 
     /// The form of a value minus one `no`, when there is one. Excluding a
@@ -398,22 +398,22 @@ mod tests {
     use serde_json::json;
 
     use crate::{
-        normalizer2::{
+        normalizer::{
             test_util::{
                 any_of, anything, array, constant, graph, id, integer, nothing, object, string, xor,
             },
-            Normalizer2, Simplify2State,
+            Normalizer, Outcome,
         },
         schemalet::{SchemaRef, SchemaletDetails, SchemaletMetadata, SchemaletValue},
     };
 
-    fn simplify(normalizer: &Normalizer2, yes: &str, no: &[&str]) -> Simplify2State {
+    fn simplify(normalizer: &Normalizer, yes: &str, no: &[&str]) -> Outcome {
         let no = no.iter().map(|n| id(n)).collect::<Vec<_>>();
-        normalizer.simplify2_yes_no(&id("yn"), &SchemaletMetadata::default(), &id(yes), &no)
+        normalizer.simplify_yes_no(&id("yn"), &SchemaletMetadata::default(), &id(yes), &no)
     }
 
-    fn progress(state: Simplify2State) -> (SchemaletDetails, Vec<(SchemaRef, SchemaletDetails)>) {
-        let Simplify2State::Progress { node, referenced } = state else {
+    fn progress(state: Outcome) -> (SchemaletDetails, Vec<(SchemaRef, SchemaletDetails)>) {
+        let Outcome::Progress { node, referenced } = state else {
             panic!("expected progress, got {state:?}");
         };
         (
@@ -647,9 +647,6 @@ mod tests {
             [("y", string().pattern("^a")), ("n", string().pattern("^b"))],
             &[],
         );
-        assert!(matches!(
-            simplify(&normalizer, "y", &["n"]),
-            Simplify2State::Stuck
-        ));
+        assert!(matches!(simplify(&normalizer, "y", &["n"]), Outcome::Stuck));
     }
 }

@@ -7,7 +7,7 @@ use typespace::build::{Enum, EnumTagType, EnumVariant, StructProperty, Type, Var
 
 use crate::{
     convert::Converter,
-    normalizer::{
+    normalized::{
         NormalizedMetadata, NormalizedObject, NormalizedSchema, NormalizedSchemaDetails,
         NormalizedSchemaGraph,
     },

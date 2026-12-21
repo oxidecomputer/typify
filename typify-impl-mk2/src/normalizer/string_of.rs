@@ -1,22 +1,22 @@
 use crate::{
-    normalizer2::{Normalizer2, Simplify2State},
+    normalizer::{Normalizer, Outcome},
     schemalet::{SchemaRef, Schemalet, SchemaletDetails, SchemaletMetadata, SchemaletValue},
 };
 
-impl Normalizer2 {
-    pub(super) fn simplify2_string_of(
+impl Normalizer {
+    pub(super) fn simplify_string_of(
         &self,
         schema_ref: &SchemaRef,
         metadata: &SchemaletMetadata,
         target: &SchemaRef,
-    ) -> Simplify2State {
+    ) -> Outcome {
         // Just turn this into al allOf with a synthetic string node and the
         // target node.
         let string_ref = SchemaRef::Child(Box::new(schema_ref.clone()), "string".to_string());
         let string = Schemalet::from_details(SchemaletDetails::Value(SchemaletValue::String(
             Default::default(),
         )));
-        Simplify2State::Progress {
+        Outcome::Progress {
             node: Schemalet::new(
                 SchemaletDetails::all_of(vec![string_ref.clone(), target.clone()]),
                 metadata.clone(),
@@ -29,9 +29,9 @@ impl Normalizer2 {
 #[cfg(test)]
 mod tests {
     use crate::{
-        normalizer2::{
+        normalizer::{
             test_util::{graph, id, string},
-            Simplify2State,
+            Outcome,
         },
         schemalet::{SchemaRef, SchemaletDetails, SchemaletMetadata, SchemaletValue},
     };
@@ -39,8 +39,8 @@ mod tests {
     #[test]
     fn string_of_becomes_an_all_of_with_a_string() {
         let normalizer = graph([("t", string().pattern("^a"))], &[]);
-        let Simplify2State::Progress { node, referenced } =
-            normalizer.simplify2_string_of(&id("names"), &SchemaletMetadata::default(), &id("t"))
+        let Outcome::Progress { node, referenced } =
+            normalizer.simplify_string_of(&id("names"), &SchemaletMetadata::default(), &id("t"))
         else {
             panic!("expected progress");
         };

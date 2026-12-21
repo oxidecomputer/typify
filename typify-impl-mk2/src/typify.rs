@@ -12,8 +12,8 @@ use crate::{
     bundler::Bundle,
     convert::{ConvertResult, Converter},
     naming,
-    normalizer::NormalizedSchemaGraph,
-    normalizer2::Normalizer2,
+    normalized::NormalizedSchemaGraph,
+    normalizer::Normalizer,
     schemalet::SchemaRef,
 };
 
@@ -79,7 +79,7 @@ pub struct Typify {
     // owned object or a ref (but Cow requires Clone, which Bundle doesn't
     // currently implement).
     bundle: Bundle,
-    normalizer2: Normalizer2,
+    normalizer: Normalizer,
     roots: Vec<(SchemaRef, Typify2NameHint)>,
 }
 
@@ -94,7 +94,7 @@ impl Typify {
     pub fn new_with_bundle(bundle: Bundle) -> Self {
         Self {
             bundle,
-            normalizer2: Default::default(),
+            normalizer: Default::default(),
             roots: Default::default(),
         }
     }
@@ -111,7 +111,7 @@ impl Typify {
             format!("{}#", id.as_ref())
         };
 
-        let root_ref = self.normalizer2.add(&self.bundle, &id)?;
+        let root_ref = self.normalizer.add(&self.bundle, &id)?;
 
         self.roots.push((root_ref.clone(), name_hint));
 
@@ -128,11 +128,11 @@ impl Typify {
     ) -> Result<Typespace> {
         let Self {
             bundle,
-            normalizer2,
+            normalizer,
             roots,
         } = self;
 
-        let canonical = normalizer2.into_normalized_graph()?;
+        let canonical = normalizer.normalize()?;
         let mut converter = Converter::new(NormalizedSchemaGraph::from_canonical(&canonical));
         let mut work = VecDeque::new();
         roots.into_iter().for_each(|(schema_ref, name)| {
@@ -290,6 +290,6 @@ impl Typify {
 
     #[doc(hidden)]
     pub fn canonical_output(&self) -> String {
-        self.normalizer2.canonical_output()
+        self.normalizer.canonical_output()
     }
 }

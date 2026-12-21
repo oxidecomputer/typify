@@ -1,22 +1,22 @@
 use crate::{
-    normalizer2::{form::type_of, yes_no::permissive, Normalizer2, Simplify2State},
+    normalizer::{form::type_of, yes_no::permissive, Normalizer, Outcome},
     schemalet::{SchemaRef, Schemalet, SchemaletDetails, SchemaletMetadata, SchemaletValue},
 };
 
-impl Normalizer2 {
+impl Normalizer {
     /// `not` of a subschema. The negation of everything is nothing and the
     /// negation of nothing is everything. The negation of a bare type is the
     /// other types, written out. Around any other value, a constant, or an
     /// exclusive `oneOf` of those, the node is a normalized leaf: every such
     /// subschema leaves out some instance, so the negation is satisfiable.
     /// Around a combinator it waits.
-    pub(super) fn simplify2_not(
+    pub(super) fn simplify_not(
         &self,
         schema_ref: &SchemaRef,
         metadata: &SchemaletMetadata,
         sub: &SchemaRef,
-    ) -> Simplify2State {
-        let progress = |details: SchemaletDetails| Simplify2State::Progress {
+    ) -> Outcome {
+        let progress = |details: SchemaletDetails| Outcome::Progress {
             node: Schemalet::new(details, metadata.clone()),
             referenced: Vec::new(),
         };
@@ -46,7 +46,7 @@ impl Normalizer2 {
                     })
                     .collect::<Vec<_>>();
                 let members = referenced.iter().map(|(r, _)| r.clone()).collect();
-                Simplify2State::Progress {
+                Outcome::Progress {
                     node: Schemalet::new(
                         SchemaletDetails::ExclusiveOneOf(members),
                         metadata.clone(),
@@ -55,13 +55,13 @@ impl Normalizer2 {
                 }
             }
 
-            SchemaletDetails::Constant(_) | SchemaletDetails::Value(_) => Simplify2State::Done,
+            SchemaletDetails::Constant(_) | SchemaletDetails::Value(_) => Outcome::Done,
             SchemaletDetails::ExclusiveOneOf(members)
                 if members.iter().all(|m| self.is_leaf(m)) =>
             {
-                Simplify2State::Done
+                Outcome::Done
             }
-            _ => Simplify2State::Stuck,
+            _ => Outcome::Stuck,
         }
     }
 
@@ -96,23 +96,23 @@ mod tests {
     use serde_json::json;
 
     use crate::{
-        normalizer2::{
+        normalizer::{
             test_util::{
                 any_of, anything, constant, graph, id, integer, nothing, reference, string, xor,
             },
-            Normalizer2, Simplify2State,
+            Normalizer, Outcome,
         },
         schemalet::{SchemaRef, SchemaletDetails, SchemaletMetadata},
     };
 
-    fn simplify(normalizer: &Normalizer2, sub: &str) -> Simplify2State {
-        normalizer.simplify2_not(&id("not"), &SchemaletMetadata::default(), &id(sub))
+    fn simplify(normalizer: &Normalizer, sub: &str) -> Outcome {
+        normalizer.simplify_not(&id("not"), &SchemaletMetadata::default(), &id(sub))
     }
 
     #[test]
     fn not_anything_is_nothing() {
         let normalizer = graph([("a", anything())], &[]);
-        let Simplify2State::Progress { node, .. } = simplify(&normalizer, "a") else {
+        let Outcome::Progress { node, .. } = simplify(&normalizer, "a") else {
             panic!("expected progress");
         };
         assert!(matches!(node.details, SchemaletDetails::Nothing));
@@ -121,7 +121,7 @@ mod tests {
     #[test]
     fn not_nothing_is_anything() {
         let normalizer = graph([("n", nothing())], &[]);
-        let Simplify2State::Progress { node, .. } = simplify(&normalizer, "n") else {
+        let Outcome::Progress { node, .. } = simplify(&normalizer, "n") else {
             panic!("expected progress");
         };
         assert!(matches!(node.details, SchemaletDetails::Anything));
@@ -140,17 +140,14 @@ mod tests {
             &[],
         );
         for sub in ["s", "c", "r", "e", "i"] {
-            assert!(
-                matches!(simplify(&normalizer, sub), Simplify2State::Done),
-                "{sub}"
-            );
+            assert!(matches!(simplify(&normalizer, sub), Outcome::Done), "{sub}");
         }
     }
 
     #[test]
     fn not_of_a_bare_type_is_the_other_types() {
         let normalizer = graph([("s", string())], &[]);
-        let Simplify2State::Progress { node, referenced } = simplify(&normalizer, "s") else {
+        let Outcome::Progress { node, referenced } = simplify(&normalizer, "s") else {
             panic!("expected progress");
         };
         let names = referenced
@@ -167,6 +164,6 @@ mod tests {
     #[test]
     fn not_of_a_combinator_waits() {
         let normalizer = graph([("s", string()), ("u", any_of(&["s"]))], &[]);
-        assert!(matches!(simplify(&normalizer, "u"), Simplify2State::Stuck));
+        assert!(matches!(simplify(&normalizer, "u"), Outcome::Stuck));
     }
 }

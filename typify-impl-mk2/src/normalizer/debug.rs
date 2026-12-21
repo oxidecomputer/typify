@@ -14,14 +14,14 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde_json::{json, Map, Value};
 
 use crate::{
-    normalizer2::{Normalizer2, Observation},
+    normalizer::{Normalizer, Observation},
     schemalet::{
         CanonicalSchemalet, CanonicalSchemaletDetails, SchemaRef, Schemalet, SchemaletDetails,
         SchemaletMetadata, SchemaletValue,
     },
 };
 
-impl Normalizer2 {
+impl Normalizer {
     /// Every node in the graph, keyed by id.
     pub(crate) fn to_json_schema_graph(&self) -> Value {
         let mut map = Map::new();
@@ -410,7 +410,7 @@ mod tests {
     use serde_json::json;
 
     use crate::{
-        normalizer2::{
+        normalizer::{
             debug::canonical_to_json_schema,
             test_util::{graph, object, reference, string, wrapper, xor},
         },

@@ -1,12 +1,12 @@
 use crate::{
-    normalizer2::{Normalizer2, Observation, Satisfiable, Simplify2State},
+    normalizer::{Normalizer, Observation, Outcome, Satisfiable},
     schemalet::{
         SchemaRef, Schemalet, SchemaletDetails, SchemaletMetadata, SchemaletValue,
         SchemaletValueArray,
     },
 };
 
-impl Normalizer2 {
+impl Normalizer {
     /// An array in its normalized form should contain no (reachable)
     /// unsatisfiable elements. For example, consider a schema like this:
     ///
@@ -49,17 +49,17 @@ impl Normalizer2 {
     /// this array is potentially unsatisfiable. For an array, this means
     /// checking that all elements in the first `minItems` positions are
     /// satisfiable.
-    pub(super) fn simplify2_array(
+    pub(super) fn simplify_array(
         &self,
         schema_ref: &SchemaRef,
         metadata: &SchemaletMetadata,
         array: &SchemaletValueArray,
-    ) -> Simplify2State {
+    ) -> Outcome {
         println!("Simplifying array: {:?}", array);
         let min_items = array.min_items.unwrap_or(0) as usize;
 
         // Outcome helpers
-        let progress = |details: SchemaletDetails| Simplify2State::Progress {
+        let progress = |details: SchemaletDetails| Outcome::Progress {
             node: Schemalet::new(details, metadata.clone()),
             referenced: Vec::new(),
         };
@@ -161,7 +161,7 @@ impl Normalizer2 {
             .all(|s| *s == Satisfiable::Yes)
             && items_satisfiable == Satisfiable::Yes
         {
-            return Simplify2State::Done;
+            return Outcome::Done;
         }
 
         // If we haven't already proven that this array is satisfiable, let's
@@ -196,37 +196,37 @@ impl Normalizer2 {
             };
 
             if satisfiable.is_yes() {
-                return Simplify2State::Observation {
+                return Outcome::Observation {
                     observations: vec![Observation::Satisfiable],
                 };
             }
         }
 
-        Simplify2State::Stuck
+        Outcome::Stuck
     }
 }
 
 #[cfg(test)]
 mod tests {
     use crate::{
-        normalizer2::{
+        normalizer::{
             test_util::{anything, array, graph, id, nothing, string},
-            Normalizer2, Observation, Simplify2State,
+            Normalizer, Observation, Outcome,
         },
         schemalet::{SchemaletDetails, SchemaletMetadata, SchemaletValue, SchemaletValueArray},
     };
 
-    fn simplify(normalizer: &Normalizer2, node: &str) -> Simplify2State {
+    fn simplify(normalizer: &Normalizer, node: &str) -> Outcome {
         let SchemaletDetails::Value(SchemaletValue::Array(array)) =
             &normalizer.graph.nodes[&id(node)].details
         else {
             panic!("{node} is not an array");
         };
-        normalizer.simplify2_array(&id(node), &SchemaletMetadata::default(), array)
+        normalizer.simplify_array(&id(node), &SchemaletMetadata::default(), array)
     }
 
-    fn progress(state: Simplify2State) -> SchemaletDetails {
-        let Simplify2State::Progress { node, .. } = state else {
+    fn progress(state: Outcome) -> SchemaletDetails {
+        let Outcome::Progress { node, .. } = state else {
             panic!("expected progress, got {state:?}");
         };
         node.details
@@ -357,7 +357,7 @@ mod tests {
             ],
             &["x", "s"],
         );
-        assert!(matches!(simplify(&normalizer, "a"), Simplify2State::Done));
+        assert!(matches!(simplify(&normalizer, "a"), Outcome::Done));
     }
 
     #[test]
@@ -372,7 +372,7 @@ mod tests {
         );
         assert!(matches!(
             simplify(&normalizer, "a"),
-            Simplify2State::Observation { observations } if observations == [Observation::Satisfiable]
+            Outcome::Observation { observations } if observations == [Observation::Satisfiable]
         ));
     }
 }

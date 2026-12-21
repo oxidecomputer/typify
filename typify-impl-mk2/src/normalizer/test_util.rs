@@ -17,7 +17,7 @@
 use std::collections::BTreeMap;
 
 use crate::{
-    normalizer2::{Normalizer2, Observation},
+    normalizer::{Normalizer, Observation},
     schemalet::{SchemaRef, Schemalet, SchemaletDetails, SchemaletValue},
 };
 
@@ -30,8 +30,8 @@ pub(super) fn id(name: &str) -> SchemaRef {
 pub(super) fn graph<'a>(
     nodes: impl IntoIterator<Item = (&'a str, SchemaletDetails)>,
     satisfiable: &[&str],
-) -> Normalizer2 {
-    let mut normalizer = Normalizer2::default();
+) -> Normalizer {
+    let mut normalizer = Normalizer::default();
     for (name, details) in nodes {
         normalizer
             .graph

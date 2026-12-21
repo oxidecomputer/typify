@@ -10,7 +10,7 @@ use typespace::build::{
 
 use crate::{
     naming::NameHint,
-    normalizer::{
+    normalized::{
         NormalizedMetadata, NormalizedSchemaDetails, NormalizedSchemaGraph, NormalizedString,
     },
     schemalet::SchemaRef,
@@ -57,7 +57,7 @@ impl Converter {
         &self.known_names
     }
 
-    fn get(&self, id: &SchemaRef) -> &crate::normalizer::NormalizedSchema {
+    fn get(&self, id: &SchemaRef) -> &crate::normalized::NormalizedSchema {
         self.graph.get_schema_inner(id)
     }
 

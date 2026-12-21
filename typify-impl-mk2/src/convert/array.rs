@@ -3,7 +3,7 @@ use typespace::build::{NewtypeConstraints, NewtypeStruct, TupleStruct, Type};
 use crate::{
     convert::{ConvertResult, Converter},
     naming::NameHint,
-    normalizer::{NormalizedMetadata, NormalizedSchemaArray},
+    normalized::{NormalizedMetadata, NormalizedSchemaArray},
     schemalet::SchemaRef,
 };
 
