@@ -10,8 +10,12 @@ impl Normalizer2 {
         metadata: &SchemaletMetadata,
         subs: &[SchemaRef],
     ) -> Simplify2State {
+        // No member to satisfy.
         if subs.is_empty() {
-            todo!("nothing");
+            return Simplify2State::Progress {
+                node: Schemalet::new(SchemaletDetails::Nothing, metadata.clone()),
+                referenced: Vec::new(),
+            };
         }
 
         let new_subs = subs
@@ -37,9 +41,12 @@ impl Normalizer2 {
             };
         }
 
-        // If there's only a single subschema, we can simplify to a wrapper.
-        if subs.len() == 1 {
-            todo!("need a note");
+        // One member means what it means.
+        if let [only] = subs {
+            return Simplify2State::Progress {
+                node: Schemalet::new(SchemaletDetails::Wrapper(only.clone()), metadata.clone()),
+                referenced: Vec::new(),
+            };
         }
 
         println!("anyOf stuck");
@@ -140,6 +147,30 @@ mod tests {
             ..Default::default()
         };
         normalizer.expand2_any_of(&id("any"), &metadata, &subs)
+    }
+
+    fn simplify(normalizer: &Normalizer2, members: &[&str]) -> Simplify2State {
+        let subs = members.iter().map(|m| id(m)).collect::<Vec<_>>();
+        normalizer.simplify2_any_of(&id("any"), &SchemaletMetadata::default(), &subs)
+    }
+
+    #[test]
+    fn no_members_is_nothing() {
+        let normalizer = graph([], &[]);
+        assert!(matches!(
+            simplify(&normalizer, &[]),
+            Simplify2State::Progress { node, .. } if matches!(node.details, SchemaletDetails::Nothing)
+        ));
+    }
+
+    #[test]
+    fn one_member_is_a_wrapper() {
+        let normalizer = graph([("a", string())], &[]);
+        assert!(matches!(
+            simplify(&normalizer, &["a"]),
+            Simplify2State::Progress { node, .. }
+                if matches!(&node.details, SchemaletDetails::Wrapper(r) if *r == id("a"))
+        ));
     }
 
     fn yes_no(yes: SchemaRef, no: &[&str]) -> SchemaRef {
