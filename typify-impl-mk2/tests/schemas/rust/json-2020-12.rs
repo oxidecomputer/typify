@@ -178,7 +178,7 @@ pub enum SchemaRoot {
             default,
             skip_serializing_if = "::std::collections::BTreeMap::is_empty"
         )]
-        vocabulary: ::std::collections::BTreeMap<UriString, bool>,
+        vocabulary: ::std::collections::BTreeMap<::url::Url, bool>,
         #[serde(
             rename = "additionalProperties",
             default,
@@ -671,16 +671,7 @@ impl ::std::convert::From<::url::Url> for UriReferenceString {
         Self(value)
     }
 }
-#[derive(
-    ::serde::Deserialize,
-    ::serde::Serialize,
-    Clone,
-    Debug,
-    Eq,
-    Ord,
-    PartialEq,
-    PartialOrd
-)]
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(transparent)]
 pub struct UriString(pub ::url::Url);
 impl ::std::ops::Deref for UriString {
