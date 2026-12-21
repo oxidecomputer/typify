@@ -1,1332 +1,835 @@
-[
-  [
-    "http://localhost/#/$defs/AlternativeEnum",
-    {
-      "details": {
-        "ExclusiveOneOf": {
-          "subschemas": [
-            "<merge> [\n  http://localhost/#/$defs/AlternativeEnum/enum/0\n  http://localhost/#/$defs/AlternativeEnum @@ string\n]",
-            "<merge> [\n  http://localhost/#/$defs/AlternativeEnum/enum/1\n  http://localhost/#/$defs/AlternativeEnum @@ string\n]",
-            "<merge> [\n  http://localhost/#/$defs/AlternativeEnum/enum/2\n  http://localhost/#/$defs/AlternativeEnum @@ string\n]"
-          ]
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/AlternativeEnum/enum",
-    {
-      "details": {
-        "ExclusiveOneOf": {
-          "subschemas": [
+{
+  "http://localhost/#/$defs/AlternativeEnum": {
+    "oneOf": [
+      {
+        "const": "Choice1",
+        "x-schemaref": {
+          "merge": [
             "http://localhost/#/$defs/AlternativeEnum/enum/0",
+            "http://localhost/#/$defs/AlternativeEnum @@ string"
+          ]
+        }
+      },
+      {
+        "const": "Choice2",
+        "x-schemaref": {
+          "merge": [
             "http://localhost/#/$defs/AlternativeEnum/enum/1",
-            "http://localhost/#/$defs/AlternativeEnum/enum/2"
+            "http://localhost/#/$defs/AlternativeEnum @@ string"
+          ]
+        }
+      },
+      {
+        "const": "Choice3",
+        "x-schemaref": {
+          "merge": [
+            "http://localhost/#/$defs/AlternativeEnum/enum/2",
+            "http://localhost/#/$defs/AlternativeEnum @@ string"
           ]
         }
       }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/AlternativeEnum/enum/0",
-    {
-      "details": {
-        "Constant": "Choice1"
+    ]
+  },
+  "http://localhost/#/$defs/AlternativeEnum/enum": {
+    "oneOf": [
+      {
+        "$ref": "http://localhost/#/$defs/AlternativeEnum/enum/0"
+      },
+      {
+        "$ref": "http://localhost/#/$defs/AlternativeEnum/enum/1"
+      },
+      {
+        "$ref": "http://localhost/#/$defs/AlternativeEnum/enum/2"
       }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/AlternativeEnum/enum/1",
-    {
-      "details": {
-        "Constant": "Choice2"
+    ]
+  },
+  "http://localhost/#/$defs/AlternativeEnum/enum/0": {
+    "const": "Choice1"
+  },
+  "http://localhost/#/$defs/AlternativeEnum/enum/1": {
+    "const": "Choice2"
+  },
+  "http://localhost/#/$defs/AlternativeEnum/enum/2": {
+    "const": "Choice3"
+  },
+  "http://localhost/#/$defs/AnyOfNoStrings": {
+    "not": {}
+  },
+  "http://localhost/#/$defs/AnyOfNoStrings/enum": {
+    "not": {}
+  },
+  "http://localhost/#/$defs/AnyOfNothing": {
+    "not": {}
+  },
+  "http://localhost/#/$defs/DiskAttachment": {
+    "properties": {
+      "alternate": {
+        "$ref": "http://localhost/#/$defs/AlternativeEnum",
+        "x-schemaref": "http://localhost/#/$defs/DiskAttachment/properties/alternate"
+      },
+      "state": {
+        "$ref": "http://localhost/#/$defs/DiskAttachment/properties/state"
       }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/AlternativeEnum/enum/2",
-    {
-      "details": {
-        "Constant": "Choice3"
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/AnyOfNoStrings",
-    {
-      "details": "Nothing"
-    }
-  ],
-  [
-    "http://localhost/#/$defs/AnyOfNoStrings/enum",
-    {
-      "details": "Nothing"
-    }
-  ],
-  [
-    "http://localhost/#/$defs/AnyOfNothing",
-    {
-      "details": "Nothing"
-    }
-  ],
-  [
-    "http://localhost/#/$defs/DiskAttachment",
-    {
-      "details": {
-        "Value": {
-          "Object": {
-            "properties": {
-              "alternate": "http://localhost/#/$defs/DiskAttachment/properties/alternate",
-              "state": "http://localhost/#/$defs/DiskAttachment/properties/state"
-            },
-            "required": [
-              "state",
-              "alternate"
-            ]
-          }
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/DiskAttachment/properties/alternate",
-    {
-      "details": {
-        "Reference": "http://localhost/#/$defs/AlternativeEnum"
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/DiskAttachment/properties/state",
-    {
-      "details": {
-        "ExclusiveOneOf": {
-          "subschemas": [
-            "<merge> [\n  http://localhost/#/$defs/DiskAttachment/properties/state/enum/0\n  http://localhost/#/$defs/DiskAttachment/properties/state @@ string\n]",
-            "<merge> [\n  http://localhost/#/$defs/DiskAttachment/properties/state/enum/1\n  http://localhost/#/$defs/DiskAttachment/properties/state @@ string\n]",
-            "<merge> [\n  http://localhost/#/$defs/DiskAttachment/properties/state/enum/2\n  http://localhost/#/$defs/DiskAttachment/properties/state @@ string\n]"
-          ]
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/DiskAttachment/properties/state/enum",
-    {
-      "details": {
-        "ExclusiveOneOf": {
-          "subschemas": [
+    },
+    "required": [
+      "state",
+      "alternate"
+    ],
+    "type": "object"
+  },
+  "http://localhost/#/$defs/DiskAttachment/properties/alternate": {
+    "$ref": "http://localhost/#/$defs/AlternativeEnum"
+  },
+  "http://localhost/#/$defs/DiskAttachment/properties/state": {
+    "oneOf": [
+      {
+        "const": "Detached",
+        "x-schemaref": {
+          "merge": [
             "http://localhost/#/$defs/DiskAttachment/properties/state/enum/0",
+            "http://localhost/#/$defs/DiskAttachment/properties/state @@ string"
+          ]
+        }
+      },
+      {
+        "const": "Destroyed",
+        "x-schemaref": {
+          "merge": [
             "http://localhost/#/$defs/DiskAttachment/properties/state/enum/1",
-            "http://localhost/#/$defs/DiskAttachment/properties/state/enum/2"
+            "http://localhost/#/$defs/DiskAttachment/properties/state @@ string"
+          ]
+        }
+      },
+      {
+        "const": "Faulted",
+        "x-schemaref": {
+          "merge": [
+            "http://localhost/#/$defs/DiskAttachment/properties/state/enum/2",
+            "http://localhost/#/$defs/DiskAttachment/properties/state @@ string"
           ]
         }
       }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/DiskAttachment/properties/state/enum/0",
-    {
-      "details": {
-        "Constant": "Detached"
+    ]
+  },
+  "http://localhost/#/$defs/DiskAttachment/properties/state/enum": {
+    "oneOf": [
+      {
+        "$ref": "http://localhost/#/$defs/DiskAttachment/properties/state/enum/0"
+      },
+      {
+        "$ref": "http://localhost/#/$defs/DiskAttachment/properties/state/enum/1"
+      },
+      {
+        "$ref": "http://localhost/#/$defs/DiskAttachment/properties/state/enum/2"
       }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/DiskAttachment/properties/state/enum/1",
-    {
-      "details": {
-        "Constant": "Destroyed"
+    ]
+  },
+  "http://localhost/#/$defs/DiskAttachment/properties/state/enum/0": {
+    "const": "Detached"
+  },
+  "http://localhost/#/$defs/DiskAttachment/properties/state/enum/1": {
+    "const": "Destroyed"
+  },
+  "http://localhost/#/$defs/DiskAttachment/properties/state/enum/2": {
+    "const": "Faulted"
+  },
+  "http://localhost/#/$defs/EmptyObject": {
+    "properties": {
+      "prop": {
+        "$ref": "http://localhost/#/$defs/EmptyObject/properties/prop"
       }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/DiskAttachment/properties/state/enum/2",
-    {
-      "details": {
-        "Constant": "Faulted"
+    },
+    "type": "object"
+  },
+  "http://localhost/#/$defs/EmptyObject/properties/prop": {
+    "const": {}
+  },
+  "http://localhost/#/$defs/EmptyObject/properties/prop/enum/0": {
+    "const": {}
+  },
+  "http://localhost/#/$defs/IpNet": {},
+  "http://localhost/#/$defs/Ipv4Net": {
+    "pattern": "4*",
+    "type": "string"
+  },
+  "http://localhost/#/$defs/Ipv6Net": {
+    "pattern": "6*",
+    "type": "string"
+  },
+  "http://localhost/#/$defs/JankNames": {},
+  "http://localhost/#/$defs/Never": {
+    "not": {}
+  },
+  "http://localhost/#/$defs/NeverEver": {
+    "not": {}
+  },
+  "http://localhost/#/$defs/NeverEver/not": {},
+  "http://localhost/#/$defs/NeverEverForever": {
+    "not": {}
+  },
+  "http://localhost/#/$defs/NeverEverForever/not": {},
+  "http://localhost/#/$defs/NullStringEnumWithUnknownFormat": {
+    "oneOf": [
+      {
+        "const": "a",
+        "x-schemaref": {
+          "merge": [
+            "http://localhost/#/$defs/NullStringEnumWithUnknownFormat/enum/0",
+            "http://localhost/#/$defs/NullStringEnumWithUnknownFormat @@ string"
+          ]
+        }
+      },
+      {
+        "const": "b",
+        "x-schemaref": {
+          "merge": [
+            "http://localhost/#/$defs/NullStringEnumWithUnknownFormat/enum/1",
+            "http://localhost/#/$defs/NullStringEnumWithUnknownFormat @@ string"
+          ]
+        }
+      },
+      {
+        "const": "c",
+        "x-schemaref": {
+          "merge": [
+            "http://localhost/#/$defs/NullStringEnumWithUnknownFormat/enum/2",
+            "http://localhost/#/$defs/NullStringEnumWithUnknownFormat @@ string"
+          ]
+        }
       }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/EmptyObject",
-    {
-      "details": {
-        "Value": {
-          "Object": {
-            "properties": {
-              "prop": "http://localhost/#/$defs/EmptyObject/properties/prop"
+    ]
+  },
+  "http://localhost/#/$defs/NullStringEnumWithUnknownFormat/enum": {
+    "oneOf": [
+      {
+        "$ref": "http://localhost/#/$defs/NullStringEnumWithUnknownFormat/enum/0"
+      },
+      {
+        "$ref": "http://localhost/#/$defs/NullStringEnumWithUnknownFormat/enum/1"
+      },
+      {
+        "$ref": "http://localhost/#/$defs/NullStringEnumWithUnknownFormat/enum/2"
+      }
+    ]
+  },
+  "http://localhost/#/$defs/NullStringEnumWithUnknownFormat/enum/0": {
+    "const": "a"
+  },
+  "http://localhost/#/$defs/NullStringEnumWithUnknownFormat/enum/1": {
+    "const": "b"
+  },
+  "http://localhost/#/$defs/NullStringEnumWithUnknownFormat/enum/2": {
+    "const": "c"
+  },
+  "http://localhost/#/$defs/ReferenceDef": {
+    "type": "number"
+  },
+  "http://localhost/#/$defs/References": {},
+  "http://localhost/#/$defs/ShouldBeExclusive": {
+    "oneOf": [
+      {
+        "properties": {
+          "id": {
+            "$ref": "http://localhost/#/$defs/ShouldBeExclusive/properties/id"
+          },
+          "reference": {
+            "not": {},
+            "x-schemaref": {
+              "merge": [
+                {
+                  "child": [
+                    "^.0",
+                    "never"
+                  ]
+                },
+                "http://localhost/#/$defs/ShouldBeExclusive/properties/reference"
+              ]
             }
           }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "x-schemaref": {
+          "merge": [
+            {
+              "no": [
+                "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ array",
+                "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ boolean",
+                "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ integer",
+                "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ null",
+                "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ number",
+                "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ object",
+                "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ string"
+              ],
+              "yes": "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ object"
+            },
+            "http://localhost/#/$defs/ShouldBeExclusive @@ object"
+          ]
         }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/EmptyObject/properties/prop",
-    {
-      "details": {
-        "Constant": {}
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/EmptyObject/properties/prop/enum/0",
-    {
-      "details": {
-        "Constant": {}
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/IpNet",
-    {
-      "details": "Anything"
-    }
-  ],
-  [
-    "http://localhost/#/$defs/Ipv4Net",
-    {
-      "details": {
-        "Value": {
-          "String": {
-            "pattern": [
-              "4*"
-            ]
+      },
+      {
+        "properties": {
+          "id": {
+            "not": {},
+            "x-schemaref": {
+              "merge": [
+                {
+                  "child": [
+                    "^.0",
+                    "never"
+                  ]
+                },
+                "http://localhost/#/$defs/ShouldBeExclusive/properties/id"
+              ]
+            }
+          },
+          "reference": {
+            "$ref": "http://localhost/#/$defs/ShouldBeExclusive/properties/reference"
           }
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/Ipv6Net",
-    {
-      "details": {
-        "Value": {
-          "String": {
-            "pattern": [
-              "6*"
-            ]
-          }
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/JankNames",
-    {
-      "details": "Anything"
-    }
-  ],
-  [
-    "http://localhost/#/$defs/Never",
-    {
-      "details": "Nothing"
-    }
-  ],
-  [
-    "http://localhost/#/$defs/NeverEver",
-    {
-      "details": "Nothing"
-    }
-  ],
-  [
-    "http://localhost/#/$defs/NeverEver/not",
-    {
-      "details": "Anything"
-    }
-  ],
-  [
-    "http://localhost/#/$defs/NeverEverForever",
-    {
-      "details": "Nothing"
-    }
-  ],
-  [
-    "http://localhost/#/$defs/NeverEverForever/not",
-    {
-      "details": "Anything"
-    }
-  ],
-  [
-    "http://localhost/#/$defs/NullStringEnumWithUnknownFormat",
-    {
-      "details": {
-        "ExclusiveOneOf": {
-          "subschemas": [
-            "<merge> [\n  http://localhost/#/$defs/NullStringEnumWithUnknownFormat/enum/0\n  http://localhost/#/$defs/NullStringEnumWithUnknownFormat @@ string\n]",
-            "<merge> [\n  http://localhost/#/$defs/NullStringEnumWithUnknownFormat/enum/1\n  http://localhost/#/$defs/NullStringEnumWithUnknownFormat @@ string\n]",
-            "<merge> [\n  http://localhost/#/$defs/NullStringEnumWithUnknownFormat/enum/2\n  http://localhost/#/$defs/NullStringEnumWithUnknownFormat @@ string\n]"
+        },
+        "required": [
+          "reference"
+        ],
+        "type": "object",
+        "x-schemaref": {
+          "merge": [
+            {
+              "no": [
+                "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ array",
+                "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ boolean",
+                "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ integer",
+                "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ null",
+                "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ number",
+                "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ object",
+                "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ string"
+              ],
+              "yes": "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ object"
+            },
+            "http://localhost/#/$defs/ShouldBeExclusive @@ object"
           ]
         }
       }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/NullStringEnumWithUnknownFormat/enum",
-    {
-      "details": {
-        "ExclusiveOneOf": {
-          "subschemas": [
-            "http://localhost/#/$defs/NullStringEnumWithUnknownFormat/enum/0",
-            "http://localhost/#/$defs/NullStringEnumWithUnknownFormat/enum/1",
-            "http://localhost/#/$defs/NullStringEnumWithUnknownFormat/enum/2"
-          ]
-        }
+    ]
+  },
+  "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0": {
+    "oneOf": [
+      {
+        "type": "array",
+        "x-schemaref": "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ array"
+      },
+      {
+        "type": "boolean",
+        "x-schemaref": "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ boolean"
+      },
+      {
+        "type": "integer",
+        "x-schemaref": "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ integer"
+      },
+      {
+        "type": "null",
+        "x-schemaref": "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ null"
+      },
+      {
+        "type": "number",
+        "x-schemaref": "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ number"
+      },
+      {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "x-schemaref": "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ object"
+      },
+      {
+        "type": "string",
+        "x-schemaref": "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ string"
       }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/NullStringEnumWithUnknownFormat/enum/0",
-    {
-      "details": {
-        "Constant": "a"
+    ]
+  },
+  "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1": {
+    "oneOf": [
+      {
+        "type": "array",
+        "x-schemaref": "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ array"
+      },
+      {
+        "type": "boolean",
+        "x-schemaref": "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ boolean"
+      },
+      {
+        "type": "integer",
+        "x-schemaref": "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ integer"
+      },
+      {
+        "type": "null",
+        "x-schemaref": "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ null"
+      },
+      {
+        "type": "number",
+        "x-schemaref": "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ number"
+      },
+      {
+        "required": [
+          "reference"
+        ],
+        "type": "object",
+        "x-schemaref": "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ object"
+      },
+      {
+        "type": "string",
+        "x-schemaref": "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ string"
       }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/NullStringEnumWithUnknownFormat/enum/1",
-    {
-      "details": {
-        "Constant": "b"
+    ]
+  },
+  "http://localhost/#/$defs/ShouldBeExclusive/properties/id": {
+    "type": "string"
+  },
+  "http://localhost/#/$defs/ShouldBeExclusive/properties/reference": {
+    "type": "string"
+  },
+  "http://localhost/#/$defs/StringVersion": {
+    "type": "string"
+  },
+  "http://localhost/#/$defs/commented-variants": {},
+  "http://localhost/#/$defs/enum-and-constant": {},
+  "http://localhost/#/$defs/one-of-missing-title": {},
+  "http://localhost/#/$defs/one-of-raw-type": {
+    "oneOf": [
+      {
+        "$ref": "http://localhost/#/$defs/one-of-raw-type/oneOf/0"
+      },
+      {
+        "$ref": "http://localhost/#/$defs/one-of-raw-type/oneOf/1"
       }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/NullStringEnumWithUnknownFormat/enum/2",
-    {
-      "details": {
-        "Constant": "c"
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/ReferenceDef",
-    {
-      "details": {
-        "Value": {
-          "Number": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/References",
-    {
-      "details": "Anything"
-    }
-  ],
-  [
-    "http://localhost/#/$defs/ShouldBeExclusive",
-    {
-      "details": {
-        "ExclusiveOneOf": {
-          "subschemas": [
-            "<merge> [\n  <yes/no> [\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ object\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ array\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ boolean\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ integer\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ null\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ number\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ object\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ string\n]\n  http://localhost/#/$defs/ShouldBeExclusive @@ object\n]",
-            "<merge> [\n  <yes/no> [\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ object\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ array\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ boolean\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ integer\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ null\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ number\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ object\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ string\n]\n  http://localhost/#/$defs/ShouldBeExclusive @@ object\n]"
-          ]
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0",
-    {
-      "details": {
-        "ExclusiveOneOf": {
-          "subschemas": [
-            "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ array",
-            "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ boolean",
-            "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ integer",
-            "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ null",
-            "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ number",
-            "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ object",
-            "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ string"
-          ]
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1",
-    {
-      "details": {
-        "ExclusiveOneOf": {
-          "subschemas": [
-            "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ array",
-            "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ boolean",
-            "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ integer",
-            "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ null",
-            "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ number",
-            "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ object",
-            "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ string"
-          ]
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/ShouldBeExclusive/properties/id",
-    {
-      "details": {
-        "Value": {
-          "String": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/ShouldBeExclusive/properties/reference",
-    {
-      "details": {
-        "Value": {
-          "String": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/StringVersion",
-    {
-      "details": {
-        "Value": {
-          "String": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/commented-variants",
-    {
-      "details": "Anything"
-    }
-  ],
-  [
-    "http://localhost/#/$defs/enum-and-constant",
-    {
-      "details": "Anything"
-    }
-  ],
-  [
-    "http://localhost/#/$defs/one-of-missing-title",
-    {
-      "details": "Anything"
-    }
-  ],
-  [
-    "http://localhost/#/$defs/one-of-raw-type",
-    {
-      "details": {
-        "ExclusiveOneOf": {
-          "subschemas": [
-            "http://localhost/#/$defs/one-of-raw-type/oneOf/0",
-            "http://localhost/#/$defs/one-of-raw-type/oneOf/1"
-          ]
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/one-of-raw-type/oneOf/0",
-    {
-      "details": {
-        "Value": {
-          "String": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/one-of-raw-type/oneOf/1",
-    {
-      "details": {
-        "Value": {
-          "Integer": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/one-of-types",
-    {
-      "details": {
-        "ExclusiveOneOf": {
-          "subschemas": [
-            "<merge> [\n  <yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ string\n]\n  http://localhost/#/$defs/one-of-types @@ object\n]",
-            "<merge> [\n  <yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ string\n]\n  http://localhost/#/$defs/one-of-types @@ object\n]"
-          ]
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/one-of-types/oneOf/0",
-    {
-      "details": {
-        "ExclusiveOneOf": {
-          "subschemas": [
-            "http://localhost/#/$defs/one-of-types/oneOf/0 @@ array",
-            "http://localhost/#/$defs/one-of-types/oneOf/0 @@ boolean",
-            "http://localhost/#/$defs/one-of-types/oneOf/0 @@ integer",
-            "http://localhost/#/$defs/one-of-types/oneOf/0 @@ null",
-            "http://localhost/#/$defs/one-of-types/oneOf/0 @@ number",
-            "http://localhost/#/$defs/one-of-types/oneOf/0 @@ object",
-            "http://localhost/#/$defs/one-of-types/oneOf/0 @@ string"
-          ]
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/one-of-types/oneOf/0/properties/bar",
-    {
-      "details": {
-        "Value": {
-          "Integer": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/one-of-types/oneOf/1",
-    {
-      "details": {
-        "ExclusiveOneOf": {
-          "subschemas": [
-            "http://localhost/#/$defs/one-of-types/oneOf/1 @@ array",
-            "http://localhost/#/$defs/one-of-types/oneOf/1 @@ boolean",
-            "http://localhost/#/$defs/one-of-types/oneOf/1 @@ integer",
-            "http://localhost/#/$defs/one-of-types/oneOf/1 @@ null",
-            "http://localhost/#/$defs/one-of-types/oneOf/1 @@ number",
-            "http://localhost/#/$defs/one-of-types/oneOf/1 @@ object",
-            "http://localhost/#/$defs/one-of-types/oneOf/1 @@ string"
-          ]
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/one-of-types/oneOf/1/properties/foo",
-    {
-      "details": {
-        "Value": {
-          "String": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/option-anyof-const",
-    {
-      "details": {
-        "ExclusiveOneOf": {
-          "subschemas": [
-            "http://localhost/#/$defs/option-anyof-const/anyOf/0",
-            "http://localhost/#/$defs/option-anyof-const/anyOf/1"
-          ]
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/option-anyof-const/anyOf/0",
-    {
-      "details": {
-        "Value": {
-          "String": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/option-anyof-const/anyOf/1",
-    {
-      "details": {
-        "Constant": null
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/option-anyof-enum",
-    {
-      "details": {
-        "ExclusiveOneOf": {
-          "subschemas": [
-            "http://localhost/#/$defs/option-anyof-enum/anyOf/0",
-            "http://localhost/#/$defs/option-anyof-enum/anyOf/1"
-          ]
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/option-anyof-enum/anyOf/0",
-    {
-      "details": {
-        "Value": {
-          "String": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/option-anyof-enum/anyOf/1",
-    {
-      "details": {
-        "Constant": null
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/option-anyof-null",
-    {
-      "details": {
-        "ExclusiveOneOf": {
-          "subschemas": [
-            "http://localhost/#/$defs/option-anyof-null/anyOf/0",
-            "http://localhost/#/$defs/option-anyof-null/anyOf/1"
-          ]
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/option-anyof-null/anyOf/0",
-    {
-      "details": {
-        "Value": {
-          "String": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/option-anyof-null/anyOf/1",
-    {
-      "details": {
-        "Value": "Null"
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/option-oneof-const",
-    {
-      "details": {
-        "ExclusiveOneOf": {
-          "subschemas": [
-            "http://localhost/#/$defs/option-oneof-const/oneOf/0",
-            "http://localhost/#/$defs/option-oneof-const/oneOf/1"
-          ]
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/option-oneof-const/oneOf/0",
-    {
-      "details": {
-        "Value": {
-          "String": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/option-oneof-const/oneOf/1",
-    {
-      "details": {
-        "Constant": null
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/option-oneof-enum",
-    {
-      "details": {
-        "ExclusiveOneOf": {
-          "subschemas": [
-            "http://localhost/#/$defs/option-oneof-enum/oneOf/0",
-            "http://localhost/#/$defs/option-oneof-enum/oneOf/1"
-          ]
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/option-oneof-enum/oneOf/0",
-    {
-      "details": {
-        "Value": {
-          "String": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/option-oneof-enum/oneOf/1",
-    {
-      "details": {
-        "Constant": null
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/option-oneof-null",
-    {
-      "details": {
-        "ExclusiveOneOf": {
-          "subschemas": [
-            "http://localhost/#/$defs/option-oneof-null/oneOf/0",
-            "http://localhost/#/$defs/option-oneof-null/oneOf/1"
-          ]
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/option-oneof-null/oneOf/0",
-    {
-      "details": {
-        "Value": {
-          "String": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/option-oneof-null/oneOf/1",
-    {
-      "details": {
-        "Value": "Null"
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/variants-differ-by-punct",
-    {
-      "details": {
-        "ExclusiveOneOf": {
-          "subschemas": [
-            "http://localhost/#/$defs/variants-differ-by-punct/enum/0",
-            "http://localhost/#/$defs/variants-differ-by-punct/enum/1",
-            "http://localhost/#/$defs/variants-differ-by-punct/enum/2"
-          ]
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/variants-differ-by-punct/enum/0",
-    {
-      "details": {
-        "Constant": "v1.5GBASE-T"
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/variants-differ-by-punct/enum/1",
-    {
-      "details": {
-        "Constant": "v225GBASE-T"
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/variants-differ-by-punct/enum/2",
-    {
-      "details": {
-        "Constant": "v32,5,GBASE,T"
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ array",
-    {
-      "details": {
-        "Value": {
-          "Array": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ boolean",
-    {
-      "details": {
-        "Value": "Boolean"
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ integer",
-    {
-      "details": {
-        "Value": {
-          "Integer": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ null",
-    {
-      "details": {
-        "Value": "Null"
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ number",
-    {
-      "details": {
-        "Value": {
-          "Number": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ object",
-    {
-      "details": {
-        "Value": {
-          "Object": {
-            "properties": {},
-            "required": [
-              "id"
-            ]
-          }
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ string",
-    {
-      "details": {
-        "Value": {
-          "String": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ array",
-    {
-      "details": {
-        "Value": {
-          "Array": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ boolean",
-    {
-      "details": {
-        "Value": "Boolean"
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ integer",
-    {
-      "details": {
-        "Value": {
-          "Integer": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ null",
-    {
-      "details": {
-        "Value": "Null"
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ number",
-    {
-      "details": {
-        "Value": {
-          "Number": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ object",
-    {
-      "details": {
-        "Value": {
-          "Object": {
-            "properties": {},
-            "required": [
-              "reference"
-            ]
-          }
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ string",
-    {
-      "details": {
-        "Value": {
-          "String": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/one-of-types/oneOf/0 @@ array",
-    {
-      "details": {
-        "Value": {
-          "Array": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/one-of-types/oneOf/0 @@ boolean",
-    {
-      "details": {
-        "Value": "Boolean"
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/one-of-types/oneOf/0 @@ integer",
-    {
-      "details": {
-        "Value": {
-          "Integer": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/one-of-types/oneOf/0 @@ null",
-    {
-      "details": {
-        "Value": "Null"
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/one-of-types/oneOf/0 @@ number",
-    {
-      "details": {
-        "Value": {
-          "Number": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/one-of-types/oneOf/0 @@ object",
-    {
-      "details": {
-        "Value": {
-          "Object": {
+    ]
+  },
+  "http://localhost/#/$defs/one-of-raw-type/oneOf/0": {
+    "type": "string"
+  },
+  "http://localhost/#/$defs/one-of-raw-type/oneOf/1": {
+    "type": "integer"
+  },
+  "http://localhost/#/$defs/one-of-types": {
+    "oneOf": [
+      {
+        "oneOf": [
+          {
             "properties": {
-              "bar": "http://localhost/#/$defs/one-of-types/oneOf/0/properties/bar"
+              "bar": {
+                "$ref": "http://localhost/#/$defs/one-of-types/oneOf/0/properties/bar"
+              },
+              "foo": {
+                "not": {},
+                "x-schemaref": {
+                  "child": [
+                    "^.0.child",
+                    "never"
+                  ]
+                }
+              }
             },
             "required": [
               "bar"
-            ]
-          }
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/one-of-types/oneOf/0 @@ string",
-    {
-      "details": {
-        "Value": {
-          "String": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/one-of-types/oneOf/1 @@ array",
-    {
-      "details": {
-        "Value": {
-          "Array": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/one-of-types/oneOf/1 @@ boolean",
-    {
-      "details": {
-        "Value": "Boolean"
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/one-of-types/oneOf/1 @@ integer",
-    {
-      "details": {
-        "Value": {
-          "Integer": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/one-of-types/oneOf/1 @@ null",
-    {
-      "details": {
-        "Value": "Null"
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/one-of-types/oneOf/1 @@ number",
-    {
-      "details": {
-        "Value": {
-          "Number": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/one-of-types/oneOf/1 @@ object",
-    {
-      "details": {
-        "Value": {
-          "Object": {
+            ],
+            "type": "object",
+            "x-schemaref": {
+              "merge": [
+                {
+                  "child": [
+                    "^.0",
+                    "without-foo"
+                  ]
+                },
+                "^.1"
+              ]
+            }
+          },
+          {
             "properties": {
-              "foo": "http://localhost/#/$defs/one-of-types/oneOf/1/properties/foo"
-            },
-            "required": [
-              "foo"
-            ]
-          }
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/one-of-types/oneOf/1 @@ string",
-    {
-      "details": {
-        "Value": {
-          "String": {}
-        }
-      }
-    }
-  ],
-  [
-    "<merge> [\n  http://localhost/#/$defs/AlternativeEnum/enum/0\n  http://localhost/#/$defs/AlternativeEnum @@ string\n]",
-    {
-      "details": {
-        "Constant": "Choice1"
-      }
-    }
-  ],
-  [
-    "<merge> [\n  http://localhost/#/$defs/AlternativeEnum/enum/1\n  http://localhost/#/$defs/AlternativeEnum @@ string\n]",
-    {
-      "details": {
-        "Constant": "Choice2"
-      }
-    }
-  ],
-  [
-    "<merge> [\n  http://localhost/#/$defs/AlternativeEnum/enum/2\n  http://localhost/#/$defs/AlternativeEnum @@ string\n]",
-    {
-      "details": {
-        "Constant": "Choice3"
-      }
-    }
-  ],
-  [
-    "<merge> [\n  http://localhost/#/$defs/DiskAttachment/properties/state/enum/0\n  http://localhost/#/$defs/DiskAttachment/properties/state @@ string\n]",
-    {
-      "details": {
-        "Constant": "Detached"
-      }
-    }
-  ],
-  [
-    "<merge> [\n  http://localhost/#/$defs/DiskAttachment/properties/state/enum/1\n  http://localhost/#/$defs/DiskAttachment/properties/state @@ string\n]",
-    {
-      "details": {
-        "Constant": "Destroyed"
-      }
-    }
-  ],
-  [
-    "<merge> [\n  http://localhost/#/$defs/DiskAttachment/properties/state/enum/2\n  http://localhost/#/$defs/DiskAttachment/properties/state @@ string\n]",
-    {
-      "details": {
-        "Constant": "Faulted"
-      }
-    }
-  ],
-  [
-    "<merge> [\n  http://localhost/#/$defs/NullStringEnumWithUnknownFormat/enum/0\n  http://localhost/#/$defs/NullStringEnumWithUnknownFormat @@ string\n]",
-    {
-      "details": {
-        "Constant": "a"
-      }
-    }
-  ],
-  [
-    "<merge> [\n  http://localhost/#/$defs/NullStringEnumWithUnknownFormat/enum/1\n  http://localhost/#/$defs/NullStringEnumWithUnknownFormat @@ string\n]",
-    {
-      "details": {
-        "Constant": "b"
-      }
-    }
-  ],
-  [
-    "<merge> [\n  http://localhost/#/$defs/NullStringEnumWithUnknownFormat/enum/2\n  http://localhost/#/$defs/NullStringEnumWithUnknownFormat @@ string\n]",
-    {
-      "details": {
-        "Constant": "c"
-      }
-    }
-  ],
-  [
-    "<merge> [\n  <yes/no> [\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ object\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ array\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ boolean\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ integer\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ null\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ number\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ object\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ string\n]\n  http://localhost/#/$defs/ShouldBeExclusive @@ object\n]",
-    {
-      "details": {
-        "Value": {
-          "Object": {
-            "properties": {
-              "id": "http://localhost/#/$defs/ShouldBeExclusive/properties/id",
-              "reference": "<merge> [\n  <yes/no> [\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ object\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ array\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ boolean\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ integer\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ null\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ number\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ object\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ string\n] => never\n  http://localhost/#/$defs/ShouldBeExclusive/properties/reference\n]"
-            },
-            "required": [
-              "id"
-            ]
-          }
-        }
-      }
-    }
-  ],
-  [
-    "<merge> [\n  <yes/no> [\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ object\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ array\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ boolean\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ integer\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ null\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ number\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ object\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ string\n]\n  http://localhost/#/$defs/ShouldBeExclusive @@ object\n]",
-    {
-      "details": {
-        "Value": {
-          "Object": {
-            "properties": {
-              "id": "<merge> [\n  <yes/no> [\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ object\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ array\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ boolean\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ integer\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ null\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ number\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ object\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ string\n] => never\n  http://localhost/#/$defs/ShouldBeExclusive/properties/id\n]",
-              "reference": "http://localhost/#/$defs/ShouldBeExclusive/properties/reference"
-            },
-            "required": [
-              "reference"
-            ]
-          }
-        }
-      }
-    }
-  ],
-  [
-    "<merge> [\n  <yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ string\n]\n  http://localhost/#/$defs/one-of-types @@ object\n]",
-    {
-      "details": {
-        "ExclusiveOneOf": {
-          "subschemas": [
-            "<merge> [\n  <yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ string\n] => without-foo\n  http://localhost/#/$defs/one-of-types @@ object\n]",
-            "<merge> [\n  <yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ string\n] => with-foo\n  http://localhost/#/$defs/one-of-types @@ object\n]"
-          ]
-        }
-      }
-    }
-  ],
-  [
-    "<merge> [\n  <yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ string\n]\n  http://localhost/#/$defs/one-of-types @@ object\n]",
-    {
-      "details": {
-        "ExclusiveOneOf": {
-          "subschemas": [
-            "<merge> [\n  <yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ string\n] => without-bar\n  http://localhost/#/$defs/one-of-types @@ object\n]",
-            "<merge> [\n  <yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ string\n] => with-bar\n  http://localhost/#/$defs/one-of-types @@ object\n]"
-          ]
-        }
-      }
-    }
-  ],
-  [
-    "<merge> [\n  <yes/no> [\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ object\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ array\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ boolean\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ integer\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ null\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ number\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ object\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ string\n] => never\n  http://localhost/#/$defs/ShouldBeExclusive/properties/reference\n]",
-    {
-      "details": "Nothing"
-    }
-  ],
-  [
-    "<merge> [\n  <yes/no> [\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/1 @@ object\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ array\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ boolean\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ integer\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ null\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ number\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ object\n  http://localhost/#/$defs/ShouldBeExclusive/oneOf/0 @@ string\n] => never\n  http://localhost/#/$defs/ShouldBeExclusive/properties/id\n]",
-    {
-      "details": "Nothing"
-    }
-  ],
-  [
-    "<merge> [\n  <yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ string\n] => with-foo\n  http://localhost/#/$defs/one-of-types @@ object\n]",
-    {
-      "details": {
-        "Value": {
-          "Object": {
-            "properties": {
-              "bar": "http://localhost/#/$defs/one-of-types/oneOf/0/properties/bar",
-              "foo": "<yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ string\n] => not-foo"
+              "bar": {
+                "$ref": "http://localhost/#/$defs/one-of-types/oneOf/0/properties/bar"
+              },
+              "foo": {
+                "oneOf": [
+                  {
+                    "type": "null",
+                    "x-schemaref": {
+                      "child": [
+                        "^",
+                        "null"
+                      ]
+                    }
+                  },
+                  {
+                    "type": "boolean",
+                    "x-schemaref": {
+                      "child": [
+                        "^",
+                        "boolean"
+                      ]
+                    }
+                  },
+                  {
+                    "type": "number",
+                    "x-schemaref": {
+                      "child": [
+                        "^",
+                        "number"
+                      ]
+                    }
+                  },
+                  {
+                    "type": "array",
+                    "x-schemaref": {
+                      "child": [
+                        "^",
+                        "array"
+                      ]
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "x-schemaref": {
+                      "child": [
+                        "^",
+                        "object"
+                      ]
+                    }
+                  }
+                ],
+                "x-schemaref": {
+                  "child": [
+                    "^.0.child",
+                    "not-foo"
+                  ]
+                }
+              }
             },
             "required": [
               "bar",
               "foo"
-            ]
+            ],
+            "type": "object",
+            "x-schemaref": {
+              "merge": [
+                {
+                  "child": [
+                    "^.0",
+                    "with-foo"
+                  ]
+                },
+                "^.1"
+              ]
+            }
           }
+        ],
+        "x-schemaref": {
+          "merge": [
+            {
+              "no": [
+                "http://localhost/#/$defs/one-of-types/oneOf/1 @@ array",
+                "http://localhost/#/$defs/one-of-types/oneOf/1 @@ boolean",
+                "http://localhost/#/$defs/one-of-types/oneOf/1 @@ integer",
+                "http://localhost/#/$defs/one-of-types/oneOf/1 @@ null",
+                "http://localhost/#/$defs/one-of-types/oneOf/1 @@ number",
+                "http://localhost/#/$defs/one-of-types/oneOf/1 @@ object",
+                "http://localhost/#/$defs/one-of-types/oneOf/1 @@ string"
+              ],
+              "yes": "http://localhost/#/$defs/one-of-types/oneOf/0 @@ object"
+            },
+            "http://localhost/#/$defs/one-of-types @@ object"
+          ]
         }
-      }
-    }
-  ],
-  [
-    "<merge> [\n  <yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ string\n] => without-foo\n  http://localhost/#/$defs/one-of-types @@ object\n]",
-    {
-      "details": {
-        "Value": {
-          "Object": {
+      },
+      {
+        "oneOf": [
+          {
             "properties": {
-              "bar": "http://localhost/#/$defs/one-of-types/oneOf/0/properties/bar",
-              "foo": "<yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ string\n] => never"
+              "bar": {
+                "not": {},
+                "x-schemaref": {
+                  "child": [
+                    "^.0.child",
+                    "never"
+                  ]
+                }
+              },
+              "foo": {
+                "$ref": "http://localhost/#/$defs/one-of-types/oneOf/1/properties/foo"
+              }
             },
             "required": [
-              "bar"
-            ]
-          }
-        }
-      }
-    }
-  ],
-  [
-    "<merge> [\n  <yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ string\n] => with-bar\n  http://localhost/#/$defs/one-of-types @@ object\n]",
-    {
-      "details": {
-        "Value": {
-          "Object": {
+              "foo"
+            ],
+            "type": "object",
+            "x-schemaref": {
+              "merge": [
+                {
+                  "child": [
+                    "^.0",
+                    "without-bar"
+                  ]
+                },
+                "^.1"
+              ]
+            }
+          },
+          {
             "properties": {
-              "bar": "<yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ string\n] => not-bar",
-              "foo": "http://localhost/#/$defs/one-of-types/oneOf/1/properties/foo"
+              "bar": {
+                "x-schemaref": {
+                  "child": [
+                    "^.0.child",
+                    "not-bar"
+                  ]
+                }
+              },
+              "foo": {
+                "$ref": "http://localhost/#/$defs/one-of-types/oneOf/1/properties/foo"
+              }
             },
             "required": [
               "foo",
               "bar"
-            ]
+            ],
+            "type": "object",
+            "x-schemaref": {
+              "merge": [
+                {
+                  "child": [
+                    "^.0",
+                    "with-bar"
+                  ]
+                },
+                "^.1"
+              ]
+            }
           }
-        }
-      }
-    }
-  ],
-  [
-    "<merge> [\n  <yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ string\n] => without-bar\n  http://localhost/#/$defs/one-of-types @@ object\n]",
-    {
-      "details": {
-        "Value": {
-          "Object": {
-            "properties": {
-              "bar": "<yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ string\n] => never",
-              "foo": "http://localhost/#/$defs/one-of-types/oneOf/1/properties/foo"
+        ],
+        "x-schemaref": {
+          "merge": [
+            {
+              "no": [
+                "http://localhost/#/$defs/one-of-types/oneOf/0 @@ array",
+                "http://localhost/#/$defs/one-of-types/oneOf/0 @@ boolean",
+                "http://localhost/#/$defs/one-of-types/oneOf/0 @@ integer",
+                "http://localhost/#/$defs/one-of-types/oneOf/0 @@ null",
+                "http://localhost/#/$defs/one-of-types/oneOf/0 @@ number",
+                "http://localhost/#/$defs/one-of-types/oneOf/0 @@ object",
+                "http://localhost/#/$defs/one-of-types/oneOf/0 @@ string"
+              ],
+              "yes": "http://localhost/#/$defs/one-of-types/oneOf/1 @@ object"
             },
-            "required": [
-              "foo"
-            ]
-          }
-        }
-      }
-    }
-  ],
-  [
-    "<yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ string\n] => never",
-    {
-      "details": "Nothing"
-    }
-  ],
-  [
-    "<yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ string\n] => not-foo",
-    {
-      "details": {
-        "ExclusiveOneOf": {
-          "subschemas": [
-            "<yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ string\n] => not-foo => null",
-            "<yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ string\n] => not-foo => boolean",
-            "<yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ string\n] => not-foo => number",
-            "<yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ string\n] => not-foo => array",
-            "<yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ string\n] => not-foo => object"
+            "http://localhost/#/$defs/one-of-types @@ object"
           ]
         }
       }
-    }
-  ],
-  [
-    "<yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ string\n] => never",
-    {
-      "details": "Nothing"
-    }
-  ],
-  [
-    "<yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ string\n] => not-bar",
-    {
-      "details": "Anything"
-    }
-  ],
-  [
-    "<yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ string\n] => not-foo => array",
-    {
-      "details": {
-        "Value": {
-          "Array": {}
-        }
-      }
-    }
-  ],
-  [
-    "<yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ string\n] => not-foo => boolean",
-    {
-      "details": {
-        "Value": "Boolean"
-      }
-    }
-  ],
-  [
-    "<yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ string\n] => not-foo => null",
-    {
-      "details": {
-        "Value": "Null"
-      }
-    }
-  ],
-  [
-    "<yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ string\n] => not-foo => number",
-    {
-      "details": {
-        "Value": {
-          "Number": {}
-        }
-      }
-    }
-  ],
-  [
-    "<yes/no> [\n  http://localhost/#/$defs/one-of-types/oneOf/0 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ array\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ boolean\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ integer\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ null\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ number\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ object\n  http://localhost/#/$defs/one-of-types/oneOf/1 @@ string\n] => not-foo => object",
-    {
-      "details": {
-        "Value": {
-          "Object": {
-            "properties": {}
+    ]
+  },
+  "http://localhost/#/$defs/one-of-types/oneOf/0": {
+    "oneOf": [
+      {
+        "type": "array",
+        "x-schemaref": "http://localhost/#/$defs/one-of-types/oneOf/0 @@ array"
+      },
+      {
+        "type": "boolean",
+        "x-schemaref": "http://localhost/#/$defs/one-of-types/oneOf/0 @@ boolean"
+      },
+      {
+        "type": "integer",
+        "x-schemaref": "http://localhost/#/$defs/one-of-types/oneOf/0 @@ integer"
+      },
+      {
+        "type": "null",
+        "x-schemaref": "http://localhost/#/$defs/one-of-types/oneOf/0 @@ null"
+      },
+      {
+        "type": "number",
+        "x-schemaref": "http://localhost/#/$defs/one-of-types/oneOf/0 @@ number"
+      },
+      {
+        "properties": {
+          "bar": {
+            "$ref": "http://localhost/#/$defs/one-of-types/oneOf/0/properties/bar"
           }
-        }
+        },
+        "required": [
+          "bar"
+        ],
+        "type": "object",
+        "x-schemaref": "http://localhost/#/$defs/one-of-types/oneOf/0 @@ object"
+      },
+      {
+        "type": "string",
+        "x-schemaref": "http://localhost/#/$defs/one-of-types/oneOf/0 @@ string"
       }
-    }
-  ]
-]
+    ]
+  },
+  "http://localhost/#/$defs/one-of-types/oneOf/0/properties/bar": {
+    "type": "integer"
+  },
+  "http://localhost/#/$defs/one-of-types/oneOf/1": {
+    "oneOf": [
+      {
+        "type": "array",
+        "x-schemaref": "http://localhost/#/$defs/one-of-types/oneOf/1 @@ array"
+      },
+      {
+        "type": "boolean",
+        "x-schemaref": "http://localhost/#/$defs/one-of-types/oneOf/1 @@ boolean"
+      },
+      {
+        "type": "integer",
+        "x-schemaref": "http://localhost/#/$defs/one-of-types/oneOf/1 @@ integer"
+      },
+      {
+        "type": "null",
+        "x-schemaref": "http://localhost/#/$defs/one-of-types/oneOf/1 @@ null"
+      },
+      {
+        "type": "number",
+        "x-schemaref": "http://localhost/#/$defs/one-of-types/oneOf/1 @@ number"
+      },
+      {
+        "properties": {
+          "foo": {
+            "$ref": "http://localhost/#/$defs/one-of-types/oneOf/1/properties/foo"
+          }
+        },
+        "required": [
+          "foo"
+        ],
+        "type": "object",
+        "x-schemaref": "http://localhost/#/$defs/one-of-types/oneOf/1 @@ object"
+      },
+      {
+        "type": "string",
+        "x-schemaref": "http://localhost/#/$defs/one-of-types/oneOf/1 @@ string"
+      }
+    ]
+  },
+  "http://localhost/#/$defs/one-of-types/oneOf/1/properties/foo": {
+    "type": "string"
+  },
+  "http://localhost/#/$defs/option-anyof-const": {
+    "oneOf": [
+      {
+        "$ref": "http://localhost/#/$defs/option-anyof-const/anyOf/0"
+      },
+      {
+        "$ref": "http://localhost/#/$defs/option-anyof-const/anyOf/1"
+      }
+    ]
+  },
+  "http://localhost/#/$defs/option-anyof-const/anyOf/0": {
+    "type": "string"
+  },
+  "http://localhost/#/$defs/option-anyof-const/anyOf/1": {
+    "const": null
+  },
+  "http://localhost/#/$defs/option-anyof-enum": {
+    "oneOf": [
+      {
+        "$ref": "http://localhost/#/$defs/option-anyof-enum/anyOf/0"
+      },
+      {
+        "$ref": "http://localhost/#/$defs/option-anyof-enum/anyOf/1"
+      }
+    ]
+  },
+  "http://localhost/#/$defs/option-anyof-enum/anyOf/0": {
+    "type": "string"
+  },
+  "http://localhost/#/$defs/option-anyof-enum/anyOf/1": {
+    "const": null
+  },
+  "http://localhost/#/$defs/option-anyof-null": {
+    "oneOf": [
+      {
+        "$ref": "http://localhost/#/$defs/option-anyof-null/anyOf/0"
+      },
+      {
+        "$ref": "http://localhost/#/$defs/option-anyof-null/anyOf/1"
+      }
+    ]
+  },
+  "http://localhost/#/$defs/option-anyof-null/anyOf/0": {
+    "type": "string"
+  },
+  "http://localhost/#/$defs/option-anyof-null/anyOf/1": {
+    "type": "null"
+  },
+  "http://localhost/#/$defs/option-oneof-const": {
+    "oneOf": [
+      {
+        "$ref": "http://localhost/#/$defs/option-oneof-const/oneOf/0"
+      },
+      {
+        "$ref": "http://localhost/#/$defs/option-oneof-const/oneOf/1"
+      }
+    ]
+  },
+  "http://localhost/#/$defs/option-oneof-const/oneOf/0": {
+    "type": "string"
+  },
+  "http://localhost/#/$defs/option-oneof-const/oneOf/1": {
+    "const": null
+  },
+  "http://localhost/#/$defs/option-oneof-enum": {
+    "oneOf": [
+      {
+        "$ref": "http://localhost/#/$defs/option-oneof-enum/oneOf/0"
+      },
+      {
+        "$ref": "http://localhost/#/$defs/option-oneof-enum/oneOf/1"
+      }
+    ]
+  },
+  "http://localhost/#/$defs/option-oneof-enum/oneOf/0": {
+    "type": "string"
+  },
+  "http://localhost/#/$defs/option-oneof-enum/oneOf/1": {
+    "const": null
+  },
+  "http://localhost/#/$defs/option-oneof-null": {
+    "oneOf": [
+      {
+        "$ref": "http://localhost/#/$defs/option-oneof-null/oneOf/0"
+      },
+      {
+        "$ref": "http://localhost/#/$defs/option-oneof-null/oneOf/1"
+      }
+    ]
+  },
+  "http://localhost/#/$defs/option-oneof-null/oneOf/0": {
+    "type": "string"
+  },
+  "http://localhost/#/$defs/option-oneof-null/oneOf/1": {
+    "type": "null"
+  },
+  "http://localhost/#/$defs/variants-differ-by-punct": {
+    "oneOf": [
+      {
+        "$ref": "http://localhost/#/$defs/variants-differ-by-punct/enum/0"
+      },
+      {
+        "$ref": "http://localhost/#/$defs/variants-differ-by-punct/enum/1"
+      },
+      {
+        "$ref": "http://localhost/#/$defs/variants-differ-by-punct/enum/2"
+      }
+    ]
+  },
+  "http://localhost/#/$defs/variants-differ-by-punct/enum/0": {
+    "const": "v1.5GBASE-T"
+  },
+  "http://localhost/#/$defs/variants-differ-by-punct/enum/1": {
+    "const": "v225GBASE-T"
+  },
+  "http://localhost/#/$defs/variants-differ-by-punct/enum/2": {
+    "const": "v32,5,GBASE,T"
+  }
+}

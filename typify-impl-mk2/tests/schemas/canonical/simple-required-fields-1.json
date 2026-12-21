@@ -1,41 +1,23 @@
-[
-  [
-    "http://localhost/#",
-    {
-      "details": {
-        "Value": {
-          "Object": {
-            "properties": {
-              "bar": "http://localhost/#/properties/bar",
-              "foo": "http://localhost/#/properties/foo"
-            },
-            "required": [
-              "foo",
-              "bar"
-            ]
-          }
-        }
+{
+  "http://localhost/#": {
+    "properties": {
+      "bar": {
+        "$ref": "http://localhost/#/properties/bar"
+      },
+      "foo": {
+        "$ref": "http://localhost/#/properties/foo"
       }
-    }
-  ],
-  [
-    "http://localhost/#/properties/bar",
-    {
-      "details": {
-        "Value": {
-          "Number": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/properties/foo",
-    {
-      "details": {
-        "Value": {
-          "String": {}
-        }
-      }
-    }
-  ]
-]
+    },
+    "required": [
+      "foo",
+      "bar"
+    ],
+    "type": "object"
+  },
+  "http://localhost/#/properties/bar": {
+    "type": "number"
+  },
+  "http://localhost/#/properties/foo": {
+    "type": "string"
+  }
+}

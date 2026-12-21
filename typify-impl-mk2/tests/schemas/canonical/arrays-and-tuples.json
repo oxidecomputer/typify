@@ -1,230 +1,112 @@
-[
-  [
-    "http://localhost/#/$defs/array-sans-items",
-    {
-      "details": {
-        "Value": {
-          "Array": {
-            "min_items": 1
-          }
-        }
+{
+  "http://localhost/#/$defs/array-sans-items": {
+    "minItems": 1,
+    "type": "array"
+  },
+  "http://localhost/#/$defs/less-simple-two-tuple": {
+    "maxItems": 2,
+    "minItems": 2,
+    "prefixItems": [
+      {
+        "$ref": "http://localhost/#/$defs/less-simple-two-tuple/prefixItems/0"
+      },
+      {
+        "$ref": "http://localhost/#/$defs/less-simple-two-tuple/prefixItems/1"
       }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/less-simple-two-tuple",
-    {
-      "details": {
-        "Value": {
-          "Array": {
-            "prefix_items": [
-              "http://localhost/#/$defs/less-simple-two-tuple/prefixItems/0",
-              "http://localhost/#/$defs/less-simple-two-tuple/prefixItems/1"
-            ],
-            "max_items": 2,
-            "min_items": 2
-          }
-        }
+    ],
+    "type": "array"
+  },
+  "http://localhost/#/$defs/less-simple-two-tuple/prefixItems/0": {
+    "type": "string"
+  },
+  "http://localhost/#/$defs/less-simple-two-tuple/prefixItems/1": {
+    "type": "string"
+  },
+  "http://localhost/#/$defs/less-simple-two-tuple/prefixItems/2": {
+    "type": "string"
+  },
+  "http://localhost/#/$defs/simple-two-array": {
+    "items": {
+      "$ref": "http://localhost/#/$defs/simple-two-array/items"
+    },
+    "maxItems": 2,
+    "minItems": 2,
+    "type": "array"
+  },
+  "http://localhost/#/$defs/simple-two-array/items": {
+    "type": "string"
+  },
+  "http://localhost/#/$defs/simple-two-tuple": {
+    "maxItems": 2,
+    "minItems": 2,
+    "prefixItems": [
+      {
+        "$ref": "http://localhost/#/$defs/simple-two-tuple/prefixItems/0"
+      },
+      {
+        "$ref": "http://localhost/#/$defs/simple-two-tuple/prefixItems/1"
       }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/less-simple-two-tuple/prefixItems/0",
-    {
-      "details": {
-        "Value": {
-          "String": {}
-        }
+    ],
+    "type": "array"
+  },
+  "http://localhost/#/$defs/simple-two-tuple/prefixItems/0": {
+    "type": "string"
+  },
+  "http://localhost/#/$defs/simple-two-tuple/prefixItems/1": {
+    "type": "string"
+  },
+  "http://localhost/#/$defs/tuple-with-bonus-array": {
+    "items": {
+      "$ref": "http://localhost/#/$defs/tuple-with-bonus-array/items"
+    },
+    "minItems": 2,
+    "prefixItems": [
+      {
+        "$ref": "http://localhost/#/$defs/tuple-with-bonus-array/prefixItems/0"
+      },
+      {
+        "$ref": "http://localhost/#/$defs/tuple-with-bonus-array/prefixItems/1"
       }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/less-simple-two-tuple/prefixItems/1",
-    {
-      "details": {
-        "Value": {
-          "String": {}
-        }
+    ],
+    "type": "array"
+  },
+  "http://localhost/#/$defs/tuple-with-bonus-array/items": {
+    "type": "integer"
+  },
+  "http://localhost/#/$defs/tuple-with-bonus-array/prefixItems/0": {
+    "type": "integer"
+  },
+  "http://localhost/#/$defs/tuple-with-bonus-array/prefixItems/1": {
+    "type": "string"
+  },
+  "http://localhost/#/$defs/unsimple-two-tuple": {
+    "items": {
+      "$ref": "http://localhost/#/$defs/unsimple-two-tuple/items"
+    },
+    "maxItems": 2,
+    "minItems": 2,
+    "prefixItems": [
+      {
+        "$ref": "http://localhost/#/$defs/unsimple-two-tuple/prefixItems/0"
       }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/less-simple-two-tuple/prefixItems/2",
-    {
-      "details": {
-        "Value": {
-          "String": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/simple-two-array",
-    {
-      "details": {
-        "Value": {
-          "Array": {
-            "items": "http://localhost/#/$defs/simple-two-array/items",
-            "max_items": 2,
-            "min_items": 2
-          }
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/simple-two-array/items",
-    {
-      "details": {
-        "Value": {
-          "String": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/simple-two-tuple",
-    {
-      "details": {
-        "Value": {
-          "Array": {
-            "prefix_items": [
-              "http://localhost/#/$defs/simple-two-tuple/prefixItems/0",
-              "http://localhost/#/$defs/simple-two-tuple/prefixItems/1"
-            ],
-            "max_items": 2,
-            "min_items": 2
-          }
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/simple-two-tuple/prefixItems/0",
-    {
-      "details": {
-        "Value": {
-          "String": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/simple-two-tuple/prefixItems/1",
-    {
-      "details": {
-        "Value": {
-          "String": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/tuple-with-bonus-array",
-    {
-      "details": {
-        "Value": {
-          "Array": {
-            "items": "http://localhost/#/$defs/tuple-with-bonus-array/items",
-            "prefix_items": [
-              "http://localhost/#/$defs/tuple-with-bonus-array/prefixItems/0",
-              "http://localhost/#/$defs/tuple-with-bonus-array/prefixItems/1"
-            ],
-            "min_items": 2
-          }
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/tuple-with-bonus-array/items",
-    {
-      "details": {
-        "Value": {
-          "Integer": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/tuple-with-bonus-array/prefixItems/0",
-    {
-      "details": {
-        "Value": {
-          "Integer": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/tuple-with-bonus-array/prefixItems/1",
-    {
-      "details": {
-        "Value": {
-          "String": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/unsimple-two-tuple",
-    {
-      "details": {
-        "Value": {
-          "Array": {
-            "items": "http://localhost/#/$defs/unsimple-two-tuple/items",
-            "prefix_items": [
-              "http://localhost/#/$defs/unsimple-two-tuple/prefixItems/0"
-            ],
-            "max_items": 2,
-            "min_items": 2
-          }
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/unsimple-two-tuple/items",
-    {
-      "details": {
-        "Value": {
-          "String": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/unsimple-two-tuple/prefixItems/0",
-    {
-      "details": {
-        "Value": {
-          "String": {}
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/yolo-two-array",
-    {
-      "details": {
-        "Value": {
-          "Array": {
-            "items": "http://localhost/#/$defs/yolo-two-array/items",
-            "max_items": 2,
-            "min_items": 2
-          }
-        }
-      }
-    }
-  ],
-  [
-    "http://localhost/#/$defs/yolo-two-array/items",
-    {
-      "details": {
-        "Value": {
-          "String": {}
-        }
-      }
-    }
-  ]
-]
+    ],
+    "type": "array"
+  },
+  "http://localhost/#/$defs/unsimple-two-tuple/items": {
+    "type": "string"
+  },
+  "http://localhost/#/$defs/unsimple-two-tuple/prefixItems/0": {
+    "type": "string"
+  },
+  "http://localhost/#/$defs/yolo-two-array": {
+    "items": {
+      "$ref": "http://localhost/#/$defs/yolo-two-array/items"
+    },
+    "maxItems": 2,
+    "minItems": 2,
+    "type": "array"
+  },
+  "http://localhost/#/$defs/yolo-two-array/items": {
+    "type": "string"
+  }
+}

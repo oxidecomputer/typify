@@ -44,14 +44,15 @@ impl Normalizer2 {
         Ok(root_ref)
     }
 
-    /// The canonical graph serialized, for the test harness, which reads it
-    /// before conversion. A clone runs the loop so this one stays as it is.
+    /// The canonical graph as JSON Schema, for the test harness, which
+    /// reads it before conversion. A clone runs the loop so this one stays
+    /// as it is.
     pub(crate) fn canonical_output(&self) -> String {
         let canonical = self
             .clone()
             .into_normalized_graph()
             .expect("normalization fails");
-        serde_json::to_string_pretty(&canonical.iter().collect::<Vec<_>>()).unwrap()
+        serde_json::to_string_pretty(&debug::canonical_to_json_schema(&canonical)).unwrap()
     }
 
     pub(crate) fn into_normalized_graph(
