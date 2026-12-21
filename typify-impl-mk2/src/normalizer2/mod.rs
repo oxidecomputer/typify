@@ -9,6 +9,7 @@ mod form;
 mod not;
 mod object;
 mod one_of;
+mod string_of;
 #[cfg(test)]
 mod test_util;
 mod yes_no;
@@ -379,15 +380,6 @@ impl Normalizer2 {
         // TODO 12/11/2026
         // Not fully sure this is the right answer, but doing it for now.
         Simplify2State::Done
-    }
-
-    fn simplify2_string_of(
-        &self,
-        schema_ref: &SchemaRef,
-        metadata: &SchemaletMetadata,
-        sub: &SchemaRef,
-    ) -> Simplify2State {
-        todo!()
     }
 
     fn simplify2_value(
