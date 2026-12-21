@@ -7,7 +7,10 @@ use typespace::build::{Enum, EnumTagType, EnumVariant, StructProperty, Type, Var
 
 use crate::{
     convert::Converter,
-    normalizer::{NormalizedMetadata, NormalizedObject, NormalizedSchema, NormalizedSchemaDetails},
+    normalizer::{
+        NormalizedMetadata, NormalizedObject, NormalizedSchema, NormalizedSchemaDetails,
+        NormalizedSchemaGraph,
+    },
     schemalet::SchemaRef,
 };
 
@@ -251,7 +254,7 @@ impl Converter {
             .collect::<Option<Vec<_>>>()
         {
             todo!()
-        } else if let Some(kind_names) = maybe_kind_names(proto_variants) {
+        } else if let Some(kind_names) = maybe_kind_names(&self.graph, proto_variants) {
             kind_names
         } else {
             (0..proto_variants.len())
@@ -313,15 +316,46 @@ impl Converter {
     }
 }
 
-fn maybe_kind_names(proto_variants: &[ProtoVariant]) -> Option<Vec<String>> {
+fn maybe_kind_names(
+    graph: &NormalizedSchemaGraph,
+    proto_variants: &[ProtoVariant],
+) -> Option<Vec<String>> {
     let type_list = proto_variants
         .iter()
-        .map(|proto| concrete_kind_name(&proto.schema.details))
+        .map(|proto| kind_name(graph, &proto.id, &mut BTreeSet::new()))
         .collect::<Option<Vec<_>>>()?;
 
     let type_set = type_list.iter().collect::<BTreeSet<_>>();
 
     (type_list.len() == type_set.len()).then(|| type_list)
+}
+
+/// The kind a variant takes its name from, when the node has one: the JSON
+/// type of a value or constant, the target's kind for a wrapper, and the one
+/// kind every member shares for an exclusive `oneOf`. `Anything`, `Nothing`,
+/// and a `oneOf` of mixed kinds have none. `path` refuses a cycle of
+/// wrappers.
+fn kind_name(
+    graph: &NormalizedSchemaGraph,
+    id: &SchemaRef,
+    path: &mut BTreeSet<SchemaRef>,
+) -> Option<String> {
+    if !path.insert(id.clone()) {
+        return None;
+    }
+    let kind = match &graph.get_schema_inner(id).details {
+        NormalizedSchemaDetails::Wrapper(target) => kind_name(graph, target, path),
+        NormalizedSchemaDetails::ExclusiveOneOf { subschemas } => {
+            let kinds = subschemas
+                .iter()
+                .map(|member| kind_name(graph, member, path))
+                .collect::<Option<BTreeSet<_>>>()?;
+            (kinds.len() == 1).then(|| kinds.into_iter().next().unwrap())
+        }
+        details => concrete_kind_name(details),
+    };
+    path.remove(id);
+    kind
 }
 
 /// Returns a variant name string for a schema's type, if one can be determined
@@ -345,15 +379,11 @@ fn concrete_kind_name(details: &NormalizedSchemaDetails) -> Option<String> {
             serde_json::Value::Array(_) => Some("Array".to_string()),
             serde_json::Value::Object(_) => Some("Object".to_string()),
         },
-        // An ExclusiveOneOf with a known type (e.g. a string-typed enum like
-        // simpleTypes) can still contribute a kind name.
-        NormalizedSchemaDetails::ExclusiveOneOf { typ: Some(t), .. } => {
-            Some(t.variant_name().to_string())
-        }
+        // Wrappers and exclusive `oneOf`s are read through by `kind_name`.
         NormalizedSchemaDetails::Anything
         | NormalizedSchemaDetails::Nothing
         | NormalizedSchemaDetails::Wrapper(_)
-        | NormalizedSchemaDetails::ExclusiveOneOf { typ: None, .. } => None,
+        | NormalizedSchemaDetails::ExclusiveOneOf { .. } => None,
     }
 }
 

@@ -134,14 +134,19 @@ impl Typify {
     ) -> Result<Typespace> {
         let Self {
             bundle,
-            normalizer,
+            normalizer: _,
             normalizer2,
             roots,
         } = self;
 
-        let _normalizer = normalizer2.into_normalized_graph();
+        // The converter reads normalizer2's output through the old
+        // normalizer's canonical-to-normalized translation.
+        let bridge = Normalizer {
+            raw: Default::default(),
+            canonical: normalizer2.into_normalized_graph()?,
+        };
 
-        let mut converter = Converter::new(normalizer.to_normalized_graph());
+        let mut converter = Converter::new(bridge.to_normalized_graph());
         let mut work = VecDeque::new();
         roots.into_iter().for_each(|(schema_ref, name)| {
             work.push_front(schema_ref.clone());

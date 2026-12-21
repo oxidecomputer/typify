@@ -29,9 +29,6 @@ pub struct NormalizedMetadata {
 #[derive(Debug, serde::Serialize)]
 pub enum NormalizedSchemaDetails {
     ExclusiveOneOf {
-        /// The JSON type that all subschemas share, if known. Used for naming
-        /// untagged enum variants (e.g. a string-typed enum gets "String").
-        typ: Option<crate::schemalet::SchemaletType>,
         subschemas: Vec<SchemaRef>,
     },
     /// Carries metadata and delegates type identity to the target.
@@ -418,9 +415,8 @@ impl Normalizer {
                 CanonicalSchemaletDetails::Constant(v) => {
                     NormalizedSchemaDetails::Constant(v.clone())
                 }
-                CanonicalSchemaletDetails::ExclusiveOneOf { typ, subschemas } => {
+                CanonicalSchemaletDetails::ExclusiveOneOf { subschemas, .. } => {
                     NormalizedSchemaDetails::ExclusiveOneOf {
-                        typ: typ.clone(),
                         subschemas: subschemas
                             .iter()
                             .map(|s| self.resolve_transparent(s).clone())
