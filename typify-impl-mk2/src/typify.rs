@@ -135,11 +135,11 @@ impl Typify {
         let Self {
             bundle,
             normalizer,
-            mut normalizer2,
+            normalizer2,
             roots,
         } = self;
 
-        let _normalizer = normalizer2.to_normalized_graph();
+        let _normalizer = normalizer2.into_normalized_graph();
 
         let mut converter = Converter::new(normalizer.to_normalized_graph());
         let mut work = VecDeque::new();

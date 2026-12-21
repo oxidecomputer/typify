@@ -17,6 +17,11 @@ impl Normalizer2 {
         metadata: &SchemaletMetadata,
         subs: &[SchemaRef],
     ) -> Simplify2State {
+        let progress = |details: SchemaletDetails| Simplify2State::Progress {
+            node: Schemalet::new(details, metadata.clone()),
+            referenced: Vec::new(),
+        };
+
         // Eliminate unsatisfiable members.
         let members = subs
             .iter()
@@ -24,35 +29,23 @@ impl Normalizer2 {
             .cloned()
             .collect::<Vec<_>>();
 
-        // Every member is unsatisfiable.
-        if members.is_empty() {
-            return Simplify2State::Progress {
-                node: Schemalet::new(SchemaletDetails::Nothing, metadata.clone()),
-                referenced: Vec::new(),
-            };
-        }
-
-        // Drop the members that are unsatisfiable.
-        if members.len() < subs.len() {
-            return Simplify2State::Progress {
-                node: Schemalet::new(SchemaletDetails::ExclusiveOneOf(members), metadata.clone()),
-                referenced: Vec::new(),
-            };
-        }
-
-        if members.iter().all(|sub| self.get_satisfiable(sub).is_yes()) {
-            // If every member is satisfiable, we're done.
-            Simplify2State::Done
-        } else if members.iter().any(|sub| self.get_satisfiable(sub).is_yes())
-            && self.get_satisfiable(schema_ref).is_unknown()
-        {
-            // If *any* member is satisfiable then we know that this node
-            // is satisfiable (which we only state if we haven't already).
-            Simplify2State::Observation {
-                observations: vec![Observation::Satisfiable],
+        match members.as_slice() {
+            [] => progress(SchemaletDetails::Nothing),
+            [only] => progress(SchemaletDetails::Wrapper(only.clone())),
+            _ if members.len() < subs.len() => progress(SchemaletDetails::ExclusiveOneOf(members)),
+            _ if members.iter().all(|sub| self.get_satisfiable(sub).is_yes()) => {
+                Simplify2State::Done
             }
-        } else {
-            Simplify2State::Stuck
+            _ if members.iter().any(|sub| self.get_satisfiable(sub).is_yes())
+                && self.get_satisfiable(schema_ref).is_unknown() =>
+            {
+                // If *any* member is satisfiable then we know that this node
+                // is satisfiable (which we only state if we haven't already).
+                Simplify2State::Observation {
+                    observations: vec![Observation::Satisfiable],
+                }
+            }
+            _ => Simplify2State::Stuck,
         }
     }
 }
@@ -61,7 +54,7 @@ impl Normalizer2 {
 mod tests {
     use crate::{
         normalizer2::{
-            test_util::{anything, graph, id, nothing, xor},
+            test_util::{anything, array, graph, id, nothing, object, xor},
             Normalizer2, Observation, Simplify2State,
         },
         schemalet::{SchemaletDetails, SchemaletMetadata},
@@ -87,15 +80,19 @@ mod tests {
 
     #[test]
     fn unsatisfiable_member_is_removed() {
-        let normalizer = xor_graph([("a", anything()), ("b", nothing())], &["a"]);
-        let Simplify2State::Progress { node, referenced } = simplify(&normalizer, &["a", "b"])
+        let normalizer = xor_graph(
+            [("a", array()), ("b", nothing()), ("c", object())],
+            &["a", "c"],
+        );
+        let Simplify2State::Progress { node, referenced } = simplify(&normalizer, &["a", "b", "c"])
         else {
             panic!("expected progress");
         };
+        println!("node: {:?}", node);
         assert!(referenced.is_empty());
         assert!(matches!(
             &node.details,
-            SchemaletDetails::ExclusiveOneOf(members) if *members == [id("a")]
+            SchemaletDetails::ExclusiveOneOf(members) if *members == [id("a"), id("c")]
         ));
     }
 

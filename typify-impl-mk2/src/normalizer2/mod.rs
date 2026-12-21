@@ -21,7 +21,10 @@ use log::debug;
 use crate::{
     bundler::Bundle,
     normalizer::SchemaletGraph,
-    schemalet::{SchemaRef, Schemalet, SchemaletDetails, SchemaletMetadata, SchemaletValue},
+    schemalet::{
+        CanonicalSchemalet, CanonicalSchemaletDetails, SchemaRef, Schemalet, SchemaletDetails,
+        SchemaletMetadata, SchemaletValue, SchemaletValueArray, SchemaletValueObject,
+    },
     typify::Result,
 };
 
@@ -41,7 +44,9 @@ impl Normalizer2 {
         Ok(root_ref)
     }
 
-    pub(crate) fn to_normalized_graph(&mut self) {
+    pub(crate) fn into_normalized_graph(
+        mut self,
+    ) -> anyhow::Result<BTreeMap<SchemaRef, CanonicalSchemalet>> {
         let mut next = self.graph.nodes.keys().cloned().collect::<Vec<_>>();
         loop {
             // Make simplifying passes until nothing changes. The result is
@@ -50,7 +55,7 @@ impl Normalizer2 {
 
             // If there's nothing left, then we're done.
             if next.is_empty() {
-                return;
+                return Ok(self.into_canonical_graph());
             }
 
             // Take the first "hard" transformation of the graph that can be
@@ -80,6 +85,153 @@ impl Normalizer2 {
             );
         }
         todo!()
+    }
+
+    /// The finished graph as canonical schemalets.
+    ///
+    /// Synthetic nodes that are unreachable are omitted; synthetic nodes that
+    /// reduce to a simple wrapper are elided. The walk starts from input
+    /// (non-synthetic nodes) and descends into its children.
+    fn into_canonical_graph(self) -> BTreeMap<SchemaRef, CanonicalSchemalet> {
+        let mut targets = BTreeMap::new();
+        let mut target = |schema_ref: &SchemaRef| self.collapse_target(schema_ref, &mut targets);
+
+        let mut out = BTreeMap::new();
+        let mut wip = self
+            .graph
+            .nodes
+            .keys()
+            .filter(|schema_ref| !schema_ref.is_synthetic())
+            .cloned()
+            .collect::<Vec<_>>();
+        while let Some(schema_ref) = wip.pop() {
+            if out.contains_key(&schema_ref) {
+                continue;
+            }
+            let Schemalet { metadata, details } = self.graph.get(&schema_ref);
+
+            // Every child goes through the collapse, and is visited next.
+            let mut child = |child_ref: &SchemaRef| {
+                let child_ref = target(child_ref);
+                wip.push(child_ref.clone());
+                child_ref
+            };
+
+            let details = match details {
+                SchemaletDetails::Anything => CanonicalSchemaletDetails::Anything,
+                SchemaletDetails::Nothing => CanonicalSchemaletDetails::Nothing,
+
+                SchemaletDetails::OneOf(_)
+                | SchemaletDetails::AnyOf(_)
+                | SchemaletDetails::AllOf { .. }
+                | SchemaletDetails::IfThen(_, _)
+                | SchemaletDetails::IfThenElse(_, _, _)
+                | SchemaletDetails::RawRef(_)
+                | SchemaletDetails::RawDynamicRef(_)
+                | SchemaletDetails::StringOf(_)
+                | SchemaletDetails::YesNo { .. } => unreachable!(),
+
+                // TODO 12/20/2026
+                // This needs a destination
+                SchemaletDetails::Not(_) => CanonicalSchemaletDetails::Anything,
+
+                SchemaletDetails::Constant(value) => {
+                    CanonicalSchemaletDetails::Constant(value.clone())
+                }
+                SchemaletDetails::Value(value) => CanonicalSchemaletDetails::Value(match value {
+                    SchemaletValue::Boolean => SchemaletValue::Boolean,
+                    SchemaletValue::Null => SchemaletValue::Null,
+                    SchemaletValue::String(s) => SchemaletValue::String(s.clone()),
+                    SchemaletValue::Integer(i) => SchemaletValue::Integer(i.clone()),
+                    SchemaletValue::Number(n) => SchemaletValue::Number(n.clone()),
+                    SchemaletValue::Array(a) => SchemaletValue::Array(SchemaletValueArray {
+                        items: a.items.as_ref().map(&mut child),
+                        prefix_items: a
+                            .prefix_items
+                            .as_ref()
+                            .map(|items| items.iter().map(&mut child).collect()),
+                        ..a.clone()
+                    }),
+                    SchemaletValue::Object(o) => SchemaletValue::Object(SchemaletValueObject {
+                        properties: o
+                            .properties
+                            .iter()
+                            .map(|(name, r)| (name.clone(), child(r)))
+                            .collect(),
+                        required: o.required.clone(),
+                        additional_properties: o.additional_properties.as_ref().map(&mut child),
+                        property_names: o.property_names.as_ref().map(&mut child),
+                        pattern_properties: o
+                            .pattern_properties
+                            .as_ref()
+                            .map(|p| p.iter().map(|(k, r)| (k.clone(), child(r))).collect()),
+                    }),
+                }),
+                SchemaletDetails::ExclusiveOneOf(subschemas) => {
+                    assert!(subschemas.len() > 1);
+                    CanonicalSchemaletDetails::ExclusiveOneOf {
+                        // TODO 12.20.2026
+                        // This field needs to go
+                        typ: None,
+                        subschemas: subschemas.iter().map(&mut child).collect(),
+                    }
+                }
+                SchemaletDetails::ResolvedRef(target_ref)
+                | SchemaletDetails::ResolvedDynamicRef(target_ref) => {
+                    CanonicalSchemaletDetails::Reference(child(target_ref))
+                }
+                SchemaletDetails::Wrapper(target_ref) => {
+                    CanonicalSchemaletDetails::Note(child(target_ref))
+                }
+            };
+            out.insert(
+                schema_ref,
+                CanonicalSchemalet {
+                    metadata: metadata.clone(),
+                    details,
+                },
+            );
+        }
+
+        out
+    }
+
+    /// Where a reference ends up once the scaffolding is collapsed: through
+    /// every synthetic wrapper and synthetic one-member exclusive `oneOf`
+    /// that has no metadata, to the first node that is neither.
+    fn collapse_target(
+        &self,
+        schema_ref: &SchemaRef,
+        targets: &mut BTreeMap<SchemaRef, SchemaRef>,
+    ) -> SchemaRef {
+        if let Some(target) = targets.get(schema_ref) {
+            return target.clone();
+        }
+        let mut current = schema_ref.clone();
+        loop {
+            let schemalet = self.graph.get(&current);
+            let next = match &schemalet.details {
+                SchemaletDetails::Wrapper(target)
+                    if current.is_synthetic() && schemalet.metadata.is_empty() =>
+                {
+                    target
+                }
+                // SchemaletDetails::ExclusiveOneOf(members)
+                //     if current.is_synthetic()
+                //         && schemalet.metadata.is_empty()
+                //         && members.len() == 1 =>
+                // {
+                //     &members[0]
+                // }
+                _ => break,
+            };
+            if *next == current {
+                break;
+            }
+            current = next.clone();
+        }
+        targets.insert(schema_ref.clone(), current.clone());
+        current
     }
 
     /// Easy passes over `wip` until a pass changes nothing. Returns the
@@ -492,8 +644,10 @@ enum Observation {
 
 #[cfg(test)]
 mod tests {
-    use super::test_util::{anything, dynamic_reference, graph, id, reference, wrapper};
-    use crate::schemalet::SchemaletDetails;
+    use super::test_util::{
+        anything, constant, dynamic_reference, graph, id, reference, string, wrapper, xor,
+    };
+    use crate::schemalet::{SchemaRef, SchemaletDetails};
 
     #[test]
     fn resolve_follows_references_and_wrappers() {
@@ -510,6 +664,63 @@ mod tests {
         let (schema_ref, schemalet) = normalizer.resolve(&a);
         assert_eq!(*schema_ref, id("d"));
         assert!(matches!(schemalet.details, SchemaletDetails::Anything));
+    }
+
+    #[test]
+    fn the_canonical_graph_collapses_synthetic_scaffolding() {
+        use crate::schemalet::{CanonicalSchemaletDetails, Schemalet, SchemaletDetails};
+
+        // An author's xor over two synthetic branches, each a wrapper with
+        // no metadata, around a string and around a constant. Both collapse,
+        // and a Nothing leftover nobody references is left out.
+        let mut normalizer = graph(
+            [
+                ("root", xor(&["ignored"])),
+                ("s", string()),
+                ("c", constant(serde_json::json!(null))),
+                ("ignored", anything()),
+            ],
+            &[],
+        );
+        let branch_s = SchemaRef::YesNo {
+            yes: Box::new(id("s")),
+            no: vec![id("c")],
+        };
+        let branch_c = SchemaRef::Merge(vec![id("c")]);
+        let dead = SchemaRef::Merge(vec![id("s"), id("c")]);
+        normalizer.graph.nodes.insert(
+            id("root"),
+            Schemalet::from_details(SchemaletDetails::ExclusiveOneOf(vec![
+                branch_s.clone(),
+                branch_c.clone(),
+            ])),
+        );
+        normalizer.graph.nodes.insert(
+            branch_s.clone(),
+            Schemalet::from_details(SchemaletDetails::Wrapper(id("s"))),
+        );
+        normalizer.graph.nodes.insert(
+            branch_c.clone(),
+            Schemalet::from_details(SchemaletDetails::Wrapper(id("c"))),
+        );
+        normalizer.graph.nodes.insert(
+            dead.clone(),
+            Schemalet::from_details(SchemaletDetails::Nothing),
+        );
+
+        let canonical = normalizer.into_canonical_graph();
+        assert!(matches!(
+            &canonical[&id("root")].details,
+            CanonicalSchemaletDetails::ExclusiveOneOf { subschemas, .. }
+                if *subschemas == [id("s"), id("c")]
+        ));
+        assert!(!canonical.contains_key(&branch_s));
+        assert!(!canonical.contains_key(&branch_c));
+        assert!(!canonical.contains_key(&dead));
+        assert!(canonical.contains_key(&id("s")));
+        assert!(canonical.contains_key(&id("c")));
+        // An author's node stays even when nothing points at it.
+        assert!(canonical.contains_key(&id("ignored")));
     }
 
     #[test]

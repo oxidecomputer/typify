@@ -28,6 +28,14 @@ pub enum SchemaRef {
 }
 
 impl SchemaRef {
+    /// Whether the schema layer or the normalizer made this ref up. An `Id`
+    /// is the author's and names a type; every other form is scaffolding
+    /// that stays in the final graph only when its node is a form of its
+    /// own.
+    pub fn is_synthetic(&self) -> bool {
+        !matches!(self, SchemaRef::Id(_))
+    }
+
     pub fn partial(&self, part: &str) -> Self {
         let SchemaRef::Id(id) = self else { panic!() };
         SchemaRef::Partial(id.clone(), part.to_string())
@@ -115,6 +123,13 @@ pub struct SchemaletMetadata {
     pub examples: Vec<serde_json::Value>,
     // 3/7/2026
     // Shouldn't default be in here somewhere?
+}
+
+impl SchemaletMetadata {
+    /// Nothing the policy pass would want to keep.
+    pub fn is_empty(&self) -> bool {
+        self.title.is_none() && self.description.is_none() && self.examples.is_empty()
+    }
 }
 
 #[derive(Serialize, Debug, Clone)]
