@@ -1,0 +1,27 @@
+{
+  "$comment": "make sure named nullable types' names don't collide with the inner type",
+  "definitions": {
+    "enum-with-null": {
+      "type": "string",
+      "enum": ["clear", "set", null]
+    },
+    "untyped-enum-with-null": {
+      "enum": ["clear", "set", null]
+    },
+    "any-of-null": {
+      "anyOf": [{ "enum": ["clear", "set"] }, { "type": "null" }]
+    },
+    "titled-nullable-object": {
+      "title": "Auto merge",
+      "type": ["object", "null"],
+      "required": ["enabled_by"],
+      "properties": {
+        "enabled_by": { "$ref": "#/definitions/simple-user" }
+      }
+    },
+    "simple-user": {
+      "type": "object",
+      "properties": { "login": { "type": "string" } }
+    }
+  }
+}

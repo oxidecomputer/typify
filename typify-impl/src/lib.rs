@@ -96,6 +96,13 @@ impl Name {
             Name::Unknown => Name::Unknown,
         }
     }
+
+    pub fn option_inner(&self) -> Self {
+        match self {
+            Name::Required(name) => Name::Required(format!("{}Inner", name)),
+            _ => self.clone(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd)]
