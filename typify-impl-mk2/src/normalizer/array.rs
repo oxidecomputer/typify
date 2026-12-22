@@ -1,9 +1,6 @@
 use crate::{
     normalizer::{Normalizer, Observation, Outcome, Satisfiable},
-    schemalet::{
-        SchemaRef, Schemalet, SchemaletDetails, SchemaletMetadata, SchemaletValue,
-        SchemaletValueArray,
-    },
+    schemalet::{SchemaRef, SchemaletDetails, SchemaletValue, SchemaletValueArray},
 };
 
 impl Normalizer {
@@ -52,20 +49,15 @@ impl Normalizer {
     pub(super) fn simplify_array(
         &self,
         schema_ref: &SchemaRef,
-        metadata: &SchemaletMetadata,
         array: &SchemaletValueArray,
     ) -> Outcome {
         println!("Simplifying array: {:?}", array);
         let min_items = array.min_items.unwrap_or(0) as usize;
 
         // Outcome helpers
-        let progress = |details: SchemaletDetails| Outcome::Progress {
-            node: Schemalet::new(details, metadata.clone()),
-            referenced: Vec::new(),
-        };
-        let unsatisfiable = || progress(SchemaletDetails::Nothing);
+        let unsatisfiable = || Outcome::progress(SchemaletDetails::Nothing);
         let constant_empty =
-            || progress(SchemaletDetails::Constant(serde_json::Value::Array(vec![])));
+            || Outcome::progress(SchemaletDetails::Constant(serde_json::Value::Array(vec![])));
         // The array holds at most `max` items: the prefix is cut there, and
         // `items` goes when the prefix already fills every position. A cap
         // under `minItems` leaves nothing; a cap of zero leaves `[]`.
@@ -81,7 +73,7 @@ impl Normalizer {
                 .as_ref()
                 .map(|items| items.iter().take(max).cloned().collect::<Vec<_>>());
             let prefix_len = prefix_items.as_ref().map_or(0, |items| items.len());
-            progress(SchemaletDetails::Value(SchemaletValue::Array(
+            Outcome::progress(SchemaletDetails::Value(SchemaletValue::Array(
                 SchemaletValueArray {
                     items: array.items.clone().filter(|_| prefix_len < max),
                     prefix_items,
@@ -93,7 +85,7 @@ impl Normalizer {
         };
         // The prefix fills every position, so `items` applies to none.
         let remove_items = || {
-            progress(SchemaletDetails::Value(SchemaletValue::Array(
+            Outcome::progress(SchemaletDetails::Value(SchemaletValue::Array(
                 SchemaletValueArray {
                     items: None,
                     ..array.clone()
@@ -222,14 +214,14 @@ mod tests {
         else {
             panic!("{node} is not an array");
         };
-        normalizer.simplify_array(&id(node), &SchemaletMetadata::default(), array)
+        normalizer.simplify_array(&id(node), array)
     }
 
     fn progress(state: Outcome) -> SchemaletDetails {
-        let Outcome::Progress { node, .. } = state else {
+        let Outcome::Progress { details, .. } = state else {
             panic!("expected progress, got {state:?}");
         };
-        node.details
+        details
     }
 
     fn as_array(details: &SchemaletDetails) -> &SchemaletValueArray {

@@ -1,6 +1,6 @@
 use crate::{
     normalizer::{form::type_of, yes_no::permissive, Normalizer, Outcome},
-    schemalet::{SchemaRef, Schemalet, SchemaletDetails, SchemaletMetadata, SchemaletValue},
+    schemalet::{SchemaRef, Schemalet, SchemaletDetails, SchemaletValue},
 };
 
 impl Normalizer {
@@ -10,20 +10,11 @@ impl Normalizer {
     /// exclusive `oneOf` of those, the node is a normalized leaf: every such
     /// subschema leaves out some instance, so the negation is satisfiable.
     /// Around a combinator it waits.
-    pub(super) fn simplify_not(
-        &self,
-        schema_ref: &SchemaRef,
-        metadata: &SchemaletMetadata,
-        sub: &SchemaRef,
-    ) -> Outcome {
-        let progress = |details: SchemaletDetails| Outcome::Progress {
-            node: Schemalet::new(details, metadata.clone()),
-            referenced: Vec::new(),
-        };
+    pub(super) fn simplify_not(&self, schema_ref: &SchemaRef, sub: &SchemaRef) -> Outcome {
         let (_, schemalet) = self.resolve(sub);
         match &schemalet.details {
-            SchemaletDetails::Anything => progress(SchemaletDetails::Nothing),
-            SchemaletDetails::Nothing => progress(SchemaletDetails::Anything),
+            SchemaletDetails::Anything => Outcome::progress(SchemaletDetails::Nothing),
+            SchemaletDetails::Nothing => Outcome::progress(SchemaletDetails::Anything),
 
             // Integer is the exception to the bare-type rule: its complement
             // includes numbers that are not integers, which have no form of
@@ -47,10 +38,7 @@ impl Normalizer {
                     .collect::<Vec<_>>();
                 let members = referenced.iter().map(|(r, _)| r.clone()).collect();
                 Outcome::Progress {
-                    node: Schemalet::new(
-                        SchemaletDetails::ExclusiveOneOf(members),
-                        metadata.clone(),
-                    ),
+                    details: SchemaletDetails::ExclusiveOneOf(members),
                     referenced,
                 }
             }
@@ -106,25 +94,25 @@ mod tests {
     };
 
     fn simplify(normalizer: &Normalizer, sub: &str) -> Outcome {
-        normalizer.simplify_not(&id("not"), &SchemaletMetadata::default(), &id(sub))
+        normalizer.simplify_not(&id("not"), &id(sub))
     }
 
     #[test]
     fn not_anything_is_nothing() {
         let normalizer = graph([("a", anything())], &[]);
-        let Outcome::Progress { node, .. } = simplify(&normalizer, "a") else {
+        let Outcome::Progress { details, .. } = simplify(&normalizer, "a") else {
             panic!("expected progress");
         };
-        assert!(matches!(node.details, SchemaletDetails::Nothing));
+        assert!(matches!(details, SchemaletDetails::Nothing));
     }
 
     #[test]
     fn not_nothing_is_anything() {
         let normalizer = graph([("n", nothing())], &[]);
-        let Outcome::Progress { node, .. } = simplify(&normalizer, "n") else {
+        let Outcome::Progress { details, .. } = simplify(&normalizer, "n") else {
             panic!("expected progress");
         };
-        assert!(matches!(node.details, SchemaletDetails::Anything));
+        assert!(matches!(details, SchemaletDetails::Anything));
     }
 
     #[test]
@@ -147,7 +135,11 @@ mod tests {
     #[test]
     fn not_of_a_bare_type_is_the_other_types() {
         let normalizer = graph([("s", string())], &[]);
-        let Outcome::Progress { node, referenced } = simplify(&normalizer, "s") else {
+        let Outcome::Progress {
+            details,
+            referenced,
+        } = simplify(&normalizer, "s")
+        else {
             panic!("expected progress");
         };
         let names = referenced
@@ -158,7 +150,7 @@ mod tests {
             })
             .collect::<Vec<_>>();
         assert_eq!(names, ["null", "boolean", "number", "array", "object"]);
-        assert!(matches!(node.details, SchemaletDetails::ExclusiveOneOf(m) if m.len() == 5));
+        assert!(matches!(details, SchemaletDetails::ExclusiveOneOf(m) if m.len() == 5));
     }
 
     #[test]

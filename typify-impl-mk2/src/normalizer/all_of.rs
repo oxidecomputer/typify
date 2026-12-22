@@ -6,9 +6,8 @@ use crate::{
         Normalizer, Outcome,
     },
     schemalet::{
-        SchemaRef, Schemalet, SchemaletDetails, SchemaletMetadata, SchemaletValue,
-        SchemaletValueArray, SchemaletValueInteger, SchemaletValueNumber, SchemaletValueObject,
-        SchemaletValueString,
+        SchemaRef, Schemalet, SchemaletDetails, SchemaletValue, SchemaletValueArray,
+        SchemaletValueInteger, SchemaletValueNumber, SchemaletValueObject, SchemaletValueString,
     },
 };
 
@@ -23,8 +22,6 @@ enum Merged {
 impl Normalizer {
     pub(super) fn simplify_all_of(
         &self,
-        schema_ref: &SchemaRef,
-        metadata: &SchemaletMetadata,
         subs: &[SchemaRef],
         unevaluated_properties: Option<&SchemaRef>,
         unevaluated_items: Option<&SchemaRef>,
@@ -32,10 +29,7 @@ impl Normalizer {
         // If any subschema is unsatisfiable, then the entire allOf is
         // unsatisfiable.
         if subs.iter().any(|sub| self.get_satisfiable(sub).is_no()) {
-            return Outcome::Progress {
-                node: Schemalet::new(SchemaletDetails::Nothing, metadata.clone()),
-                referenced: Vec::new(),
-            };
+            return Outcome::progress(SchemaletDetails::Nothing);
         }
 
         // Read each member's form (through its indirections). A member that is
@@ -47,12 +41,7 @@ impl Normalizer {
             let (_, schemalet) = self.resolve(sub);
             match &schemalet.details {
                 // A single Nothing means the whole thing is Nothing.
-                SchemaletDetails::Nothing => {
-                    return Outcome::Progress {
-                        node: Schemalet::new(SchemaletDetails::Nothing, metadata.clone()),
-                        referenced: Vec::new(),
-                    }
-                }
+                SchemaletDetails::Nothing => return Outcome::progress(SchemaletDetails::Nothing),
                 // Anything changes nothing (hoho).
                 SchemaletDetails::Anything => {}
 
@@ -72,10 +61,7 @@ impl Normalizer {
             unevaluated_properties,
             unevaluated_items,
         ) {
-            return Outcome::Progress {
-                node: Schemalet::new(SchemaletDetails::Wrapper((*sub).clone()), metadata.clone()),
-                referenced: Vec::new(),
-            };
+            return Outcome::progress(SchemaletDetails::Wrapper((*sub).clone()));
         }
 
         // When we have multiple exclusive one ofs, we take the outer product
@@ -128,7 +114,7 @@ impl Normalizer {
             }
 
             return Outcome::Progress {
-                node: Schemalet::new(SchemaletDetails::ExclusiveOneOf(members), metadata.clone()),
+                details: SchemaletDetails::ExclusiveOneOf(members),
                 referenced,
             };
         }
@@ -163,7 +149,7 @@ impl Normalizer {
         }
 
         Outcome::Progress {
-            node: Schemalet::new(merged, metadata.clone()),
+            details: merged,
             referenced,
         }
     }
@@ -459,21 +445,19 @@ mod tests {
         unevaluated_properties: Option<&str>,
     ) -> Outcome {
         let subs = members.iter().map(|m| id(m)).collect::<Vec<_>>();
-        normalizer.simplify_all_of(
-            &id("all"),
-            &SchemaletMetadata::default(),
-            &subs,
-            unevaluated_properties.map(id).as_ref(),
-            None,
-        )
+        normalizer.simplify_all_of(&subs, unevaluated_properties.map(id).as_ref(), None)
     }
 
     fn progress(state: Outcome) -> (SchemaletDetails, Vec<(SchemaRef, SchemaletDetails)>) {
-        let Outcome::Progress { node, referenced } = state else {
+        let Outcome::Progress {
+            details,
+            referenced,
+        } = state
+        else {
             panic!("expected progress, got {state:?}");
         };
         (
-            node.details,
+            details,
             referenced
                 .into_iter()
                 .map(|(r, s)| (r, s.details))

@@ -1,6 +1,6 @@
 use crate::{
     normalizer::{Normalizer, Outcome, Satisfiable},
-    schemalet::{SchemaRef, Schemalet, SchemaletDetails, SchemaletMetadata, SchemaletValueObject},
+    schemalet::{SchemaRef, SchemaletDetails, SchemaletValueObject},
 };
 
 impl Normalizer {
@@ -12,7 +12,6 @@ impl Normalizer {
     pub(super) fn simplify_object(
         &self,
         _schema_ref: &SchemaRef,
-        metadata: &SchemaletMetadata,
         object: &SchemaletValueObject,
     ) -> Outcome {
         // A required name with no entry in `properties` is governed by
@@ -36,10 +35,7 @@ impl Normalizer {
         // If any required property is unsatisfiable, the object is
         // unsatisfiable.
         if required.iter().any(Satisfiable::is_no) {
-            return Outcome::Progress {
-                node: Schemalet::new(SchemaletDetails::Nothing, metadata.clone()),
-                referenced: Vec::new(),
-            };
+            return Outcome::progress(SchemaletDetails::Nothing);
         }
 
         if required.iter().all(Satisfiable::is_yes) {

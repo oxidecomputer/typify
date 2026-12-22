@@ -3,9 +3,8 @@ use std::collections::BTreeSet;
 use crate::{
     normalizer::{all_of::merge_pair, form::type_of, Normalizer, Outcome},
     schemalet::{
-        SchemaRef, Schemalet, SchemaletDetails, SchemaletMetadata, SchemaletType, SchemaletValue,
-        SchemaletValueArray, SchemaletValueInteger, SchemaletValueNumber, SchemaletValueObject,
-        SchemaletValueString,
+        SchemaRef, Schemalet, SchemaletDetails, SchemaletType, SchemaletValue, SchemaletValueArray,
+        SchemaletValueInteger, SchemaletValueNumber, SchemaletValueObject, SchemaletValueString,
     },
 };
 
@@ -17,19 +16,14 @@ impl Normalizer {
     pub(super) fn simplify_yes_no(
         &self,
         schema_ref: &SchemaRef,
-        metadata: &SchemaletMetadata,
         yes: &SchemaRef,
         no: &[SchemaRef],
     ) -> Outcome {
         // TODO 12/19/2026
         // Fill in next
-        let progress = |details: SchemaletDetails| Outcome::Progress {
-            node: Schemalet::new(details, metadata.clone()),
-            referenced: Vec::new(),
-        };
 
         if self.get_satisfiable(yes).is_no() {
-            return progress(SchemaletDetails::Nothing);
+            return Outcome::progress(SchemaletDetails::Nothing);
         }
 
         // Rewrite the `no` list where a member's form allows it: an
@@ -43,7 +37,7 @@ impl Normalizer {
             let (_, schemalet) = self.resolve(member);
             match &schemalet.details {
                 SchemaletDetails::Nothing => changed = true,
-                SchemaletDetails::Anything => return progress(SchemaletDetails::Nothing),
+                SchemaletDetails::Anything => return Outcome::progress(SchemaletDetails::Nothing),
                 SchemaletDetails::AnyOf(members) | SchemaletDetails::ExclusiveOneOf(members) => {
                     changed = true;
                     new_no.extend(members.iter().cloned());
@@ -53,10 +47,10 @@ impl Normalizer {
             }
         }
         if new_no.is_empty() {
-            return progress(SchemaletDetails::Wrapper(yes.clone()));
+            return Outcome::progress(SchemaletDetails::Wrapper(yes.clone()));
         }
         if changed {
-            return progress(SchemaletDetails::YesNo {
+            return Outcome::progress(SchemaletDetails::YesNo {
                 yes: yes.clone(),
                 no: new_no,
             });
@@ -86,10 +80,7 @@ impl Normalizer {
                     })
                     .collect();
                 Outcome::Progress {
-                    node: Schemalet::new(
-                        SchemaletDetails::ExclusiveOneOf(branches),
-                        metadata.clone(),
-                    ),
+                    details: SchemaletDetails::ExclusiveOneOf(branches),
                     referenced,
                 }
             }
@@ -101,7 +92,7 @@ impl Normalizer {
                 for member in no {
                     let (_, schemalet) = self.resolve(member);
                     match self.constant_satisfies(constant, &schemalet.details) {
-                        Some(true) => return progress(SchemaletDetails::Nothing),
+                        Some(true) => return Outcome::progress(SchemaletDetails::Nothing),
                         Some(false) => {}
                         None => unknown = true,
                     }
@@ -109,11 +100,11 @@ impl Normalizer {
                 if unknown {
                     Outcome::Stuck
                 } else {
-                    progress(SchemaletDetails::Wrapper(yes.clone()))
+                    Outcome::progress(SchemaletDetails::Wrapper(yes.clone()))
                 }
             }
 
-            SchemaletDetails::Value(value) => self.subtract(schema_ref, metadata, yes, value, no),
+            SchemaletDetails::Value(value) => self.subtract(schema_ref, yes, value, no),
 
             // A combinator, or a cycle of references: wait.
             _ => Outcome::Stuck,
@@ -125,7 +116,6 @@ impl Normalizer {
     fn subtract(
         &self,
         schema_ref: &SchemaRef,
-        metadata: &SchemaletMetadata,
         yes: &SchemaRef,
         value: &SchemaletValue,
         no: &[SchemaRef],
@@ -146,20 +136,17 @@ impl Normalizer {
                 .collect::<Vec<_>>();
             if rest.is_empty() || matches!(difference, SchemaletDetails::Nothing) {
                 return Outcome::Progress {
-                    node: Schemalet::new(difference, metadata.clone()),
+                    details: difference,
                     referenced,
                 };
             }
             let difference_ref = SchemaRef::Child(Box::new(schema_ref.clone()), "yes".to_string());
             referenced.push((difference_ref.clone(), Schemalet::from_details(difference)));
             return Outcome::Progress {
-                node: Schemalet::new(
-                    SchemaletDetails::YesNo {
-                        yes: difference_ref,
-                        no: rest,
-                    },
-                    metadata.clone(),
-                ),
+                details: SchemaletDetails::YesNo {
+                    yes: difference_ref,
+                    no: rest,
+                },
                 referenced,
             };
         }
@@ -409,15 +396,19 @@ mod tests {
 
     fn simplify(normalizer: &Normalizer, yes: &str, no: &[&str]) -> Outcome {
         let no = no.iter().map(|n| id(n)).collect::<Vec<_>>();
-        normalizer.simplify_yes_no(&id("yn"), &SchemaletMetadata::default(), &id(yes), &no)
+        normalizer.simplify_yes_no(&id("yn"), &id(yes), &no)
     }
 
     fn progress(state: Outcome) -> (SchemaletDetails, Vec<(SchemaRef, SchemaletDetails)>) {
-        let Outcome::Progress { node, referenced } = state else {
+        let Outcome::Progress {
+            details,
+            referenced,
+        } = state
+        else {
             panic!("expected progress, got {state:?}");
         };
         (
-            node.details,
+            details,
             referenced
                 .into_iter()
                 .map(|(r, s)| (r, s.details))

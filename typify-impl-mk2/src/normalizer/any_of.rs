@@ -1,20 +1,12 @@
 use crate::{
     normalizer::{Normalizer, Outcome},
-    schemalet::{SchemaRef, Schemalet, SchemaletDetails, SchemaletMetadata},
+    schemalet::{SchemaRef, Schemalet, SchemaletDetails},
 };
 
 impl Normalizer {
-    pub(super) fn simplify_any_of(
-        &self,
-        schema_ref: &SchemaRef,
-        metadata: &SchemaletMetadata,
-        subs: &[SchemaRef],
-    ) -> Outcome {
+    pub(super) fn simplify_any_of(&self, subs: &[SchemaRef]) -> Outcome {
         if let Some(details) = self.without_unsatisfiable(subs, SchemaletDetails::AnyOf) {
-            return Outcome::Progress {
-                node: Schemalet::new(details, metadata.clone()),
-                referenced: Vec::new(),
-            };
+            return Outcome::progress(details);
         }
 
         println!("anyOf stuck");
@@ -26,12 +18,7 @@ impl Normalizer {
     /// members and none of the others: the subset's `allOf` as the `yes` of
     /// a `YesNo`, the rest as its `no`. The branches are exclusive by
     /// construction, since two different subsets disagree on some member.
-    pub(super) fn expand_any_of(
-        &self,
-        _schema_ref: &SchemaRef,
-        metadata: &SchemaletMetadata,
-        subs: &[SchemaRef],
-    ) -> Outcome {
+    pub(super) fn expand_any_of(&self, subs: &[SchemaRef]) -> Outcome {
         // A member that is itself a combinator expands first. Permuting
         // around it would copy it into every branch and expand it there.
         let waiting = subs.iter().any(|sub| {
@@ -92,7 +79,7 @@ impl Normalizer {
         // out an allOf that has multiple exclusive-one-ofs.
 
         Outcome::Progress {
-            node: Schemalet::new(SchemaletDetails::ExclusiveOneOf(members), metadata.clone()),
+            details: SchemaletDetails::ExclusiveOneOf(members),
             referenced,
         }
     }
@@ -110,16 +97,12 @@ mod tests {
 
     fn expand(normalizer: &Normalizer, members: &[&str]) -> Outcome {
         let subs = members.iter().map(|m| id(m)).collect::<Vec<_>>();
-        let metadata = SchemaletMetadata {
-            title: Some("union".to_string()),
-            ..Default::default()
-        };
-        normalizer.expand_any_of(&id("any"), &metadata, &subs)
+        normalizer.expand_any_of(&subs)
     }
 
     fn simplify(normalizer: &Normalizer, members: &[&str]) -> Outcome {
         let subs = members.iter().map(|m| id(m)).collect::<Vec<_>>();
-        normalizer.simplify_any_of(&id("any"), &SchemaletMetadata::default(), &subs)
+        normalizer.simplify_any_of(&subs)
     }
 
     #[test]
@@ -127,7 +110,7 @@ mod tests {
         let normalizer = graph([], &[]);
         assert!(matches!(
             simplify(&normalizer, &[]),
-            Outcome::Progress { node, .. } if matches!(node.details, SchemaletDetails::Nothing)
+            Outcome::Progress { details, .. } if matches!(details, SchemaletDetails::Nothing)
         ));
     }
 
@@ -136,8 +119,8 @@ mod tests {
         let normalizer = graph([("a", string())], &[]);
         assert!(matches!(
             simplify(&normalizer, &["a"]),
-            Outcome::Progress { node, .. }
-                if matches!(&node.details, SchemaletDetails::Wrapper(r) if *r == id("a"))
+            Outcome::Progress { details, .. }
+                if matches!(&details, SchemaletDetails::Wrapper(r) if *r == id("a"))
         ));
     }
 
@@ -151,7 +134,11 @@ mod tests {
     #[test]
     fn two_members_make_three_exclusive_branches() {
         let normalizer = graph([("a", string()), ("b", string())], &[]);
-        let Outcome::Progress { node, referenced } = expand(&normalizer, &["a", "b"]) else {
+        let Outcome::Progress {
+            details,
+            referenced,
+        } = expand(&normalizer, &["a", "b"])
+        else {
             panic!("expected progress");
         };
 
@@ -159,11 +146,10 @@ mod tests {
         let b_only = yes_no(id("b"), &["a"]);
         let both = SchemaRef::Merge(vec![id("a"), id("b")]);
         assert!(matches!(
-            &node.details,
+            &details,
             SchemaletDetails::ExclusiveOneOf(members)
                 if *members == [a_only.clone(), b_only.clone(), both.clone()]
         ));
-        assert_eq!(node.metadata.title.as_deref(), Some("union"));
 
         let refs = referenced
             .iter()
@@ -183,11 +169,11 @@ mod tests {
     #[test]
     fn three_members_make_seven_branches() {
         let normalizer = graph([("a", string()), ("b", string()), ("c", string())], &[]);
-        let Outcome::Progress { node, .. } = expand(&normalizer, &["a", "b", "c"]) else {
+        let Outcome::Progress { details, .. } = expand(&normalizer, &["a", "b", "c"]) else {
             panic!("expected progress");
         };
         assert!(matches!(
-            &node.details,
+            &details,
             SchemaletDetails::ExclusiveOneOf(members) if members.len() == 7
         ));
     }

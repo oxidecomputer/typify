@@ -266,12 +266,13 @@ impl Normalizer {
             next = Vec::new();
 
             for schema_ref in wip.drain(..) {
-                let schemalet = self.graph.get(&schema_ref);
+                let Schemalet { metadata, details } = self.graph.get(&schema_ref);
 
                 println!("simplifying {}", schema_ref);
-                let result = self.simplify(&schema_ref, schemalet);
+                let result = self.simplify(&schema_ref, details);
                 println!("  result: {:?}", result);
-                changed |= self.apply(schema_ref, result, &mut next);
+                let metadata = metadata.clone();
+                changed |= self.apply(schema_ref, metadata, result, &mut next);
             }
             if !changed {
                 return next;
@@ -284,7 +285,7 @@ impl Normalizer {
     fn hard_step(&mut self, next: &mut Vec<SchemaRef>) -> bool {
         let Some(index) = next.iter().position(|schema_ref| {
             !matches!(
-                self.simplify_hard(schema_ref, self.graph.get(schema_ref)),
+                self.simplify_hard(schema_ref, &self.graph.get(schema_ref).details),
                 Outcome::Stuck
             )
         }) else {
@@ -292,9 +293,11 @@ impl Normalizer {
         };
         let schema_ref = next.remove(index);
         println!("hard step on {}", schema_ref);
-        let result = self.simplify_hard(&schema_ref, self.graph.get(&schema_ref));
+        let Schemalet { metadata, details } = self.graph.get(&schema_ref);
+        let result = self.simplify_hard(&schema_ref, details);
         println!("  result: {:?}", result);
-        self.apply(schema_ref, result, next);
+        let metadata = metadata.clone();
+        self.apply(schema_ref, metadata, result, next);
         true
     }
 
@@ -303,11 +306,10 @@ impl Normalizer {
     /// have one. Forms that finish on their first easy visit never reach a
     /// hard step, and forms the schema layer and `add_nodes` eliminate are
     /// never in the graph.
-    fn simplify_hard(&self, schema_ref: &SchemaRef, schemalet: &Schemalet) -> Outcome {
-        let metadata = &schemalet.metadata;
-        match &schemalet.details {
-            SchemaletDetails::AnyOf(subs) => self.expand_any_of(schema_ref, metadata, subs),
-            SchemaletDetails::OneOf(subs) => self.expand_one_of(schema_ref, metadata, subs),
+    fn simplify_hard(&self, schema_ref: &SchemaRef, details: &SchemaletDetails) -> Outcome {
+        match details {
+            SchemaletDetails::AnyOf(subs) => self.expand_any_of(subs),
+            SchemaletDetails::OneOf(subs) => self.expand_one_of(schema_ref, subs),
             // TODO distribution and merging move here when they prove costly
             SchemaletDetails::AllOf { .. } => Outcome::Stuck,
 
@@ -326,7 +328,7 @@ impl Normalizer {
             SchemaletDetails::Anything
             | SchemaletDetails::Nothing
             | SchemaletDetails::Constant(_) => {
-                unreachable!("{schema_ref} is done after its first easy visit: {metadata:?}")
+                unreachable!("{schema_ref} is done after its first easy visit")
             }
 
             // Resolved by add_nodes or dropped by the schema layer.
@@ -334,7 +336,7 @@ impl Normalizer {
             | SchemaletDetails::RawDynamicRef(_)
             | SchemaletDetails::IfThen(..)
             | SchemaletDetails::IfThenElse(..) => {
-                unreachable!("{schema_ref} is never in the graph: {metadata:?}")
+                unreachable!("{schema_ref} is never in the graph")
             }
         }
     }
@@ -342,17 +344,28 @@ impl Normalizer {
     /// Applies one node's outcome to the graph and the facts table. Returns
     /// whether anything changed. The node goes back onto `next` unless it
     /// is done; new nodes go there too.
-    fn apply(&mut self, schema_ref: SchemaRef, result: Outcome, next: &mut Vec<SchemaRef>) -> bool {
+    fn apply(
+        &mut self,
+        schema_ref: SchemaRef,
+        metadata: SchemaletMetadata,
+        result: Outcome,
+        next: &mut Vec<SchemaRef>,
+    ) -> bool {
         match result {
             Outcome::Stuck => {
                 next.push(schema_ref);
                 false
             }
-            Outcome::Progress { node, referenced } => {
+            Outcome::Progress {
+                details,
+                referenced,
+            } => {
                 next.push(schema_ref.clone());
                 next.extend(referenced.iter().map(|(r, _)| r.clone()));
 
-                self.graph.nodes.insert(schema_ref, node);
+                self.graph
+                    .nodes
+                    .insert(schema_ref, Schemalet::new(details, metadata));
                 self.graph.nodes.extend(referenced);
                 true
             }
@@ -389,65 +402,53 @@ impl Normalizer {
         }
     }
 
-    fn simplify(&self, schema_ref: &SchemaRef, schemalet: &Schemalet) -> Outcome {
-        let metadata = &schemalet.metadata;
-        match &schemalet.details {
+    fn simplify(&self, schema_ref: &SchemaRef, details: &SchemaletDetails) -> Outcome {
+        match details {
             SchemaletDetails::Anything => Outcome::Done,
             SchemaletDetails::Nothing => Outcome::Done,
 
-            SchemaletDetails::OneOf(subs) => self.simplify_one_of(schema_ref, metadata, subs),
-            SchemaletDetails::AnyOf(subs) => self.simplify_any_of(schema_ref, metadata, subs),
+            SchemaletDetails::OneOf(subs) => self.simplify_one_of(subs),
+            SchemaletDetails::AnyOf(subs) => self.simplify_any_of(subs),
             SchemaletDetails::AllOf {
                 subs,
                 unevaluated_properties,
                 unevaluated_items,
             } => self.simplify_all_of(
-                schema_ref,
-                metadata,
                 subs,
                 unevaluated_properties.as_ref(),
                 unevaluated_items.as_ref(),
             ),
-            SchemaletDetails::Not(sub) => self.simplify_not(schema_ref, metadata, sub),
+            SchemaletDetails::Not(sub) => self.simplify_not(schema_ref, sub),
             SchemaletDetails::IfThen(if_sub, then_sub) => {
-                self.simplify_if_then(schema_ref, metadata, if_sub, then_sub)
+                self.simplify_if_then(schema_ref, if_sub, then_sub)
             }
             SchemaletDetails::IfThenElse(if_sub, then_sub, else_sub) => {
-                self.simplify_if_then_else(schema_ref, metadata, if_sub, then_sub, else_sub)
+                self.simplify_if_then_else(schema_ref, if_sub, then_sub, else_sub)
             }
-            SchemaletDetails::RawRef(target) => self.simplify_raw_ref(schema_ref, metadata, target),
+            SchemaletDetails::RawRef(target) => self.simplify_raw_ref(schema_ref, target),
             SchemaletDetails::RawDynamicRef(target) => {
-                self.simplify_raw_dynamic_ref(schema_ref, metadata, target)
+                self.simplify_raw_dynamic_ref(schema_ref, target)
             }
-            SchemaletDetails::Constant(value) => {
-                self.simplify_constant(schema_ref, metadata, value)
-            }
+            SchemaletDetails::Constant(value) => self.simplify_constant(value),
             SchemaletDetails::Value(schemalet_value) => {
-                self.simplify_value(schema_ref, metadata, schemalet_value)
+                self.simplify_value(schema_ref, schemalet_value)
             }
             SchemaletDetails::ExclusiveOneOf(subs) => {
-                self.simplify_exclusive_one_of(schema_ref, metadata, subs)
+                self.simplify_exclusive_one_of(schema_ref, subs)
             }
-            SchemaletDetails::ResolvedRef(target) => {
-                self.simplify_resolved_ref(schema_ref, metadata, target)
-            }
+            SchemaletDetails::ResolvedRef(target) => self.simplify_resolved_ref(target),
             SchemaletDetails::ResolvedDynamicRef(target) => {
-                self.simplify_resolved_dynamic_ref(schema_ref, metadata, target)
+                self.simplify_resolved_dynamic_ref(target)
             }
-            SchemaletDetails::YesNo { yes, no } => {
-                self.simplify_yes_no(schema_ref, metadata, yes, no)
-            }
-            SchemaletDetails::StringOf(sub) => self.simplify_string_of(schema_ref, metadata, sub),
-            SchemaletDetails::Wrapper(target) => {
-                self.simplify_wrapper(schema_ref, metadata, target)
-            }
+            SchemaletDetails::YesNo { yes, no } => self.simplify_yes_no(schema_ref, yes, no),
+            SchemaletDetails::StringOf(sub) => self.simplify_string_of(schema_ref, sub),
+            SchemaletDetails::Wrapper(target) => self.simplify_wrapper(target),
         }
     }
 
     fn simplify_if_then(
         &self,
         schema_ref: &SchemaRef,
-        metadata: &SchemaletMetadata,
         if_sub: &SchemaRef,
         then_sub: &SchemaRef,
     ) -> Outcome {
@@ -457,7 +458,6 @@ impl Normalizer {
     fn simplify_if_then_else(
         &self,
         schema_ref: &SchemaRef,
-        metadata: &SchemaletMetadata,
         if_sub: &SchemaRef,
         then_sub: &SchemaRef,
         else_sub: &SchemaRef,
@@ -465,30 +465,15 @@ impl Normalizer {
         todo!()
     }
 
-    fn simplify_raw_ref(
-        &self,
-        schema_ref: &SchemaRef,
-        metadata: &SchemaletMetadata,
-        target: &str,
-    ) -> Outcome {
+    fn simplify_raw_ref(&self, schema_ref: &SchemaRef, target: &str) -> Outcome {
         todo!()
     }
 
-    fn simplify_raw_dynamic_ref(
-        &self,
-        schema_ref: &SchemaRef,
-        metadata: &SchemaletMetadata,
-        target: &str,
-    ) -> Outcome {
+    fn simplify_raw_dynamic_ref(&self, schema_ref: &SchemaRef, target: &str) -> Outcome {
         todo!()
     }
 
-    fn simplify_constant(
-        &self,
-        schema_ref: &SchemaRef,
-        metadata: &SchemaletMetadata,
-        value: &serde_json::Value,
-    ) -> Outcome {
+    fn simplify_constant(&self, value: &serde_json::Value) -> Outcome {
         println!(
             "simplifying constant: {}",
             serde_json::to_string_pretty(value).unwrap()
@@ -496,12 +481,7 @@ impl Normalizer {
         Outcome::Done
     }
 
-    fn simplify_resolved_ref(
-        &self,
-        schema_ref: &SchemaRef,
-        metadata: &SchemaletMetadata,
-        target: &SchemaRef,
-    ) -> Outcome {
+    fn simplify_resolved_ref(&self, target: &SchemaRef) -> Outcome {
         // TODO 12/11/2026
         // Not fully sure this is the right answer, but doing it for now.
         Outcome::Done
@@ -510,42 +490,24 @@ impl Normalizer {
     /// A wrapper means what its target means, so it follows the target:
     /// unsatisfiable when the target is, done once the target is known to
     /// be satisfiable.
-    fn simplify_wrapper(
-        &self,
-        _schema_ref: &SchemaRef,
-        metadata: &SchemaletMetadata,
-        target: &SchemaRef,
-    ) -> Outcome {
+    fn simplify_wrapper(&self, target: &SchemaRef) -> Outcome {
         match self.get_satisfiable(target) {
-            Satisfiable::No => Outcome::Progress {
-                node: Schemalet::new(SchemaletDetails::Nothing, metadata.clone()),
-                referenced: Vec::new(),
-            },
+            Satisfiable::No => Outcome::progress(SchemaletDetails::Nothing),
             Satisfiable::Yes => Outcome::Done,
             Satisfiable::Unknown => Outcome::Stuck,
         }
     }
 
-    fn simplify_resolved_dynamic_ref(
-        &self,
-        schema_ref: &SchemaRef,
-        metadata: &SchemaletMetadata,
-        target: &SchemaRef,
-    ) -> Outcome {
+    fn simplify_resolved_dynamic_ref(&self, target: &SchemaRef) -> Outcome {
         // TODO 12/11/2026
         // Not fully sure this is the right answer, but doing it for now.
         Outcome::Done
     }
 
-    fn simplify_value(
-        &self,
-        schema_ref: &SchemaRef,
-        metadata: &SchemaletMetadata,
-        schemalet_value: &SchemaletValue,
-    ) -> Outcome {
+    fn simplify_value(&self, schema_ref: &SchemaRef, schemalet_value: &SchemaletValue) -> Outcome {
         match schemalet_value {
-            SchemaletValue::Array(array) => self.simplify_array(schema_ref, metadata, array),
-            SchemaletValue::Object(object) => self.simplify_object(schema_ref, metadata, object),
+            SchemaletValue::Array(array) => self.simplify_array(schema_ref, array),
+            SchemaletValue::Object(object) => self.simplify_object(schema_ref, object),
 
             // TODO 12/16/2026
             // Need to look for contraditions = Never
@@ -656,13 +618,25 @@ enum Outcome {
     Stuck,
     /// Final form
     Done,
+    /// The node's new details, and new nodes it refers to. The loop holds
+    /// the node's metadata and puts it back.
     Progress {
-        node: Schemalet,
+        details: SchemaletDetails,
         referenced: Vec<(SchemaRef, Schemalet)>,
     },
     Observation {
         observations: Vec<Observation>,
     },
+}
+
+impl Outcome {
+    /// Progress that rewrites the node alone.
+    fn progress(details: SchemaletDetails) -> Self {
+        Outcome::Progress {
+            details,
+            referenced: Vec::new(),
+        }
+    }
 }
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
@@ -692,6 +666,27 @@ mod tests {
         let (schema_ref, schemalet) = normalizer.resolve(&a);
         assert_eq!(*schema_ref, id("d"));
         assert!(matches!(schemalet.details, SchemaletDetails::Anything));
+    }
+
+    #[test]
+    fn a_rewrite_keeps_the_node_metadata() {
+        use crate::schemalet::{SchemaletDetails, SchemaletMetadata};
+
+        let mut normalizer = graph([("a", string())], &[]);
+        let metadata = SchemaletMetadata {
+            title: Some("A".to_string()),
+            ..Default::default()
+        };
+        let mut next = Vec::new();
+        normalizer.apply(
+            id("a"),
+            metadata,
+            super::Outcome::progress(SchemaletDetails::Nothing),
+            &mut next,
+        );
+        let node = normalizer.graph.get(&id("a"));
+        assert!(matches!(node.details, SchemaletDetails::Nothing));
+        assert_eq!(node.metadata.title.as_deref(), Some("A"));
     }
 
     #[test]

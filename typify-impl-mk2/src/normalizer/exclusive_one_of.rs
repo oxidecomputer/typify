@@ -1,6 +1,6 @@
 use crate::{
     normalizer::{Normalizer, Observation, Outcome},
-    schemalet::{SchemaRef, Schemalet, SchemaletDetails, SchemaletMetadata},
+    schemalet::{SchemaRef, SchemaletDetails},
 };
 
 /// We already know that each subschema is independent. The only situation
@@ -14,17 +14,11 @@ impl Normalizer {
     pub(super) fn simplify_exclusive_one_of(
         &self,
         schema_ref: &SchemaRef,
-        metadata: &SchemaletMetadata,
         subs: &[SchemaRef],
     ) -> Outcome {
-        let progress = |details: SchemaletDetails| Outcome::Progress {
-            node: Schemalet::new(details, metadata.clone()),
-            referenced: Vec::new(),
-        };
-
         // Eliminate unsatisfiable members.
         if let Some(details) = self.without_unsatisfiable(subs, SchemaletDetails::ExclusiveOneOf) {
-            return progress(details);
+            return Outcome::progress(details);
         }
 
         if subs.iter().all(|sub| self.get_satisfiable(sub).is_yes()) {
@@ -68,7 +62,7 @@ mod tests {
 
     fn simplify(normalizer: &Normalizer, members: &[&str]) -> Outcome {
         let subs = members.iter().map(|m| id(m)).collect::<Vec<_>>();
-        normalizer.simplify_exclusive_one_of(&id("xor"), &SchemaletMetadata::default(), &subs)
+        normalizer.simplify_exclusive_one_of(&id("xor"), &subs)
     }
 
     #[test]
@@ -77,13 +71,17 @@ mod tests {
             [("a", array()), ("b", nothing()), ("c", object())],
             &["a", "c"],
         );
-        let Outcome::Progress { node, referenced } = simplify(&normalizer, &["a", "b", "c"]) else {
+        let Outcome::Progress {
+            details,
+            referenced,
+        } = simplify(&normalizer, &["a", "b", "c"])
+        else {
             panic!("expected progress");
         };
-        println!("node: {:?}", node);
+
         assert!(referenced.is_empty());
         assert!(matches!(
-            &node.details,
+            &details,
             SchemaletDetails::ExclusiveOneOf(members) if *members == [id("a"), id("c")]
         ));
     }
@@ -91,10 +89,10 @@ mod tests {
     #[test]
     fn no_satisfiable_member_is_nothing() {
         let normalizer = xor_graph([("a", nothing()), ("b", nothing())], &[]);
-        let Outcome::Progress { node, .. } = simplify(&normalizer, &["a", "b"]) else {
+        let Outcome::Progress { details, .. } = simplify(&normalizer, &["a", "b"]) else {
             panic!("expected progress");
         };
-        assert!(matches!(node.details, SchemaletDetails::Nothing));
+        assert!(matches!(details, SchemaletDetails::Nothing));
     }
 
     #[test]
