@@ -62,6 +62,60 @@ impl ::std::default::Default for MrDefaultNumbers {
         }
     }
 }
+#[doc = "`NullDefaults`"]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
+pub struct NullDefaults {
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub nullable_bounded_int: ::std::option::Option<::std::num::NonZeroU64>,
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub nullable_int: ::std::option::Option<i64>,
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub nullable_object: ::std::option::Option<NullDefaultsNullableObject>,
+}
+impl NullDefaults {
+    pub fn builder() -> builder::NullDefaults {
+        ::std::default::Default::default()
+    }
+}
+#[doc = "`NullDefaultsNullableObject`"]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
+pub struct NullDefaultsNullableObject {
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub a: ::std::option::Option<i64>,
+}
+impl NullDefaultsNullableObject {
+    pub fn builder() -> builder::NullDefaultsNullableObject {
+        ::std::default::Default::default()
+    }
+}
 #[doc = "`OuterThing`"]
 #[derive(
     :: serde :: Deserialize,
@@ -330,6 +384,116 @@ pub mod builder {
                 little_u16: Ok(value.little_u16),
                 little_u8: Ok(value.little_u8),
             }
+        }
+    }
+    #[derive(Clone, Debug)]
+    pub struct NullDefaults {
+        nullable_bounded_int: ::std::result::Result<
+            ::std::option::Option<::std::num::NonZeroU64>,
+            ::std::string::String,
+        >,
+        nullable_int: ::std::result::Result<::std::option::Option<i64>, ::std::string::String>,
+        nullable_object: ::std::result::Result<
+            ::std::option::Option<super::NullDefaultsNullableObject>,
+            ::std::string::String,
+        >,
+    }
+    impl ::std::default::Default for NullDefaults {
+        fn default() -> Self {
+            Self {
+                nullable_bounded_int: Ok(::std::default::Default::default()),
+                nullable_int: Ok(::std::default::Default::default()),
+                nullable_object: Ok(::std::default::Default::default()),
+            }
+        }
+    }
+    impl NullDefaults {
+        pub fn nullable_bounded_int<T>(mut self, value: T) -> Self
+        where
+            T: ::std::convert::TryInto<::std::option::Option<::std::num::NonZeroU64>>,
+            T::Error: ::std::fmt::Display,
+        {
+            self.nullable_bounded_int = value.try_into().map_err(|e| {
+                format!("error converting supplied value for nullable_bounded_int: {e}")
+            });
+            self
+        }
+        pub fn nullable_int<T>(mut self, value: T) -> Self
+        where
+            T: ::std::convert::TryInto<::std::option::Option<i64>>,
+            T::Error: ::std::fmt::Display,
+        {
+            self.nullable_int = value
+                .try_into()
+                .map_err(|e| format!("error converting supplied value for nullable_int: {e}"));
+            self
+        }
+        pub fn nullable_object<T>(mut self, value: T) -> Self
+        where
+            T: ::std::convert::TryInto<::std::option::Option<super::NullDefaultsNullableObject>>,
+            T::Error: ::std::fmt::Display,
+        {
+            self.nullable_object = value
+                .try_into()
+                .map_err(|e| format!("error converting supplied value for nullable_object: {e}"));
+            self
+        }
+    }
+    impl ::std::convert::TryFrom<NullDefaults> for super::NullDefaults {
+        type Error = super::error::ConversionError;
+        fn try_from(
+            value: NullDefaults,
+        ) -> ::std::result::Result<Self, super::error::ConversionError> {
+            Ok(Self {
+                nullable_bounded_int: value.nullable_bounded_int?,
+                nullable_int: value.nullable_int?,
+                nullable_object: value.nullable_object?,
+            })
+        }
+    }
+    impl ::std::convert::From<super::NullDefaults> for NullDefaults {
+        fn from(value: super::NullDefaults) -> Self {
+            Self {
+                nullable_bounded_int: Ok(value.nullable_bounded_int),
+                nullable_int: Ok(value.nullable_int),
+                nullable_object: Ok(value.nullable_object),
+            }
+        }
+    }
+    #[derive(Clone, Debug)]
+    pub struct NullDefaultsNullableObject {
+        a: ::std::result::Result<::std::option::Option<i64>, ::std::string::String>,
+    }
+    impl ::std::default::Default for NullDefaultsNullableObject {
+        fn default() -> Self {
+            Self {
+                a: Ok(::std::default::Default::default()),
+            }
+        }
+    }
+    impl NullDefaultsNullableObject {
+        pub fn a<T>(mut self, value: T) -> Self
+        where
+            T: ::std::convert::TryInto<::std::option::Option<i64>>,
+            T::Error: ::std::fmt::Display,
+        {
+            self.a = value
+                .try_into()
+                .map_err(|e| format!("error converting supplied value for a: {e}"));
+            self
+        }
+    }
+    impl ::std::convert::TryFrom<NullDefaultsNullableObject> for super::NullDefaultsNullableObject {
+        type Error = super::error::ConversionError;
+        fn try_from(
+            value: NullDefaultsNullableObject,
+        ) -> ::std::result::Result<Self, super::error::ConversionError> {
+            Ok(Self { a: value.a? })
+        }
+    }
+    impl ::std::convert::From<super::NullDefaultsNullableObject> for NullDefaultsNullableObject {
+        fn from(value: super::NullDefaultsNullableObject) -> Self {
+            Self { a: Ok(value.a) }
         }
     }
     #[derive(Clone, Debug)]

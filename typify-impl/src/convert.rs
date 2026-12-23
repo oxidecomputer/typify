@@ -112,7 +112,23 @@ impl TypeSpace {
                             .cloned()
                             .collect()
                     });
+                    // A default of null is the default for the Option; it
+                    // isn't a valid value for the inner type so we don't want
+                    // to validate the inner type against it.
+                    let inner_metadata = match metadata.as_deref() {
+                        Some(
+                            m @ Metadata {
+                                default: Some(serde_json::Value::Null),
+                                ..
+                            },
+                        ) => Some(Box::new(Metadata {
+                            default: None,
+                            ..m.clone()
+                        })),
+                        _ => metadata.clone(),
+                    };
                     let ss = Schema::Object(SchemaObject {
+                        metadata: inner_metadata,
                         instance_type: Some(SingleOrVec::from(*other_type)),
                         enum_values,
                         ..schema.clone()
@@ -2350,6 +2366,46 @@ mod tests {
             Err(Error::InvalidValue) => (),
             _ => panic!("unexpected result"),
         }
+    }
+
+    #[test]
+    fn test_nullable_null_default() {
+        // A null default belongs to the Option, not to the non-null type.
+        for (schema, expected) in [
+            (
+                json!({ "type": ["integer", "null"], "default": null }),
+                ":: std :: option :: Option < i64 >",
+            ),
+            (
+                json!({
+                    "type": ["integer", "null"],
+                    "minimum": 0,
+                    "maximum": 255,
+                    "default": null
+                }),
+                ":: std :: option :: Option < u8 >",
+            ),
+        ] {
+            let schema: RootSchema = serde_json::from_value(schema).unwrap();
+
+            let mut type_space = TypeSpace::default();
+            let type_id = type_space.add_type(&schema.schema.into()).unwrap();
+            let typespace = type_space.to_typespace().unwrap();
+            let actual = typespace.get_type(&type_id).name();
+            assert_eq!(actual.to_string(), expected);
+        }
+
+        // A default that isn't valid for the non-null type is still an error.
+        let schema: RootSchema = serde_json::from_value(json!({
+            "type": ["integer", "null"],
+            "minimum": 7,
+            "default": 5
+        }))
+        .unwrap();
+        assert!(matches!(
+            TypeSpace::default().add_type(&schema.schema.into()),
+            Err(Error::InvalidValue)
+        ));
     }
 
     #[test]
