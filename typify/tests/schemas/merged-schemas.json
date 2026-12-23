@@ -23,7 +23,7 @@
       "description": "x",
       "allOf": [
         {
-          "$ref": "#/components/schemas/JsonResponseBase"
+          "$ref": "#/definitions/JsonResponseBase"
         },
         {
           "required": [
@@ -46,7 +46,7 @@
     "JsonSuccess": {
       "allOf": [
         {
-          "$ref": "#/components/schemas/JsonSuccessBase"
+          "$ref": "#/definitions/JsonSuccessBase"
         },
         {
           "additionalProperties": false,
@@ -348,7 +348,7 @@
     "OrderDependentMerge": {
       "allOf": [
         {
-          "$ref": "#/components/schemas/BarProp"
+          "$ref": "#/definitions/BarProp"
         },
         {
           "properties": {
