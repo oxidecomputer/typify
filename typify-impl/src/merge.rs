@@ -201,20 +201,21 @@ fn merge_schema_object(
 
     // Now that we've finalized the schemas, we take a pass through the
     // enumerated values (if there are any) to weed out any that might be
-    // invalid.
+    // invalid. If none of them is valid, the merged schema is unsatisfiable.
     if let Some(enum_values) = merged_schema.enum_values.take() {
         let wrapped_schema = Schema::Object(merged_schema);
-        let enum_values = Some(
-            enum_values
-                .into_iter()
-                .filter(|value| schema_value_validate(&wrapped_schema, value, defs).is_ok())
-                .collect(),
-        );
+        let enum_values = enum_values
+            .into_iter()
+            .filter(|value| schema_value_validate(&wrapped_schema, value, defs).is_ok())
+            .collect::<Vec<_>>();
+        if enum_values.is_empty() {
+            return Err(());
+        }
         let Schema::Object(new_merged_schema) = wrapped_schema else {
             unreachable!()
         };
         merged_schema = new_merged_schema;
-        merged_schema.enum_values = enum_values;
+        merged_schema.enum_values = Some(enum_values);
     }
 
     debug!(
@@ -1916,6 +1917,27 @@ mod tests {
             "{}",
             serde_json::to_string_pretty(&merged).unwrap(),
         )
+    }
+
+    #[test]
+    fn test_enum_incompatible_with_type() {
+        let a = json!({
+            "enum": ["a", "b"]
+        });
+        let b = json!({
+            "type": "integer"
+        });
+
+        let a = serde_json::from_value(a).unwrap();
+        let b = serde_json::from_value(b).unwrap();
+
+        let ab = try_merge_schema(&a, &b, &BTreeMap::default());
+
+        assert!(
+            ab.is_err(),
+            "{}",
+            serde_json::to_string_pretty(&ab).unwrap(),
+        );
     }
 
     #[test]
