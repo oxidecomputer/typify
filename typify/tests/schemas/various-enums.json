@@ -74,7 +74,7 @@
           "title": "V4",
           "allOf": [
             {
-              "$ref": "#/components/schemas/Ipv4Net"
+              "$ref": "#/definitions/Ipv4Net"
             }
           ]
         },
@@ -82,7 +82,7 @@
           "title": "V6",
           "allOf": [
             {
-              "$ref": "#/components/schemas/Ipv6Net"
+              "$ref": "#/definitions/Ipv6Net"
             }
           ]
         }
@@ -130,7 +130,7 @@
           "default": "Detached"
         },
         "alternate": {
-          "$ref": "#/components/schemas/AlternativeEnum"
+          "$ref": "#/definitions/AlternativeEnum"
         }
       },
       "required": [
@@ -447,10 +447,14 @@
           "properties": {
             "action": {
               "type": "string",
-              "enum": ["off"]
+              "enum": [
+                "off"
+              ]
             }
           },
-          "required": ["action"]
+          "required": [
+            "action"
+          ]
         },
         {
           "description": "a variant with content",
@@ -458,7 +462,9 @@
           "properties": {
             "action": {
               "type": "string",
-              "enum": ["wait"]
+              "enum": [
+                "wait"
+              ]
             },
             "seconds": {
               "type": "integer",
@@ -466,7 +472,10 @@
               "minimum": 0
             }
           },
-          "required": ["action", "seconds"]
+          "required": [
+            "action",
+            "seconds"
+          ]
         }
       ]
     },
@@ -478,10 +487,14 @@
           "properties": {
             "kind": {
               "type": "string",
-              "enum": ["off"]
+              "enum": [
+                "off"
+              ]
             }
           },
-          "required": ["kind"]
+          "required": [
+            "kind"
+          ]
         },
         {
           "description": "a struct variant",
@@ -489,7 +502,9 @@
           "properties": {
             "kind": {
               "type": "string",
-              "enum": ["wait"]
+              "enum": [
+                "wait"
+              ]
             },
             "seconds": {
               "type": "integer",
@@ -500,7 +515,11 @@
               "type": "string"
             }
           },
-          "required": ["kind", "seconds", "reason"]
+          "required": [
+            "kind",
+            "seconds",
+            "reason"
+          ]
         }
       ]
     }
