@@ -1282,6 +1282,10 @@ impl TypeSpace {
         // TODO we should do something with `multiple`
         if let Some(ty) = maybe_type {
             Ok((TypeEntry::new_integer(ty), metadata))
+        } else if min.is_some_and(|min| min >= 0.)
+            && max.is_some_and(|max| (i64::MAX as f64..=u64::MAX as f64).contains(&max))
+        {
+            Ok((TypeEntry::new_integer("u64"), metadata))
         } else {
             // TODO we could construct a type that itself enforces the various
             // bounds.
@@ -2247,6 +2251,20 @@ mod tests {
     int_test!(NonZeroU16);
     int_test!(NonZeroU32);
     int_test!(NonZeroU64);
+
+    #[test]
+    fn test_integer_fallback_at_i64_limit() {
+        for (min, max, expected) in [(2, 100, "i64"), (2, 1u64 << 63, "u64")] {
+            let schema = serde_json::from_value(json!({
+                "type": "integer", "minimum": min, "maximum": max,
+            }))
+            .unwrap();
+            let mut type_space = TypeSpace::default();
+            let id = type_space.add_type(&schema).unwrap();
+            let typespace = type_space.to_typespace().unwrap();
+            assert_eq!(typespace.get_type(&id).name(), expected);
+        }
+    }
 
     #[test]
     fn test_unicode_pattern_rejects_identity_escape() {
