@@ -122,11 +122,7 @@ impl TypeSpace {
                     // wrapper to give it a name). In such a case, we invent a
                     // new name for the inner type; otherwise, the inner type
                     // can just have this name.
-                    let inner_type_name = match &type_name {
-                        Name::Required(name) => Name::Suggested(format!("{}Inner", name)),
-                        _ => type_name,
-                    };
-                    self.convert_option(inner_type_name, metadata, &ss)
+                    self.convert_option(type_name.option_inner(), metadata, &ss)
                 } else {
                     // .. otherwise we try again with a simpler type.
                     let new_schema = SchemaObject {
@@ -1065,6 +1061,12 @@ impl TypeSpace {
                 _ => Some(Err(Error::BadValue("string".to_string(), value.clone()))),
             })
             .collect::<Result<Vec<Variant>>>()?;
+
+        let type_name = if has_null {
+            type_name.option_inner()
+        } else {
+            type_name
+        };
 
         if variants.is_empty() {
             if has_null {
@@ -2103,8 +2105,12 @@ impl TypeSpace {
             if enum_values.is_empty() {
                 self.convert_null(metadata)
             } else {
-                let (type_entry, metadata) =
-                    self.convert_unknown_enum(type_name, original_schema, metadata, &enum_values)?;
+                let (type_entry, metadata) = self.convert_unknown_enum(
+                    type_name.option_inner(),
+                    original_schema,
+                    metadata,
+                    &enum_values,
+                )?;
                 let type_entry = self.type_to_option(type_entry);
                 Ok((type_entry, metadata))
             }
