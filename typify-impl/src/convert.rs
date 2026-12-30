@@ -2160,8 +2160,9 @@ impl TypeSpace {
         metadata: &'a Option<Box<Metadata>>,
         schema: &'_ Schema,
     ) -> Result<(TypeEntry, &'a Option<Box<Metadata>>)> {
-        let (ty, _) = self.convert_schema(type_name, schema)?;
+        let (ty, _) = self.convert_titled_schema(type_name, schema)?;
         let ty = self.type_to_option(ty);
+        self.claim_title(schema);
 
         Ok((ty, metadata))
     }
@@ -2175,7 +2176,7 @@ impl TypeSpace {
         subschemas: &[Schema],
     ) -> Option<TypeEntry> {
         match (subschemas.len(), subschemas.first()) {
-            (1, Some(subschema)) => Some(self.convert_schema(type_name, subschema).ok()?.0),
+            (1, Some(subschema)) => Some(self.convert_titled_schema(type_name, subschema).ok()?.0),
             _ => None,
         }
     }
