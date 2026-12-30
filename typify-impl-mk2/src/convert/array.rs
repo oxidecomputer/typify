@@ -4,7 +4,7 @@ use crate::{
     convert::{ConvertResult, Converter},
     naming::NameHint,
     normalized::{NormalizedMetadata, NormalizedSchemaArray},
-    schemalet::{SchemaRef, SchemaletDetails},
+    schemalet::SchemaRef,
 };
 
 impl Converter {

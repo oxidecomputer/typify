@@ -16,8 +16,8 @@
 //! Note that a "Wrapper" is an indirection that may include additional
 //! metadata, but doesn't change the constraints of the referenced node.
 //!
-//! While it for two schemas with the same effective constraints to have
-//! multiple representations under the (ostensibly) normalized form, every
+//! While it is possible for two schemas with the same effective constraints to
+//! have multiple representations under the (ostensibly) normalized form, every
 //! effort is taken to eliminate those redundancies. (Some such redundancies
 //! may be unavoidable or impractical to avoid e.g. due to complex regex
 //! patterns; others may be due to bugs or shortcomings that we can address.)
@@ -76,11 +76,11 @@
 //!
 //! During input and transformation, the IR may include nodes named with
 //! synthetic identifiers i.e. *not* those that correspond to a JSON path in
-//! the input. Those synthetic nodes appear in the final **only** if it adds
-//! new information; in particular, Wrapper nodes with synthetic identifiers
-//! are eliminated.
+//! the input. Such a synthetic node appears in the final graph **only** if it
+//! adds new information; in particular, Wrapper nodes with synthetic
+//! identifiers are eliminated.
 //!
-//! Normalization does this in an clean-up pass. Whereas the other
+//! Normalization does this in a clean-up pass. Whereas the other
 //! transformations modify only the node under consideration, the clean-up pass
 //! modifies referring nodes (i.e. the parents).
 //!
@@ -114,7 +114,7 @@
 //!
 //! A transformation never requires a child node to be in its final, normalized
 //! form. Instead, it may inspect properties of a child node such as whether it
-//! is known to be unsatisfiable (the Never variant) or satisfiable, or if it
+//! is known to be unsatisfiable (the Nothing variant) or satisfiable, or if it
 //! is known to be of a subset of data types. Transformations preserve meaning.
 
 mod all_of;
@@ -139,9 +139,8 @@ use graph::SchemaletGraph;
 use crate::{
     bundler::Bundle,
     schemalet::{
-        self, CanonicalSchemalet, CanonicalSchemaletDetails, SchemaRef, Schemalet,
-        SchemaletDetails, SchemaletMetadata, SchemaletValue, SchemaletValueArray,
-        SchemaletValueObject,
+        CanonicalSchemalet, CanonicalSchemaletDetails, SchemaRef, Schemalet, SchemaletDetails,
+        SchemaletMetadata, SchemaletValue, SchemaletValueArray, SchemaletValueObject,
     },
     typify::Result,
 };
@@ -638,7 +637,7 @@ impl Normalizer {
             SchemaletValue::Object(object) => self.simplify_object(schema_ref, object),
 
             // TODO 12/16/2026
-            // Need to look for contraditions = Never
+            // Need to look for contraditions = Nothing
             SchemaletValue::Boolean
             | SchemaletValue::String(_)
             | SchemaletValue::Integer(_)
@@ -674,7 +673,7 @@ impl Normalizer {
 
     /// AnyOf, OneOf, and ExclusiveOneOf apply over a collection of subschemas.
     /// For each, an unsatisfiable subschema has no effect so can be removed.
-    /// If none are left, this results in Never; if one is left, we can reduce
+    /// If none are left, this results in Nothing
     /// it to a simple Wrapper; and if more are left we can turn this into a
     /// simpler form (i.e. by omitting that schema).
     fn without_unsatisfiable(
@@ -741,7 +740,7 @@ impl Satisfiable {
 }
 
 #[derive(Debug, Clone)]
-pub(crate) enum Outcome {
+enum Outcome {
     /// No progress was possible.
     Stuck,
     /// Final form
@@ -776,7 +775,7 @@ impl Outcome {
 }
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
-pub(crate) enum Observation {
+enum Observation {
     Satisfiable,
 }
 

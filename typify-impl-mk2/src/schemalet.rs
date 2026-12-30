@@ -23,7 +23,7 @@ pub enum SchemaRef {
 }
 
 impl SchemaRef {
-    /// Whether the schema layer or the normalizer constructed ref up. An `Id`
+    /// Whether the schema layer or the normalizer constructed ref. An `Id`
     /// is derived from the input and may be used by the consumer to identify
     /// a particular generated type.
     pub fn is_synthetic(&self) -> bool {
