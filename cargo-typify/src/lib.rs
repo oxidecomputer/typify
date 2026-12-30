@@ -6,11 +6,11 @@
 
 use std::path::PathBuf;
 
-use clap::{ArgGroup, Args};
+use clap::{ArgGroup, Args, ValueEnum};
 use color_eyre::eyre::{Context, Result, eyre};
 use typify::typespace::TypespaceTrait;
 use typify::typespace::settings::{ContainerType, TraitSpec};
-use typify::{CrateVers, TypeSpace, TypeSpaceSettings, UnknownPolicy};
+use typify::{CrateVers, DateLibrary, TypeSpace, TypeSpaceSettings, UnknownPolicy};
 
 /// A CLI for the `typify` crate that converts JSON Schema files to Rust code.
 #[derive(Args)]
@@ -63,6 +63,15 @@ pub struct CliArgs {
         value_parser = ["generate", "allow", "deny"]
     )]
     unknown_crates: Option<String>,
+
+    /// Specify the library used to represent `date` and `date-time` formats.
+    #[arg(
+        long = "date-library",
+        value_name = "library",
+        value_enum,
+        default_value_t
+    )]
+    date_library: DateLibraryArg,
 }
 
 impl CliArgs {
@@ -87,6 +96,24 @@ impl CliArgs {
     /// Whether builder-style interface was selected.
     pub fn use_builder(&self) -> bool {
         !self.no_builder
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, ValueEnum)]
+enum DateLibraryArg {
+    #[default]
+    Chrono = 0,
+    Jiff = 1,
+    String = 2,
+}
+
+impl From<DateLibraryArg> for DateLibrary {
+    fn from(arg: DateLibraryArg) -> Self {
+        match arg {
+            DateLibraryArg::Chrono => DateLibrary::Chrono,
+            DateLibraryArg::Jiff => DateLibrary::Jiff,
+            DateLibraryArg::String => DateLibrary::String,
+        }
     }
 }
 
@@ -215,6 +242,8 @@ pub fn convert(args: &CliArgs) -> Result<String> {
         settings.with_unknown_crates(unknown_crates);
     }
 
+    settings.with_date_library(args.date_library.into());
+
     let mut type_space = TypeSpace::new(&settings);
     type_space
         .add_root_schema(schema)
@@ -250,6 +279,7 @@ mod tests {
             crates: vec![],
             map_type: None,
             unknown_crates: Default::default(),
+            date_library: Default::default(),
         };
 
         assert_eq!(args.output_path(), None);
@@ -267,6 +297,7 @@ mod tests {
             crates: vec![],
             map_type: None,
             unknown_crates: Default::default(),
+            date_library: Default::default(),
         };
 
         assert_eq!(args.output_path(), Some(PathBuf::from("some_file.rs")));
@@ -284,6 +315,7 @@ mod tests {
             crates: vec![],
             map_type: None,
             unknown_crates: Default::default(),
+            date_library: Default::default(),
         };
 
         assert_eq!(args.output_path(), Some(PathBuf::from("input.rs")));
@@ -301,6 +333,7 @@ mod tests {
             crates: vec![],
             map_type: Some("::std::collections::BTreeMap".to_string()),
             unknown_crates: Default::default(),
+            date_library: Default::default(),
         };
 
         assert_eq!(
@@ -321,6 +354,7 @@ mod tests {
             crates: vec![],
             map_type: None,
             unknown_crates: Default::default(),
+            date_library: Default::default(),
         };
 
         assert!(args.use_builder());
@@ -338,6 +372,7 @@ mod tests {
             crates: vec![],
             map_type: None,
             unknown_crates: Default::default(),
+            date_library: Default::default(),
         };
 
         assert!(!args.use_builder());
@@ -355,6 +390,7 @@ mod tests {
             crates: vec![],
             map_type: None,
             unknown_crates: Default::default(),
+            date_library: Default::default(),
         };
 
         assert!(args.use_builder());
