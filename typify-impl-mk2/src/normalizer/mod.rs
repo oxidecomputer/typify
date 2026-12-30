@@ -1,4 +1,121 @@
-//! The normalizer. The design is in README.md beside this file.
+//! Transform the Schemalet IR graph to its normalized form.
+//!
+//! ## Normalized form
+//!
+//! The Normalized form is a subset of what Schemalet represents:
+//! - Anything
+//! - Nothing
+//! - Constant
+//! - Value (object, array, number, string, boolean)
+//! - ExclusiveOneOf
+//! - A reference (ResolvedRef or ResolvedDynamicRef)
+//! - Wrapper
+//!
+//! Everything else is eliminated via transformations described below.
+//!
+//! Note that a "Wrapper" is an indirection that may include additional
+//! metadata, but doesn't change the constraints of the referenced node.
+//!
+//! While it for two schemas with the same effective constraints to have
+//! multiple representations under the (ostensibly) normalized form, every
+//! effort is taken to eliminate those redundancies. (Some such redundancies
+//! may be unavoidable or impractical to avoid e.g. due to complex regex
+//! patterns; others may be due to bugs or shortcomings that we can address.)
+//!
+//! ### Constant folding
+//!
+//! A node that represents a single value is a Constant. We attempt to fold
+//! constants. Consider the following input schemas and the constants they
+//! represent.
+//!
+//! ```json
+//! {
+//!   "type": "object",
+//!   "properties": {
+//!     "a": { "const": 42 },
+//!     "b": { "const": "hello" }
+//!   },
+//!   "required": ["a", "b"],
+//!   "additionalProperties": false
+//! }
+//! ```
+//! Folds to the constant `{ "a": 42, "b": "hello" }`
+//!
+//! ```json
+//! {
+//!   "type": "array",
+//!   "items": { "const": 42 },
+//!   "minItems": 1,
+//!   "maxItems": 1
+//! }
+//! ```
+//! Folds to the constant `[42]`
+//!
+//! ```json
+//! {
+//!   "type": "integer",
+//!   "minimum": 42,
+//!   "maximum": 42
+//! }
+//! ```
+//! Folds to the constant `42`
+//!
+//! ```json
+//! {
+//!   "type": "string",
+//!   "maxLength": 0
+//! }
+//! ```
+//! Folds to the constant `""`
+//!
+//! Constant folding is its own pass, run once every node has reached a stable
+//! form. Whereas other transformations don't need to wait for child nodes to
+//! stabilize, constant folding reads the form of children.
+//!
+//! ### Synthetic nodes collapse
+//!
+//! During input and transformation, the IR may include nodes named with
+//! synthetic identifiers i.e. *not* those that correspond to a JSON path in
+//! the input. Those synthetic nodes appear in the final **only** if it adds
+//! new information; in particular, Wrapper nodes with synthetic identifiers
+//! are eliminated.
+//!
+//! Normalization does this in an clean-up pass. Whereas the other
+//! transformations modify only the node under consideration, the clean-up pass
+//! modifies referring nodes (i.e. the parents).
+//!
+//! ### Preserving structure vs. uniqueness
+//!
+//! Normalization preserves salient structures and this may lead to effectively
+//! equivalent schemas with multiple representations. This is intentional! The
+//! eventual goal of normalization is type rendering; retaining these
+//! structures allows us to interpret the intent of the input schemas. For
+//! example, `additionalProperties: true` and absent confer the same
+//! constraints, but imply different intent i.e. "I'm interested in the
+//! additional, unexpressed properties" vs. "Other properties are permitted but
+//! irrelevant".
+//!
+//! ## Transformation
+//!
+//! The primary normalization pass transforms nodes in-place. It loops over
+//! candidate nodes until all reach a stable, normal form (success) or no
+//! progress can be made (failure).
+//!
+//! There are two types of transformation:
+//! - easy, involving local, straightforward transformations that retain or
+//!   reduce the size of the graph
+//! - hard, involving more complex, potentially non-local transformations that
+//!   may expand the graph
+//!
+//! We attempt to apply easy transformation until no further progress is
+//! possible; then we attempt a single hard transformation. If no progress can
+//! be made, then the normalization fails (though we expect this to be the
+//! result of a bug or condition that is not yet properly handled).
+//!
+//! A transformation never requires a child node to be in its final, normalized
+//! form. Instead, it may inspect properties of a child node such as whether it
+//! is known to be unsatisfiable (the Never variant) or satisfiable, or if it
+//! is known to be of a subset of data types. Transformations preserve meaning.
 
 mod all_of;
 mod any_of;
@@ -18,13 +135,13 @@ mod yes_no;
 use std::collections::{BTreeMap, BTreeSet};
 
 use graph::SchemaletGraph;
-use log::debug;
 
 use crate::{
     bundler::Bundle,
     schemalet::{
-        CanonicalSchemalet, CanonicalSchemaletDetails, SchemaRef, Schemalet, SchemaletDetails,
-        SchemaletMetadata, SchemaletValue, SchemaletValueArray, SchemaletValueObject,
+        self, CanonicalSchemalet, CanonicalSchemaletDetails, SchemaRef, Schemalet,
+        SchemaletDetails, SchemaletMetadata, SchemaletValue, SchemaletValueArray,
+        SchemaletValueObject,
     },
     typify::Result,
 };
@@ -32,6 +149,8 @@ use crate::{
 #[derive(Debug, Default, Clone)]
 pub struct Normalizer {
     graph: SchemaletGraph,
+
+    /// Notes made about particular nodes.
     observations: BTreeMap<SchemaRef, Vec<Observation>>,
 }
 
@@ -54,35 +173,43 @@ impl Normalizer {
     }
 
     pub(crate) fn normalize(mut self) -> anyhow::Result<BTreeMap<SchemaRef, CanonicalSchemalet>> {
+        self.transform()?;
+
+        Ok(self.finalize())
+    }
+
+    /// Main normalization transformation.
+    fn transform(&mut self) -> anyhow::Result<()> {
         let mut next = self.graph.nodes.keys().cloned().collect::<Vec<_>>();
         loop {
             // Make simplifying passes until nothing changes. The result is
             // the set of nodes that are not yet fully simplified.
-            next = self.easy_passes(next);
+            self.easy_passes(&mut next);
 
-            // If there's nothing left, then we're done.
+            // If there's nothing left unsimplified, then we're done.
             if next.is_empty() {
-                return Ok(self.collapse());
+                return Ok(());
             }
 
             // Take the first "hard" transformation of the graph that can be
             // applied. If none can, then we've failed to make the graph
             // conform to the termination criteria.
-            if !self.hard_step(&mut next) {
+            if self.hard_step(&mut next).is_err() {
                 break;
             }
         }
 
         println!();
-        println!("done with");
+        println!("no progress was possible");
         println!();
 
+        println!("current graph state:");
         println!(
             "{}",
             serde_json::to_string_pretty(&self.to_json_schema_graph()).unwrap()
         );
 
-        println!("next:");
+        println!("unsimplified nodes:");
         for schema_ref in next {
             let schemalet = self.graph.get(&schema_ref);
             println!(
@@ -91,6 +218,7 @@ impl Normalizer {
                 serde_json::to_string_pretty(&self.to_json_schema(&schema_ref, schemalet)).unwrap()
             );
         }
+
         todo!()
     }
 
@@ -99,9 +227,12 @@ impl Normalizer {
     /// Synthetic nodes that are unreachable are omitted; synthetic nodes that
     /// reduce to a simple wrapper are elided. The walk starts from input
     /// (non-synthetic nodes) and descends into its children.
-    fn collapse(self) -> BTreeMap<SchemaRef, CanonicalSchemalet> {
+    // TODO 12/27/2026
+    // I think this function is doing too much and might be easier to
+    // understand if it were more limited; perhaps when we do constant folding
+    // would be a good time to consider breaking it up.
+    fn finalize(self) -> BTreeMap<SchemaRef, CanonicalSchemalet> {
         let mut collapsed = BTreeMap::new();
-        let mut target = |schema_ref: &SchemaRef| self.collapse_target(schema_ref, &mut collapsed);
 
         let mut out = BTreeMap::new();
         let mut wip = self
@@ -119,7 +250,7 @@ impl Normalizer {
 
             // Every child goes through the collapse, and is visited next.
             let mut child = |child_ref: &SchemaRef| {
-                let child_ref = target(child_ref);
+                let child_ref = self.collapse_target(child_ref, &mut collapsed);
                 wip.push(child_ref.clone());
                 child_ref
             };
@@ -128,6 +259,7 @@ impl Normalizer {
                 SchemaletDetails::Anything => CanonicalSchemaletDetails::Anything,
                 SchemaletDetails::Nothing => CanonicalSchemaletDetails::Nothing,
 
+                // Eliminated
                 SchemaletDetails::OneOf(_)
                 | SchemaletDetails::AnyOf(_)
                 | SchemaletDetails::AllOf { .. }
@@ -229,7 +361,7 @@ impl Normalizer {
                     // synthetic nodes.
                     assert!(
                         schemalet.metadata.is_empty(),
-                        "synthetic node {current} has metadata"
+                        "synthetic node {current} has metadata",
                     );
                     inner
                 }
@@ -244,9 +376,9 @@ impl Normalizer {
         current
     }
 
-    /// Easy passes over `wip` until a pass changes nothing. Returns the
-    /// nodes that are not done.
-    fn easy_passes(&mut self, mut next: Vec<SchemaRef>) -> Vec<SchemaRef> {
+    /// Easy passes over `next` until a pass changes nothing, leaving in it
+    /// the nodes that are not done.
+    fn easy_passes(&mut self, next: &mut Vec<SchemaRef>) {
         let mut pass = 0;
         loop {
             let mut changed = false;
@@ -262,43 +394,39 @@ impl Normalizer {
             // We'll be able to get smarter here. As we modify a node, we can
             // update incoming edges to notify them that they might be able
             // to simplify.
-            let mut wip = next;
-            next = Vec::new();
-
-            for schema_ref in wip.drain(..) {
+            for schema_ref in std::mem::take(next) {
                 let Schemalet { metadata, details } = self.graph.get(&schema_ref);
 
                 println!("simplifying {}", schema_ref);
                 let result = self.simplify(&schema_ref, details);
                 println!("  result: {:?}", result);
                 let metadata = metadata.clone();
-                changed |= self.apply(schema_ref, metadata, result, &mut next);
+                changed |= self.apply(schema_ref, metadata, result, next);
             }
             if !changed {
-                return next;
+                return;
             }
         }
     }
 
     /// Applies the hard outcome of the first node in `next` that has one.
-    /// Returns whether any node did.
-    fn hard_step(&mut self, next: &mut Vec<SchemaRef>) -> bool {
-        let Some(index) = next.iter().position(|schema_ref| {
-            !matches!(
-                self.simplify_hard(schema_ref, &self.graph.get(schema_ref).details),
-                Outcome::Stuck
-            )
-        }) else {
-            return false;
-        };
-        let schema_ref = next.remove(index);
-        println!("hard step on {}", schema_ref);
-        let Schemalet { metadata, details } = self.graph.get(&schema_ref);
-        let result = self.simplify_hard(&schema_ref, details);
-        println!("  result: {:?}", result);
-        let metadata = metadata.clone();
-        self.apply(schema_ref, metadata, result, next);
-        true
+    fn hard_step(&mut self, next: &mut Vec<SchemaRef>) -> anyhow::Result<()> {
+        for ii in 0..next.len() {
+            let schema_ref = &next[ii];
+            let Schemalet { metadata, details } = self.graph.get(schema_ref);
+            match self.simplify_hard(schema_ref, details) {
+                Outcome::Stuck => continue,
+                result => {
+                    println!("took hard step on {}", schema_ref);
+                    println!("  result: {:?}", result);
+                    let schema_ref = next.swap_remove(ii);
+                    self.apply(schema_ref, metadata.clone(), result, next);
+                    return Ok(());
+                }
+            }
+        }
+
+        Err(anyhow::anyhow!("no hard step found"))
     }
 
     /// The hard rewrites: the ones whose output size depends on how far the
@@ -343,7 +471,7 @@ impl Normalizer {
 
     /// Applies one node's outcome to the graph and the facts table. Returns
     /// whether anything changed. The node goes back onto `next` unless it
-    /// is done; new nodes go there too.
+    /// is done; new nodes are appended as well.
     fn apply(
         &mut self,
         schema_ref: SchemaRef,
@@ -613,7 +741,7 @@ impl Satisfiable {
 }
 
 #[derive(Debug, Clone)]
-enum Outcome {
+pub(crate) enum Outcome {
     /// No progress was possible.
     Stuck,
     /// Final form
@@ -637,11 +765,34 @@ impl Outcome {
             referenced: Vec::new(),
         }
     }
+
+    fn unsatisfiable() -> Self {
+        Outcome::progress(SchemaletDetails::Nothing)
+    }
+
+    fn constant(value: serde_json::Value) -> Self {
+        Outcome::progress(SchemaletDetails::Constant(value))
+    }
 }
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
-enum Observation {
+pub(crate) enum Observation {
     Satisfiable,
+}
+
+/// Defer merging two schemas by creating a new AllOf node.
+pub(super) fn defer_merge(
+    a: &SchemaRef,
+    b: &SchemaRef,
+    referenced: &mut Vec<(SchemaRef, Schemalet)>,
+) -> SchemaRef {
+    let refs = vec![a.clone(), b.clone()];
+    let merge_ref = SchemaRef::Merge(refs.clone());
+    referenced.push((
+        merge_ref.clone(),
+        Schemalet::from_details(SchemaletDetails::all_of(refs)),
+    ));
+    merge_ref
 }
 
 #[cfg(test)]
@@ -731,7 +882,7 @@ mod tests {
             Schemalet::from_details(SchemaletDetails::Nothing),
         );
 
-        let canonical = normalizer.collapse();
+        let canonical = normalizer.finalize();
         assert!(matches!(
             &canonical[&id("root")].details,
             CanonicalSchemaletDetails::ExclusiveOneOf { subschemas, .. }

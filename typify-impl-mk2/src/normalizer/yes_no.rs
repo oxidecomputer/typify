@@ -1,12 +1,15 @@
 use std::collections::BTreeSet;
 
 use crate::{
-    normalizer::{all_of::merge_pair, form::type_of, Normalizer, Outcome},
+    normalizer::{defer_merge, form::type_of, Normalizer, Outcome},
     schemalet::{
         SchemaRef, Schemalet, SchemaletDetails, SchemaletType, SchemaletValue, SchemaletValueArray,
         SchemaletValueInteger, SchemaletValueNumber, SchemaletValueObject, SchemaletValueString,
     },
 };
+
+// TODO 12/29/2026
+// I haven't reviewed this sufficiently
 
 impl Normalizer {
     /// `yes and not no_1 and not no_2 ...`, as the `anyOf` permutation
@@ -19,11 +22,8 @@ impl Normalizer {
         yes: &SchemaRef,
         no: &[SchemaRef],
     ) -> Outcome {
-        // TODO 12/19/2026
-        // Fill in next
-
         if self.get_satisfiable(yes).is_no() {
-            return Outcome::progress(SchemaletDetails::Nothing);
+            return Outcome::unsatisfiable();
         }
 
         // Rewrite the `no` list where a member's form allows it: an
@@ -37,7 +37,7 @@ impl Normalizer {
             let (_, schemalet) = self.resolve(member);
             match &schemalet.details {
                 SchemaletDetails::Nothing => changed = true,
-                SchemaletDetails::Anything => return Outcome::progress(SchemaletDetails::Nothing),
+                SchemaletDetails::Anything => return Outcome::unsatisfiable(),
                 SchemaletDetails::AnyOf(members) | SchemaletDetails::ExclusiveOneOf(members) => {
                     changed = true;
                     new_no.extend(members.iter().cloned());
@@ -92,7 +92,7 @@ impl Normalizer {
                 for member in no {
                     let (_, schemalet) = self.resolve(member);
                     match self.constant_satisfies(constant, &schemalet.details) {
-                        Some(true) => return Outcome::progress(SchemaletDetails::Nothing),
+                        Some(true) => return Outcome::unsatisfiable(),
                         Some(false) => {}
                         None => unknown = true,
                     }
@@ -264,7 +264,7 @@ impl Normalizer {
                     ));
                     let mut fails = agreeing.clone();
                     let target = match yes_object.properties.get(name) {
-                        Some(yes_schema) => merge_pair(yes_schema, &negation_ref, &mut referenced),
+                        Some(yes_schema) => defer_merge(yes_schema, &negation_ref, &mut referenced),
                         None => negation_ref,
                     };
                     fails.properties.insert(name.clone(), target);
@@ -279,7 +279,7 @@ impl Normalizer {
             // requires it, and satisfying both schemas when both have one.
             if let Some(schema) = schema {
                 let target = match yes_object.properties.get(name) {
-                    Some(yes_schema) => merge_pair(yes_schema, schema, &mut referenced),
+                    Some(yes_schema) => defer_merge(yes_schema, schema, &mut referenced),
                     None => schema.clone(),
                 };
                 agreeing.properties.insert(name.clone(), target);

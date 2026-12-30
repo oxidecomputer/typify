@@ -4,23 +4,25 @@ use crate::{
 };
 
 impl Normalizer {
-    /// An object is unsatisfiable only when a required property is. Optional
-    /// properties never change the object's form: a property whose schema is
-    /// unsatisfiable can never be present, and the property stays as the
-    /// record of that. The object is done once every required property is
-    /// known to be satisfiable.
+    // TODO 12/29/2026
+    // This is pretty broken right now. In particular we don't handle
+    // patternProperties and we need to consider it not just for required
+    // fields that have no entry in the properties map, but also for any
+    // property that might also intersect with a pattern (for which we'd want
+    // to have some sort of merged schemalet). We should probably add a "raw
+    // object" input variant.
     pub(super) fn simplify_object(
         &self,
         _schema_ref: &SchemaRef,
         object: &SchemaletValueObject,
     ) -> Outcome {
-        // A required name with no entry in `properties` is governed by
-        // `additionalProperties`; with neither, any value is permitted.
-        // `patternProperties` is not consulted.
+        // Check properties for satisfiability.
         let required = object
             .required
             .iter()
             .map(|name| {
+                // TODO 12/29/2026
+                // We should be checking pattern_properties.
                 match object
                     .properties
                     .get(name)

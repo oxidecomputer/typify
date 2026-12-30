@@ -5,7 +5,7 @@ use crate::{
 
 impl Normalizer {
     pub(super) fn simplify_string_of(&self, schema_ref: &SchemaRef, target: &SchemaRef) -> Outcome {
-        // Just turn this into al allOf with a synthetic string node and the
+        // Just turn this into an allOf with a synthetic string node and the
         // target node.
         let string_ref = SchemaRef::Child(Box::new(schema_ref.clone()), "string".to_string());
         let string = Schemalet::from_details(SchemaletDetails::Value(SchemaletValue::String(
@@ -25,7 +25,7 @@ mod tests {
             test_util::{graph, id, string},
             Outcome,
         },
-        schemalet::{SchemaRef, SchemaletDetails, SchemaletMetadata, SchemaletValue},
+        schemalet::{SchemaRef, SchemaletDetails, SchemaletValue},
     };
 
     #[test]

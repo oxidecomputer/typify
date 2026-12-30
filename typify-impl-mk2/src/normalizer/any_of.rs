@@ -4,6 +4,7 @@ use crate::{
 };
 
 impl Normalizer {
+    /// Easy mode for AnyOf. Remove unsatisfiable schemas.
     pub(super) fn simplify_any_of(&self, subs: &[SchemaRef]) -> Outcome {
         if let Some(details) = self.without_unsatisfiable(subs, SchemaletDetails::AnyOf) {
             return Outcome::progress(details);
@@ -13,36 +14,37 @@ impl Normalizer {
         Outcome::Stuck
     }
 
-    /// The hard rewrite: the members made mutually exclusive by permutation.
-    /// Every non-empty subset of members is a branch that satisfies those
-    /// members and none of the others: the subset's `allOf` as the `yes` of
-    /// a `YesNo`, the rest as its `no`. The branches are exclusive by
-    /// construction, since two different subsets disagree on some member.
+    /// Hard mode for AnyOf. Expand to the powerset of its members.
     pub(super) fn expand_any_of(&self, subs: &[SchemaRef]) -> Outcome {
-        // A member that is itself a combinator expands first. Permuting
-        // around it would copy it into every branch and expand it there.
-        let waiting = subs.iter().any(|sub| {
+        // A member that is itself a combinator expands first. We give it a
+        // chance to simplify and--we hope--reduce the total expansion of
+        // nodes.
+        for sub in subs {
             let (_, schemalet) = self.resolve(sub);
-            matches!(
+            if matches!(
                 schemalet.details,
                 SchemaletDetails::AnyOf(_)
                     | SchemaletDetails::OneOf(_)
                     | SchemaletDetails::AllOf { .. }
-            )
-        });
-        if waiting {
-            return Outcome::Stuck;
+            ) {
+                return Outcome::Stuck;
+            }
         }
 
         let mut referenced = Vec::new();
         let mut members = Vec::new();
+        // Iterate over bitmaps of permutations. We start from 1 because 0
+        // would represent all "no" which isn't valid.
         for bitmap in 1u32..(1 << subs.len()) {
-            let (yes, no): (Vec<_>, Vec<_>) = subs
-                .iter()
-                .enumerate()
-                .partition(|(ii, _)| bitmap & (1 << ii) != 0);
-            let yes = yes.into_iter().map(|(_, s)| s.clone()).collect::<Vec<_>>();
-            let no = no.into_iter().map(|(_, s)| s.clone()).collect::<Vec<_>>();
+            let mut yes = Vec::new();
+            let mut no = Vec::new();
+            for (ii, sub) in subs.iter().enumerate() {
+                if bitmap & (1 << ii) != 0 {
+                    yes.push(sub.clone());
+                } else {
+                    no.push(sub.clone());
+                }
+            }
 
             let yes = match yes.as_slice() {
                 [solo] => solo.clone(),
@@ -72,11 +74,6 @@ impl Normalizer {
             ));
             members.push(branch_ref);
         }
-
-        // TODO 3/16/2026
-        // I'm pretty confident that each unique bit pattern of yesses and nos
-        // results in a unique schema. Where this might unravel is when we expand
-        // out an allOf that has multiple exclusive-one-ofs.
 
         Outcome::Progress {
             details: SchemaletDetails::ExclusiveOneOf(members),

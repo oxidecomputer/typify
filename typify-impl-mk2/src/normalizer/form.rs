@@ -1,6 +1,9 @@
 //! Reading a node's form: the types its instances can have, whether two
 //! nodes can share an instance, whether a constant satisfies it.
 
+// TODO 12/29/2026
+// I need to review this file
+
 use std::collections::BTreeSet;
 
 use crate::{

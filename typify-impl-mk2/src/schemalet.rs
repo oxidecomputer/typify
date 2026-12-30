@@ -23,10 +23,9 @@ pub enum SchemaRef {
 }
 
 impl SchemaRef {
-    /// Whether the schema layer or the normalizer made this ref up. An `Id`
-    /// is the author's and names a type; every other form is scaffolding
-    /// that stays in the final graph only when its node is a form of its
-    /// own.
+    /// Whether the schema layer or the normalizer constructed ref up. An `Id`
+    /// is derived from the input and may be used by the consumer to identify
+    /// a particular generated type.
     pub fn is_synthetic(&self) -> bool {
         !matches!(self, SchemaRef::Id(_))
     }

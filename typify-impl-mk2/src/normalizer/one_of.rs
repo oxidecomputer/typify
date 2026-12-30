@@ -5,10 +5,9 @@ use crate::{
 
 impl Normalizer {
     /// A `oneOf` accepts an instance that is valid against exactly one of its
-    /// members, not none and not more than one. A member known to be
-    /// unsatisfiable is removed. When no two members have a type in common, no
-    /// instance can be valid against two of them, so we convert this into a
-    /// `ExclusiveOneOf`.
+    /// members. A member known to be unsatisfiable is removed. When no two
+    /// members have a type in common, no instance can be valid against two of
+    /// them, so we convert this into a `ExclusiveOneOf`.
     pub(super) fn simplify_one_of(&self, subs: &[SchemaRef]) -> Outcome {
         if let Some(details) = self.without_unsatisfiable(subs, SchemaletDetails::OneOf) {
             return Outcome::progress(details);
@@ -21,46 +20,37 @@ impl Normalizer {
         }
     }
 
-    /// The hard rewrite. Each member becomes one branch: instances valid
-    /// against that member and against none of the others. Unlike `anyOf`,
-    /// there is no branch for two or more members, since `oneOf` rejects an
-    /// instance valid against two.
+    /// Hard mode for OneOf. Expand each member to exclude the others.
     pub(super) fn expand_one_of(&self, _schema_ref: &SchemaRef, subs: &[SchemaRef]) -> Outcome {
-        // A member that is itself a combinator expands first.
-        let waiting = subs.iter().any(|sub| {
+        // A member that is itself a combinator expands first. We give it a
+        // chance to simplify and--we hope--reduce the total expansion of
+        // nodes.
+        for sub in subs {
             let (_, schemalet) = self.resolve(sub);
-            matches!(
+            if matches!(
                 schemalet.details,
                 SchemaletDetails::AnyOf(_)
                     | SchemaletDetails::OneOf(_)
                     | SchemaletDetails::AllOf { .. }
-            )
-        });
-        if waiting {
-            return Outcome::Stuck;
+            ) {
+                return Outcome::Stuck;
+            }
         }
 
         let mut referenced = Vec::new();
         let members = subs
             .iter()
+            .cloned()
             .enumerate()
             .map(|(ii, yes)| {
-                let no = subs
-                    .iter()
-                    .enumerate()
-                    .filter(|(jj, _)| *jj != ii)
-                    .map(|(_, sub)| sub.clone())
-                    .collect::<Vec<_>>();
+                let no = [&subs[..ii], &subs[ii + 1..]].concat();
                 let branch_ref = SchemaRef::YesNo {
                     yes: Box::new(yes.clone()),
                     no: no.clone(),
                 };
                 referenced.push((
                     branch_ref.clone(),
-                    Schemalet::from_details(SchemaletDetails::YesNo {
-                        yes: yes.clone(),
-                        no,
-                    }),
+                    Schemalet::from_details(SchemaletDetails::YesNo { yes, no }),
                 ));
                 branch_ref
             })
@@ -88,7 +78,7 @@ mod tests {
             test_util::{any_of, array, graph, id, nothing, string},
             Normalizer, Outcome,
         },
-        schemalet::{SchemaRef, SchemaletDetails, SchemaletMetadata},
+        schemalet::{SchemaRef, SchemaletDetails},
     };
 
     fn subs(members: &[&str]) -> Vec<SchemaRef> {

@@ -46,58 +46,53 @@ impl Normalizer {
     /// this array is potentially unsatisfiable. For an array, this means
     /// checking that all elements in the first `minItems` positions are
     /// satisfiable.
+    ///
+    /// We preserve important structural choices from the input schema as much
+    /// as possible. For example, these two schemas are functionally
+    /// equivalent:
+    ///
+    /// ```json
+    /// {
+    ///   "type": "array",
+    ///   "prefixItems": [
+    ///     { "type": "string" },
+    ///     { "type": "string" }
+    ///   ],
+    ///   "minItems": 2,
+    ///   "maxItems": 2
+    /// }
+    /// ```
+    /// ```json
+    /// {
+    ///   "type": "array",
+    ///   "items": { "type": "string" },
+    ///   "minItems": 2,
+    ///   "maxItems": 2
+    /// }
+    /// ```
+    ///
+    /// We intentionally preserve these input structures to allow the implied
+    /// intent through. The former might reasonably be rendered as `(String,
+    /// String)` and the latter as `[String; 2]`.
     pub(super) fn simplify_array(
         &self,
         schema_ref: &SchemaRef,
         array: &SchemaletValueArray,
     ) -> Outcome {
+        // TODO 12/29/2026
+        // We never check uniqueItems and there are some cases where it can
+        // make things unsatisfiable e.g. if two prefixItems are identical
+        // constants or if minItems is 2 and items is a constant. That said,
+        // I'm not sure we'll be able to deal with that here since constant
+        // folding is its own pass.
         println!("Simplifying array: {:?}", array);
         let min_items = array.min_items.unwrap_or(0) as usize;
 
-        // Outcome helpers
-        let unsatisfiable = || Outcome::progress(SchemaletDetails::Nothing);
-        let constant_empty =
-            || Outcome::progress(SchemaletDetails::Constant(serde_json::Value::Array(vec![])));
-        // The array holds at most `max` items: the prefix is cut there, and
-        // `items` goes when the prefix already fills every position. A cap
-        // under `minItems` leaves nothing; a cap of zero leaves `[]`.
-        let trim_array_to_max = |max: usize| {
-            if max < min_items {
-                return unsatisfiable();
-            }
-            if max == 0 {
-                return constant_empty();
-            }
-            let prefix_items = array
-                .prefix_items
-                .as_ref()
-                .map(|items| items.iter().take(max).cloned().collect::<Vec<_>>());
-            let prefix_len = prefix_items.as_ref().map_or(0, |items| items.len());
-            Outcome::progress(SchemaletDetails::Value(SchemaletValue::Array(
-                SchemaletValueArray {
-                    items: array.items.clone().filter(|_| prefix_len < max),
-                    prefix_items,
-                    max_items: Some(max as u64),
-                    min_items: array.min_items,
-                    unique_items: array.unique_items,
-                },
-            )))
-        };
-        // The prefix fills every position, so `items` applies to none.
-        let remove_items = || {
-            Outcome::progress(SchemaletDetails::Value(SchemaletValue::Array(
-                SchemaletValueArray {
-                    items: None,
-                    ..array.clone()
-                },
-            )))
-        };
-
-        // If we can take the simple of trimming the array, let's do that
-        // and call it simpler.
+        // If we can take the step of trimming the array, let's do that and
+        // call it simpler.
         if let Some(max_items) = array.max_items {
             if min_items > max_items as usize {
-                return unsatisfiable();
+                return Outcome::unsatisfiable();
             }
 
             let prefix_items_len = array
@@ -107,14 +102,41 @@ impl Normalizer {
                 .unwrap_or(0);
 
             match (max_items as usize, prefix_items_len) {
-                // No items
-                (0, _) => return constant_empty(),
+                // No items; it's constant empty array
+                (0, _) => return Outcome::constant(serde_json::Value::Array(Vec::new())),
 
-                // No prefix items; nothing to do.
+                // No prefix items; nothing to do
                 (_, 0) => (),
 
-                (max, prefix) if max < prefix => return trim_array_to_max(max),
-                (max, prefix) if max == prefix && array.items.is_some() => return remove_items(),
+                // We can snip off some prefix items (and remove items)
+                (max, prefix) if max < prefix => {
+                    // There must be prefix items
+                    let new_prefix_items = array
+                        .prefix_items
+                        .as_ref()
+                        .expect("0 <= max < prefix")
+                        .iter()
+                        .take(max)
+                        .cloned()
+                        .collect();
+                    return Outcome::progress(SchemaletDetails::Value(SchemaletValue::Array(
+                        SchemaletValueArray {
+                            items: None,
+                            prefix_items: Some(new_prefix_items),
+                            ..array.clone()
+                        },
+                    )));
+                }
+
+                // We can remove the items
+                (max, prefix) if max == prefix && array.items.is_some() => {
+                    return Outcome::progress(SchemaletDetails::Value(SchemaletValue::Array(
+                        SchemaletValueArray {
+                            items: None,
+                            ..array.clone()
+                        },
+                    )));
+                }
 
                 _ => (),
             }
@@ -134,30 +156,44 @@ impl Normalizer {
         };
 
         // If there's an unsatisfiable prefix item, we need to trim the array
-        // to remove it.
-        if let Some(new_max) = prefix_items_satisfiable
-            .iter()
-            .position(|s| *s == Satisfiable::No)
-        {
-            return trim_array_to_max(new_max);
+        // to remove it. We can also drop items as unreachable.
+        if let Some(new_max) = prefix_items_satisfiable.iter().position(Satisfiable::is_no) {
+            let new_prefix_items = array
+                .prefix_items
+                .as_ref()
+                .expect("must be present if one is unsatisfiable")
+                .iter()
+                .take(new_max)
+                .cloned()
+                .collect();
+            return Outcome::progress(SchemaletDetails::Value(SchemaletValue::Array(
+                SchemaletValueArray {
+                    items: None,
+                    prefix_items: Some(new_prefix_items),
+                    max_items: Some(new_max as u64),
+                    ..array.clone()
+                },
+            )));
         }
 
-        // If the items schema is unsatisfiable, the new max is the number of
-        // prefix items.
-        if items_satisfiable == Satisfiable::No {
-            return trim_array_to_max(array.prefix_items.as_ref().map_or(0, |items| items.len()));
+        // If items is unsatisfiable, the new max is the number of prefix
+        // items (all of which are known to be satisfiable at this point).
+        if items_satisfiable.is_no() {
+            return Outcome::progress(SchemaletDetails::Value(SchemaletValue::Array(
+                SchemaletValueArray {
+                    max_items: Some(prefix_items_satisfiable.len() as u64),
+                    ..array.clone()
+                },
+            )));
         }
 
-        if prefix_items_satisfiable
-            .iter()
-            .all(|s| *s == Satisfiable::Yes)
-            && items_satisfiable == Satisfiable::Yes
-        {
+        // Prefix items and items are satisfiable; we're structurally done.
+        if prefix_items_satisfiable.iter().all(Satisfiable::is_yes) && items_satisfiable.is_yes() {
             return Outcome::Done;
         }
 
         // If we haven't already proven that this array is satisfiable, let's
-        // consider it.
+        // evaluate it now for satisfiability.
         if let Satisfiable::Unknown = self.get_satisfiable(schema_ref) {
             if let Some(max_items) = array.max_items {
                 assert!(min_items <= max_items as usize);
@@ -179,11 +215,14 @@ impl Normalizer {
                     Satisfiable::Yes
                 }
 
+                // If the required minimum exceeds the number of prefix items,
+                // we need to check the satisfiability of items as well.
                 _ if prefix_items_satisfiable.iter().all(Satisfiable::is_yes)
                     && items_satisfiable.is_yes() =>
                 {
-                    Satisfiable::Yes
+                    unreachable!("checked above")
                 }
+
                 _ => Satisfiable::Unknown,
             };
 
@@ -312,10 +351,13 @@ mod tests {
 
     #[test]
     fn an_unsatisfiable_first_item_with_a_minimum_is_nothing() {
-        let normalizer = graph(
+        let mut normalizer = graph(
             [("a", array().prefix(&["n"]).min_items(1)), ("n", nothing())],
             &[],
         );
+        let mut next = Vec::new();
+        let first = simplify(&normalizer, "a");
+        normalizer.apply(id("a"), SchemaletMetadata::default(), first, &mut next);
         assert!(matches!(
             progress(simplify(&normalizer, "a")),
             SchemaletDetails::Nothing
@@ -324,7 +366,7 @@ mod tests {
 
     #[test]
     fn unsatisfiable_items_cap_the_length_at_the_prefix() {
-        let normalizer = graph(
+        let mut normalizer = graph(
             [
                 ("a", array().prefix(&["x", "y"]).items("n")),
                 ("x", anything()),
@@ -333,6 +375,10 @@ mod tests {
             ],
             &[],
         );
+        let mut next = Vec::new();
+        let first = simplify(&normalizer, "a");
+        normalizer.apply(id("a"), SchemaletMetadata::default(), first, &mut next);
+
         let details = progress(simplify(&normalizer, "a"));
         let array = as_array(&details);
         assert_eq!(array.max_items, Some(2));

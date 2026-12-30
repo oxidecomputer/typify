@@ -4,12 +4,6 @@ use crate::{
 };
 
 impl Normalizer {
-    /// `not` of a subschema. The negation of everything is nothing and the
-    /// negation of nothing is everything. The negation of a bare type is the
-    /// other types, written out. Around any other value, a constant, or an
-    /// exclusive `oneOf` of those, the node is a normalized leaf: every such
-    /// subschema leaves out some instance, so the negation is satisfiable.
-    /// Around a combinator it waits.
     pub(super) fn simplify_not(&self, schema_ref: &SchemaRef, sub: &SchemaRef) -> Outcome {
         let (_, schemalet) = self.resolve(sub);
         match &schemalet.details {

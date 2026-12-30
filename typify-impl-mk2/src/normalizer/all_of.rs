@@ -2,6 +2,7 @@ use std::collections::BTreeSet;
 
 use crate::{
     normalizer::{
+        defer_merge,
         form::{compatible_types, type_of},
         Normalizer, Outcome,
     },
@@ -14,6 +15,9 @@ use crate::{
 /// The outcome of merging two members, or of checking a constant against a
 /// member: a form, or not yet knowable because some child is still a
 /// combinator.
+// TODO 12/27/2026
+// Maybe this needs another state that's like: it was one of the members
+// and it was unchanged.
 enum Merged {
     Details(SchemaletDetails),
     Unknown,
@@ -29,7 +33,7 @@ impl Normalizer {
         // If any subschema is unsatisfiable, then the entire allOf is
         // unsatisfiable.
         if subs.iter().any(|sub| self.get_satisfiable(sub).is_no()) {
-            return Outcome::progress(SchemaletDetails::Nothing);
+            return Outcome::unsatisfiable();
         }
 
         // Read each member's form (through its indirections). A member that is
@@ -39,9 +43,13 @@ impl Normalizer {
         let mut rest = Vec::new();
         for sub in subs {
             let (_, schemalet) = self.resolve(sub);
+
+            // We need all children to be Nothing (immediately done), Anything
+            // (no effect), ExclusiveOneOf, Constant, or Value. Other forms we
+            // wait to be simplified.
             match &schemalet.details {
                 // A single Nothing means the whole thing is Nothing.
-                SchemaletDetails::Nothing => return Outcome::progress(SchemaletDetails::Nothing),
+                SchemaletDetails::Nothing => return Outcome::unsatisfiable(),
                 // Anything changes nothing (hoho).
                 SchemaletDetails::Anything => {}
 
@@ -55,6 +63,8 @@ impl Normalizer {
 
         // If there's a single child, no xors, and no unevaluated properties or
         // items, we can reduce this to a Wrapper around that child.
+        // TODO 12/27/2026
+        // Can't we handle the case where unevaluated_* are Some?
         if let ([(sub, _)], [], None, None) = (
             rest.as_slice(),
             xors.as_slice(),
@@ -154,9 +164,8 @@ impl Normalizer {
         }
     }
 
-    /// The intersection of two forms. A property, position, or `items`
-    /// constrained by both sides becomes a new `allOf` node of the two,
-    /// appended to `referenced` under a `Merge` ref.
+    /// Compute the intersection of two schemas; merged child nodes become new
+    /// AllOf nodes.
     fn merge_two(
         &self,
         a: &SchemaletDetails,
@@ -204,23 +213,6 @@ impl Normalizer {
     }
 }
 
-/// A new `allOf` of two schemas, appended to `referenced` under a `Merge`
-/// ref, which is what a property, position, or `items` constrained by both
-/// sides of a merge becomes.
-pub(super) fn merge_pair(
-    a: &SchemaRef,
-    b: &SchemaRef,
-    referenced: &mut Vec<(SchemaRef, Schemalet)>,
-) -> SchemaRef {
-    let refs = vec![a.clone(), b.clone()];
-    let merge_ref = SchemaRef::Merge(refs.clone());
-    referenced.push((
-        merge_ref.clone(),
-        Schemalet::from_details(SchemaletDetails::all_of(refs)),
-    ));
-    merge_ref
-}
-
 /// Both, one, or neither side constrains something; both sides become a
 /// new `allOf` node.
 fn merge_option(
@@ -229,7 +221,7 @@ fn merge_option(
     referenced: &mut Vec<(SchemaRef, Schemalet)>,
 ) -> Option<SchemaRef> {
     match (a, b) {
-        (Some(a), Some(b)) => Some(merge_pair(a, b, referenced)),
+        (Some(a), Some(b)) => Some(defer_merge(a, b, referenced)),
         (Some(r), None) | (None, Some(r)) => Some(r.clone()),
         (None, None) => None,
     }
@@ -350,7 +342,7 @@ fn merge_objects(
                 .properties
                 .get(name)
                 .or(bb.additional_properties.as_ref());
-            let merged = merge_option(a, b, referenced).expect("the name is in one of them");
+            let merged = merge_option(a, b, referenced).expect("the name is in one of the objects");
             (name.clone(), merged)
         })
         .collect();
@@ -385,27 +377,22 @@ fn merge_objects(
     }
 }
 
-/// Positions are merged pairwise up to the longer prefix; a side with
-/// `items` constrains the positions past its own prefix with it.
 fn merge_arrays(
     aa: &SchemaletValueArray,
     bb: &SchemaletValueArray,
     referenced: &mut Vec<(SchemaRef, Schemalet)>,
 ) -> SchemaletValueArray {
+    // Prefix items are merged pairwise up to the longer prefix.
     let a_prefix = aa.prefix_items.as_deref().unwrap_or(&[]);
     let b_prefix = bb.prefix_items.as_deref().unwrap_or(&[]);
     let len = a_prefix.len().max(b_prefix.len());
-    let at = |prefix: &[SchemaRef], items: &Option<SchemaRef>, i: usize| -> Option<SchemaRef> {
-        prefix.get(i).or(items.as_ref()).cloned()
-    };
     let prefix_items = (0..len)
         .map(|i| {
-            merge_option(
-                at(a_prefix, &aa.items, i).as_ref(),
-                at(b_prefix, &bb.items, i).as_ref(),
-                referenced,
-            )
-            .unwrap_or_else(|| todo!("merge_arrays: a position neither side constrains"))
+            // Only one or neither might fall back to its items schema.
+            let a_item = a_prefix.get(i).or(aa.items.as_ref());
+            let b_item = b_prefix.get(i).or(bb.items.as_ref());
+            merge_option(a_item, b_item, referenced)
+                .expect("at least one prefix item is known non-None")
         })
         .collect::<Vec<_>>();
 
@@ -434,7 +421,7 @@ mod tests {
             Normalizer, Outcome,
         },
         schemalet::{
-            SchemaRef, SchemaletDetails, SchemaletMetadata, SchemaletValue, SchemaletValueInteger,
+            SchemaRef, SchemaletDetails, SchemaletValue, SchemaletValueInteger,
             SchemaletValueObject, SchemaletValueString,
         },
     };

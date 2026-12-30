@@ -44,7 +44,7 @@ mod tests {
             test_util::{anything, array, graph, id, nothing, object, xor},
             Normalizer, Observation, Outcome,
         },
-        schemalet::{SchemaletDetails, SchemaletMetadata},
+        schemalet::SchemaletDetails,
     };
 
     /// A graph with the named members and an `xor` node over all of them.
