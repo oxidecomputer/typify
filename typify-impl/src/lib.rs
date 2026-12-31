@@ -9,11 +9,12 @@ use std::collections::BTreeMap;
 use conversions::SchemaCache;
 use log::info;
 use proc_macro2::TokenStream;
-use schemars::schema::{Metadata, RootSchema, Schema};
+use schemars::schema::{InstanceType, Metadata, RootSchema, Schema, SchemaObject, SingleOrVec};
+use schemars::visit::Visitor;
 use thiserror::Error;
 use type_entry::{TypeEntry, TypeEntryNewtype};
 
-use crate::util::{Case, sanitize};
+use crate::util::{Case, TypePatch, get_type_name, sanitize};
 
 pub use crate::util::accept_as_ident;
 
@@ -124,6 +125,10 @@ pub struct TypeSpace {
     id_to_entry: BTreeMap<TypeId, TypeEntry>,
 
     name_to_id: BTreeMap<String, TypeId>,
+    /// The schema behind each type named by a definition or by a title,
+    /// reduced to the parts that affect the generated type. A different schema
+    /// with the same title must not take the same name.
+    name_to_schema: BTreeMap<String, Schema>,
     ref_to_id: BTreeMap<RefKey, TypeId>,
 
     /// The crates needed for native types: `chrono` and `uuid` for the string
@@ -145,6 +150,7 @@ impl Default for TypeSpace {
             definitions: Default::default(),
             id_to_entry: Default::default(),
             name_to_id: Default::default(),
+            name_to_schema: Default::default(),
             ref_to_id: Default::default(),
             dependencies: Default::default(),
             settings: Default::default(),
@@ -559,6 +565,17 @@ impl TypeSpace {
             self.ref_to_id
                 .insert(ref_name.clone(), TypeId(base_id + index as u64));
             self.definitions.insert(ref_name.clone(), schema.clone());
+            let name = match (ref_name, schema) {
+                (RefKey::Def(name), _) => Some(sanitize(name, Case::Pascal)),
+                (RefKey::Root, Schema::Object(root)) => {
+                    get_type_name(&Name::Unknown, &root.metadata)
+                }
+                (RefKey::Root, Schema::Bool(_)) => None,
+            };
+            if let Some(name) = name {
+                let name = TypePatch::new(self, name).name;
+                self.name_to_schema.insert(name, comparable_schema(schema));
+            }
         }
 
         // Convert all types; note that we use the type id assigned from the
@@ -867,7 +884,7 @@ impl TypeSpace {
         type_name: Name,
         schema: &'a Schema,
     ) -> Result<(TypeId, &'a Option<Box<Metadata>>)> {
-        let (mut type_entry, metadata) = self.convert_schema(type_name, schema)?;
+        let (mut type_entry, metadata) = self.convert_titled_schema(type_name, schema)?;
         if let Some(metadata) = metadata {
             let default = metadata
                 .default
@@ -880,7 +897,83 @@ impl TypeSpace {
             }
         }
         let type_id = self.assign_type(type_entry);
+        self.claim_title(schema);
         Ok((type_id, metadata))
+    }
+
+    /// Convert a schema whose title may already name a different type.
+    ///
+    /// A title takes precedence over a suggested name. If the title belongs to
+    /// a type with a different schema, ignore the title so that the type gets
+    /// the suggested name, as an untitled schema would.
+    pub(crate) fn convert_titled_schema<'a>(
+        &mut self,
+        type_name: Name,
+        schema: &'a Schema,
+    ) -> Result<(TypeEntry, &'a Option<Box<Metadata>>)> {
+        let (Name::Suggested(_), Schema::Object(object)) = (&type_name, schema) else {
+            return self.convert_schema(type_name, schema);
+        };
+        let Some(title_name) = get_type_name(&Name::Unknown, &object.metadata) else {
+            return self.convert_schema(type_name, schema);
+        };
+        let title_name = TypePatch::new(self, title_name).name;
+        let comparable = comparable_schema(schema);
+
+        match self.name_to_schema.get(&title_name) {
+            Some(known) if *known != comparable => {
+                let mut untitled = object.clone();
+                if let Some(metadata) = &mut untitled.metadata {
+                    metadata.title = None;
+                }
+                let (type_entry, _) = self.convert_schema(type_name, &untitled.into())?;
+                Ok((type_entry, &object.metadata))
+            }
+            Some(_) => self.convert_schema(type_name, schema),
+            None => {
+                let first_new_id = self.next_id;
+                let result = self.convert_schema(type_name.clone(), schema)?;
+
+                // A nested schema with the same title took the name while its
+                // parent was being converted. Discard the types created so far
+                // and claim the name for the parent before converting again.
+                if result.0.name() == Some(title_name.as_str())
+                    && self
+                        .name_to_schema
+                        .get(&title_name)
+                        .is_some_and(|nested| *nested != comparable)
+                {
+                    self.discard_types(first_new_id);
+                    self.name_to_schema.insert(title_name, comparable);
+                    return self.convert_schema(type_name, schema);
+                }
+
+                Ok(result)
+            }
+        }
+    }
+
+    /// Record the schema behind the type that has just been assigned, if the
+    /// schema's title named it. Many schemas, such as a plain string, produce
+    /// no named type and leave the title free.
+    pub(crate) fn claim_title(&mut self, schema: &Schema) {
+        if let Schema::Object(object) = schema
+            && let Some(title_name) = get_type_name(&Name::Unknown, &object.metadata)
+        {
+            let title_name = TypePatch::new(self, title_name).name;
+            if self.name_to_id.contains_key(&title_name) {
+                self.name_to_schema
+                    .entry(title_name)
+                    .or_insert_with(|| comparable_schema(schema));
+            }
+        }
+    }
+
+    /// Remove the types assigned since `next_id` had the given value.
+    fn discard_types(&mut self, first_id: u64) {
+        self.id_to_entry.split_off(&TypeId(first_id));
+        self.name_to_id.retain(|_, type_id| type_id.0 < first_id);
+        self.next_id = first_id;
     }
 
     // Create an Option<T> from a TypeEntry by assigning it type.
@@ -893,6 +986,49 @@ impl TypeSpace {
         }
         typespace::build::Type::Option(self.assign_type(ty)).into()
     }
+}
+
+/// Reduce a schema to the parts that affect the type generated for it, so that
+/// two schemas that differ only in documentation compare as equal.
+fn comparable_schema(schema: &Schema) -> Schema {
+    struct RemoveDocs;
+    impl Visitor for RemoveDocs {
+        fn visit_schema_object(&mut self, schema: &mut SchemaObject) {
+            if let Some(metadata) = &mut schema.metadata {
+                metadata.id = None;
+                metadata.description = None;
+                metadata.examples.clear();
+            }
+            if schema.metadata.as_deref() == Some(&Metadata::default()) {
+                schema.metadata = None;
+            }
+            schema.extensions.remove("$comment");
+            schemars::visit::visit_schema_object(self, schema);
+        }
+    }
+
+    let mut schema = schema.clone();
+    if let Schema::Object(object) = &mut schema
+        && let Some(metadata) = &mut object.metadata
+    {
+        metadata.title = None;
+        metadata.default = None;
+    }
+    // A nullable type is an `Option` around the named type, so the null does
+    // not affect the named type.
+    if let Schema::Object(object) = &mut schema
+        && let Some(SingleOrVec::Vec(types)) = &mut object.instance_type
+        && types.contains(&InstanceType::Null)
+        && types.len() == 2
+    {
+        types.retain(|instance_type| *instance_type != InstanceType::Null);
+        object.instance_type = Some(SingleOrVec::from(types[0]));
+        if let Some(values) = &mut object.enum_values {
+            values.retain(|value| !value.is_null());
+        }
+    }
+    RemoveDocs.visit_schema(&mut schema);
+    schema
 }
 
 /// Whether a native type's name matches the required name for a

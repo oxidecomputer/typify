@@ -243,7 +243,7 @@ impl TypeSpace {
         prop_type_name: Name,
         variant_schema: &Schema,
     ) -> Result<(VariantDetails<crate::TypeId>, bool)> {
-        let (ty, _) = self.convert_schema(prop_type_name, variant_schema)?;
+        let (ty, _) = self.convert_titled_schema(prop_type_name, variant_schema)?;
 
         match ty {
             TypeEntry::Type(Type::Tuple(types)) => {
@@ -263,6 +263,7 @@ impl TypeSpace {
 
             ty => {
                 let type_id = self.assign_type(ty);
+                self.claim_title(variant_schema);
 
                 let details = VariantDetails::Item(type_id);
                 Ok((details, false))

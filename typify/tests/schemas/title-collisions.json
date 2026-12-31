@@ -1,0 +1,324 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$comment": "different schemas that share a title must not become one type",
+  "definitions": {
+    "PerComponentProject": {
+      "type": "object",
+      "properties": {
+        "payAgreement": {
+          "title": "Pay agreement",
+          "type": "string",
+          "const": "Per component"
+        },
+        "address": {
+          "title": "Address",
+          "type": "object",
+          "properties": {
+            "street": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "street"
+          ]
+        },
+        "contact": {
+          "title": "Contact",
+          "description": "who to call",
+          "type": "object",
+          "properties": {
+            "email": {
+              "type": "string",
+              "description": "work address"
+            }
+          }
+        },
+        "region": {
+          "title": "Region",
+          "type": "string",
+          "enum": [
+            "north",
+            "south"
+          ]
+        },
+        "stage": {
+          "title": "Stage",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "draft",
+            "final",
+            null
+          ]
+        }
+      },
+      "required": [
+        "payAgreement"
+      ]
+    },
+    "SinglePayProject": {
+      "type": "object",
+      "properties": {
+        "payAgreement": {
+          "title": "Pay agreement",
+          "type": "string",
+          "const": "Single pay"
+        },
+        "address": {
+          "title": "Address",
+          "type": "object",
+          "properties": {
+            "suite": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "suite"
+          ]
+        },
+        "contact": {
+          "title": "Contact",
+          "description": "same type, other words",
+          "type": "object",
+          "properties": {
+            "email": {
+              "type": "string",
+              "description": "any address"
+            }
+          }
+        },
+        "stage": {
+          "title": "Stage",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "open",
+            "closed",
+            null
+          ]
+        },
+        "data": {
+          "title": "Data",
+          "type": "object",
+          "required": [
+            "data"
+          ],
+          "properties": {
+            "data": {
+              "title": "Data",
+              "type": "object",
+              "required": [
+                "value"
+              ],
+              "properties": {
+                "value": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "payAgreement"
+      ]
+    },
+    "Region": {
+      "type": "string",
+      "enum": [
+        "east",
+        "west"
+      ]
+    },
+    "NestedInParent": {
+      "$comment": "the parent is not a plain object, and its title must win over the nested one",
+      "type": "object",
+      "properties": {
+        "merged": {
+          "title": "Merged",
+          "allOf": [
+            {
+              "type": "object",
+              "properties": {
+                "inner": {
+                  "title": "Merged",
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "properties": {
+                "extra": {
+                  "type": "integer"
+                }
+              }
+            }
+          ]
+        },
+        "choice": {
+          "title": "Choice",
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "inner": {
+                  "title": "Choice",
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              },
+              "required": [
+                "inner"
+              ]
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "nullable": {
+          "title": "Nullable",
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "inner": {
+              "title": "Nullable",
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "NullableForms": {
+      "$comment": "null does not make a different type",
+      "type": "object",
+      "properties": {
+        "plain": {
+          "title": "Record",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            }
+          }
+        },
+        "nullable": {
+          "title": "Record",
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "id": {
+              "type": "integer"
+            }
+          }
+        },
+        "one-of": {
+          "oneOf": [
+            {
+              "title": "Record",
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "other-one-of": {
+          "oneOf": [
+            {
+              "title": "Record",
+              "type": "object",
+              "properties": {
+                "size": {
+                  "type": "integer"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "other-all-of": {
+          "allOf": [
+            {
+              "title": "Record",
+              "type": "object",
+              "properties": {
+                "weight": {
+                  "type": "integer"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "TaggedModes": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "fast"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "fast": {
+              "title": "Mode",
+              "type": "string",
+              "enum": [
+                "fast",
+                "other"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "slow"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "slow": {
+              "title": "Mode",
+              "type": "string",
+              "enum": [
+                "slow",
+                "other"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}
